@@ -4,13 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>PixAI 프롬프트 조합기</title>
-<meta name="theme-color" content="#6d4aff">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PixAI 조합기">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root {
     --bg: #f6f5f1;
@@ -474,6 +467,9 @@
   .drawer.open {
     transform: translateX(0);
   }
+  .drawer.wide {
+    width: min(94vw, 520px);
+  }
   .drawer-head {
     display: flex;
     align-items: center;
@@ -508,6 +504,13 @@
     margin-left: 6px;
   }
 </style>
+<meta name="theme-color" content="#6d4aff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PixAI 조합기">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="wrap">
@@ -522,6 +525,7 @@
         <button id="drawerOpenBtn" class="btn-hamburger" title="작품 · 캐릭터 목록">☰</button>
       </div>
     </header>
+    <div id="mainStudioView">
 
     <!-- 1. 캐릭터 선택 -->
     <section class="card">
@@ -536,8 +540,22 @@
           <button type="button" class="mini-btn" id="cancelAddCharBtn">닫기</button>
         </div>
         <div class="field"><label>캐릭터 이름</label><input id="newCharName" type="text" placeholder="예: 하치와레"></div>
-        <div class="field"><label>외모 · 체형 태그</label><textarea id="newCharApp" rows="2" placeholder="1girl, ..."></textarea></div>
-        <div class="field"><label>의상 태그</label><input id="newCharOutfit" type="text" placeholder="casual clothes, ..."></div>
+        <div class="field">
+          <label>외모 · 체형 태그 (한글로 적고 변환 가능)</label>
+          <div style="display:flex; gap:6px; margin-bottom:5px;">
+            <input id="newCharAppKo" type="text" placeholder="한글 예: 긴 은발, 보라색 눈, 슬렌더, 고양이 귀" style="flex:1;">
+            <button type="button" class="mini-btn" id="newCharAppKoBtn">변환</button>
+          </div>
+          <textarea id="newCharApp" rows="2" placeholder="1girl, ..."></textarea>
+        </div>
+        <div class="field">
+          <label>의상 태그 (한글로 적고 변환 가능)</label>
+          <div style="display:flex; gap:6px; margin-bottom:5px;">
+            <input id="newCharOutfitKo" type="text" placeholder="한글 예: 검은 정장, 흰 셔츠, 하이힐" style="flex:1;">
+            <button type="button" class="mini-btn" id="newCharOutfitKoBtn">변환</button>
+          </div>
+          <input id="newCharOutfit" type="text" placeholder="casual clothes, ...">
+        </div>
         <div class="field"><label>기본 배경 태그</label><input id="newCharBg" type="text" placeholder="bedroom, indoors"></div>
         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
           <button type="button" class="mini-btn primary" id="saveNewCharBtn">추가 저장</button>
@@ -558,6 +576,21 @@
         <label>의상 태그 (알몸 선택 시 자동 제외)</label>
         <input id="charOutfit" type="text" readonly>
       </div>
+      <div id="charKoBox" class="inline-panel" style="margin-top:10px; background:#f8fafc;">
+        <div class="inline-panel-head" style="margin-bottom:6px;">
+          <span>✨ 한글 설명 → 단부루 태그 변환</span>
+          <span style="font-size:11px; color:var(--muted);">외모 · 의상 자동 변환</span>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input id="koAppInput" type="text" placeholder="외모 예: 긴 흑발, 빨간 눈, 거유, 뾰족귀, 안경" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:12px;">
+          <button type="button" class="mini-btn primary" id="koAppConvertBtn">외모 변환</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input id="koOutfitInput" type="text" placeholder="의상 예: 흰 셔츠, 검은 미니스커트, 망사 스타킹" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:12px;">
+          <button type="button" class="mini-btn primary" id="koOutfitConvertBtn">의상 변환</button>
+        </div>
+        <div id="koConvertStatus" style="font-size:11px; color:var(--muted); margin-top:6px; display:none;"></div>
+      </div>
     </section>
 
     <!-- 2. 복장 상태 -->
@@ -573,7 +606,14 @@
           <button type="button" class="mini-btn" id="cancelAddOutfitBtn">닫기</button>
         </div>
         <div class="field"><label>의상 이름</label><input id="newOutfitName" type="text" placeholder="예: 교복"></div>
-        <div class="field"><label>의상 태그</label><textarea id="newOutfitTags" rows="2" placeholder="school uniform, serafuku, pleated skirt..."></textarea></div>
+        <div class="field">
+          <label>의상 태그 (한글로 적고 변환 가능)</label>
+          <div style="display:flex; gap:6px; margin-bottom:5px;">
+            <input id="newOutfitKo" type="text" placeholder="한글 예: 세라복, 주름치마, 오버니삭스" style="flex:1;">
+            <button type="button" class="mini-btn" id="newOutfitKoBtn">변환</button>
+          </div>
+          <textarea id="newOutfitTags" rows="2" placeholder="school uniform, serafuku, pleated skirt..."></textarea>
+        </div>
         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
           <button type="button" class="mini-btn primary" id="saveNewOutfitBtn">추가 저장</button>
         </div>
@@ -584,7 +624,14 @@
           <button type="button" class="mini-btn danger" id="deleteOutfitBtn" style="display:none;">삭제</button>
         </div>
         <div class="field"><label>의상 이름</label><input id="editOutfitName" type="text"></div>
-        <div class="field"><label>의상 태그</label><textarea id="editOutfitTags" rows="2"></textarea></div>
+        <div class="field">
+          <label>의상 태그 (한글로 적고 변환 가능)</label>
+          <div style="display:flex; gap:6px; margin-bottom:5px;">
+            <input id="editOutfitKo" type="text" placeholder="한글 예: 흰 블라우스, 검은 롱스커트" style="flex:1;">
+            <button type="button" class="mini-btn" id="editOutfitKoBtn">변환</button>
+          </div>
+          <textarea id="editOutfitTags" rows="2"></textarea>
+        </div>
       </div>
       <div class="seg two" id="outfitSeg">
         <button data-val="normal">일반 착의</button>
@@ -803,35 +850,83 @@
       </div>
       <div class="hint">모델: WAI-NSFW-illustrious-SDXL v15 · LoRA: Ratatatat74 / Quality Booster / gok.油光 (각 0.7) · Euler a / 28 / CFG 6</div>
     </section>
+    </div>
 
-    <section class="card">
-      <div class="sec-head">
-        <span class="sec-title"><span class="step-badge">BACKUP</span> 데이터 백업 · 불러오기</span>
-      </div>
-      <div class="hint" style="margin-top:0; margin-bottom:10px;">직접 추가·수정한 캐릭터, 동작, 표정, 배경 및 현재 설정을 JSON으로 저장하거나 복원합니다.</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="mini-btn primary" id="exportFileBtn" style="padding:10px 8px;">📥 파일로 백업</button>
-        <button type="button" class="mini-btn" id="exportCopyBtn" style="padding:10px 8px;">📋 백업 텍스트 복사</button>
-        <button type="button" class="mini-btn" id="importFileBtn" style="padding:10px 8px;">📂 JSON 파일 불러오기</button>
-        <button type="button" class="mini-btn" id="toggleImportTextBtn" style="padding:10px 8px;">📝 텍스트로 복원</button>
-      </div>
-      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
-      <div id="importTextBox" class="inline-panel" style="display:none; margin-top:10px;">
-        <div class="inline-panel-head">
-          <span>📝 백업 JSON 붙여넣기</span>
-          <button type="button" class="mini-btn" id="closeImportTextBtn">닫기</button>
+    <div id="mainCensorView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">CENSOR</span> 하얀 김 · 모자이크 검열기</span>
+          <button type="button" class="mini-btn" id="backFromCensorBtn">← 조합기</button>
         </div>
-        <textarea id="importTextArea" rows="4" placeholder='{"pixai_custom_chars": ...}' style="width:100%; font-size:11.5px;"></textarea>
-        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-          <button type="button" class="mini-btn primary" id="applyImportTextBtn">복원 실행</button>
+        <div class="hint" style="margin-top:0; margin-bottom:10px;">뽑은 이미지를 올리고 손가락으로 가릴 부분만 문지르면 하얀 김(화이트 검열) 또는 모자이크를 입혀 원본 화질로 저장합니다.</div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button type="button" class="mini-btn primary" id="censorPickBtn" style="flex:1; padding:10px;">🖼️ 이미지 불러오기</button>
+          <button type="button" class="mini-btn" id="censorUndoBtn" style="padding:10px 12px;" disabled>↩️ 되돌리기</button>
+          <button type="button" class="mini-btn danger" id="censorResetBtn" style="padding:10px 12px;" disabled>🔄 원본</button>
         </div>
-      </div>
-      <div id="backupStatus" class="hint" style="margin-top:8px; color:var(--ok); font-weight:600; display:none;"></div>
-    </section>
+        <input type="file" id="censorFileInput" accept="image/*" style="display:none;">
+        <div id="censorControls" style="display:none;">
+          <div class="chips" id="censorModeChips" style="margin-bottom:8px;">
+            <button type="button" class="chip active" data-cmode="mist">☁️ 하얀 김</button>
+            <button type="button" class="chip" data-cmode="solid">⬜ 흰색 가리기</button>
+            <button type="button" class="chip" data-cmode="mosaic">▦ 모자이크</button>
+            <button type="button" class="chip" data-cmode="erase">🩹 지우개</button>
+          </div>
+          <div id="censorSizeRow" style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12px;">
+            <span style="font-weight:600; color:var(--muted); white-space:nowrap;">브러시 크기</span>
+            <input type="range" id="censorSizeRange" min="2" max="18" value="7" style="flex:1;">
+            <span id="censorSizeVal" style="font-weight:700; min-width:34px; text-align:right;">7%</span>
+          </div>
+          <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" id="censorAutoBtn" style="width:100%;">🤖 자동 성기 검열</button>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; margin-top:8px;"><input type="checkbox" id="censorNippleChk"> 유두 포함 (기본: 음경·음부만)</label>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px;">
+              <span style="font-weight:600; color:var(--muted); white-space:nowrap;">가림 크기</span>
+              <input type="range" id="censorAutoScale" min="50" max="120" value="70" style="flex:1;">
+              <span id="censorAutoScaleVal" style="font-weight:700; min-width:40px; text-align:right;">70%</span>
+            </div>
+            <div class="hint" style="margin-top:6px;">작게(50%) 할수록 바깥 살은 남기고 안쪽만 좁게 가립니다.</div>
+            <div class="hint" id="censorAutoStatus" style="margin-top:6px; display:none;"></div>
+          </div>
+          <div style="border:1px solid var(--border); border-radius:10px; overflow:hidden; background:#0f172a; margin-bottom:10px; text-align:center;">
+            <canvas id="censorCanvas" style="display:block; width:100%; height:auto; touch-action:none; cursor:crosshair;"></canvas>
+          </div>
+          <button type="button" class="btn btn-primary" id="censorSaveBtn" style="width:100%;">💾 검열 이미지 저장 (PNG)</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="mainBackupView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">BACKUP</span> 데이터 백업 · 불러오기</span>
+          <button type="button" class="mini-btn" id="backFromBackupBtn">← 조합기</button>
+        </div>
+        <div class="hint" style="margin-top:0; margin-bottom:10px;">직접 추가·수정한 캐릭터, 동작, 표정, 배경 및 현재 설정을 JSON으로 저장하거나 복원합니다.</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="mini-btn primary" id="exportFileBtn" style="padding:10px 8px;">📥 파일로 백업</button>
+          <button type="button" class="mini-btn" id="exportCopyBtn" style="padding:10px 8px;">📋 텍스트 복사</button>
+          <button type="button" class="mini-btn" id="importFileBtn" style="padding:10px 8px;">📂 JSON 불러오기</button>
+          <button type="button" class="mini-btn" id="toggleImportTextBtn" style="padding:10px 8px;">📝 텍스트 복원</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+        <div id="importTextBox" class="inline-panel" style="display:none; margin-top:10px;">
+          <div class="inline-panel-head">
+            <span>📝 백업 JSON 붙여넣기</span>
+            <button type="button" class="mini-btn" id="closeImportTextBtn">닫기</button>
+          </div>
+          <textarea id="importTextArea" rows="4" placeholder='{"pixai_custom_chars": ...}' style="width:100%; font-size:11.5px;"></textarea>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="mini-btn primary" id="applyImportTextBtn">복원 실행</button>
+          </div>
+        </div>
+        <div id="backupStatus" class="hint" style="margin-top:8px; color:var(--ok); font-weight:600; display:none;"></div>
+      </section>
+    </div>
   </div>
 </div>
 
-<div class="mobile-bar">
+<div class="mobile-bar" id="mobileBar">
   <button class="btn btn-primary" id="copyPosMob">📋 긍정 프롬프트 복사</button>
   <button class="btn btn-secondary" id="copyNegMob">🚫 네거티브</button>
 </div>
@@ -839,20 +934,27 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="drawer" id="workDrawer">
   <div class="drawer-head">
-    <strong style="font-size:15px;">📚 작품 · 캐릭터 폴더</strong>
+    <strong style="font-size:15px;">☰ 메뉴 · 옵션</strong>
     <button type="button" class="mini-btn" id="drawerCloseBtn">닫기 ✕</button>
   </div>
-  <div class="hint" style="margin-top:0;">작품을 고르면 1번 캐릭터 목록이 해당 작품으로 바뀝니다.</div>
-  <div id="workList"></div>
-  <button type="button" class="mini-btn primary" id="openAddWorkBtn" style="width:100%; padding:10px;">➕ 새 작품 만들기</button>
-  <div id="addWorkBox" class="inline-panel" style="display:none; margin-top:4px;">
-    <div class="inline-panel-head">
-      <span>➕ 새 작품(스토리) 제목</span>
-      <button type="button" class="mini-btn" id="cancelAddWorkBtn">닫기</button>
-    </div>
-    <div class="field"><label>작품 제목</label><input id="newWorkName" type="text" placeholder="예: 헬스장 스토리"></div>
-    <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-      <button type="button" class="mini-btn primary" id="saveNewWorkBtn">만들고 캐릭터 추가</button>
+  <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+    <button type="button" class="work-item active" data-view="studio" style="margin:0;"><span>🎨 프롬프트 조합기</span></button>
+    <button type="button" class="work-item" data-view="censor" style="margin:0;"><span>🤍 하얀 김 · 모자이크 검열기</span></button>
+    <button type="button" class="work-item" data-view="backup" style="margin:0;"><span>💾 데이터 백업 · 불러오기</span></button>
+  </div>
+  <div style="border-top:1px solid var(--border); padding-top:12px;">
+    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">📚 작품 · 캐릭터 폴더</div>
+    <div id="workList" style="margin:6px 0;"></div>
+    <button type="button" class="mini-btn primary" id="openAddWorkBtn" style="width:100%; padding:10px;">➕ 새 작품 만들기</button>
+    <div id="addWorkBox" class="inline-panel" style="display:none; margin-top:8px;">
+      <div class="inline-panel-head">
+        <span>➕ 새 작품(스토리) 제목</span>
+        <button type="button" class="mini-btn" id="cancelAddWorkBtn">닫기</button>
+      </div>
+      <div class="field"><label>작품 제목</label><input id="newWorkName" type="text" placeholder="예: 헬스장 스토리"></div>
+      <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+        <button type="button" class="mini-btn primary" id="saveNewWorkBtn">만들고 캐릭터 추가</button>
+      </div>
     </div>
   </div>
 </aside>
@@ -2833,10 +2935,586 @@ document.getElementById("saveNewWorkBtn").onclick = () => {
   closeWorkDrawer();
   document.getElementById("addCharBox").style.display = "block";
 };
+
+// ===== 한글 자연어 -> 단부루 태그 변환기 =====
+const KO_APP_DICT = [
+  // 성별 · 연령 · 분위기
+  ["성숙한 여성", "mature female, 1girl"], ["성숙한 여자", "mature female, 1girl"], ["성인 여성", "mature female, 1girl"],
+  ["젊은 여성", "young woman, 1girl"], ["미소녀", "1girl, cute"], ["여자아이", "1girl"], ["여성", "1girl"], ["여자", "1girl"],
+  ["남성", "1boy"], ["남자", "1boy"], ["근육질 남자", "1boy, muscular male"], ["동안", "baby face"], ["성숙한 인상", "mature"],
+  // 머리 길이 · 스타일
+  ["허리까지 오는 긴 머리", "very long hair"], ["매우 긴 머리", "very long hair"], ["초장발", "very long hair"],
+  ["긴 머리", "long hair"], ["장발", "long hair"], ["중단발", "medium hair"], ["어깨 길이 머리", "medium hair"],
+  ["단발머리", "short hair"], ["단발", "short hair"], ["숏컷", "very short hair"], ["짧은 머리", "short hair"],
+  ["트윈테일", "twintails"], ["양갈래", "twintails"], ["포니테일", "ponytail"], ["사이드 포니테일", "side ponytail"],
+  ["땋은 머리", "braid"], ["양갈래 땋은 머리", "twin braids"], ["올림머리", "hair bun"], ["만두머리", "double bun"],
+  ["생머리", "straight hair"], ["직모", "straight hair"], ["웨이브 머리", "wavy hair"], ["웨이브", "wavy hair"],
+  ["곱슬머리", "curly hair"], ["곱슬", "curly hair"], ["뻗친 머리", "messy hair"], ["흐트러진 머리", "messy hair"],
+  ["앞머리 없음", "no bangs, forehead"], ["시스루 뱅", "blunt bangs"], ["앞머리", "bangs"], ["더듬이 머리", "ahoge"],
+  ["옆머리", "sidelocks"], ["히메컷", "hime cut"], ["울프컷", "wolf cut"], ["레이어드 컷", "layered hair"],
+  // 머리 색
+  ["검은 긴 머리", "black hair, long hair"], ["긴 흑발", "long hair, black hair"], ["흑발", "black hair"], ["검은 머리", "black hair"], ["검정 머리", "black hair"],
+  ["긴 은발", "long hair, silver hair"], ["은발", "silver hair"], ["백발", "white hair"], ["하얀 머리", "white hair"], ["흰 머리", "white hair"],
+  ["긴 금발", "long hair, blonde hair"], ["금발", "blonde hair"], ["노란 머리", "blonde hair"],
+  ["긴 갈발", "long hair, brown hair"], ["갈발", "brown hair"], ["갈색 머리", "brown hair"], ["밤색 머리", "brown hair"], ["연갈색 머리", "light brown hair"],
+  ["붉은 머리", "red hair"], ["빨간 머리", "red hair"], ["적발", "red hair"],
+  ["파란 머리", "blue hair"], ["청발", "blue hair"], ["남색 머리", "dark blue hair"], ["진한 파란 머리", "dark blue hair"], ["하늘색 머리", "light blue hair"],
+  ["분홍 머리", "pink hair"], ["핑크 머리", "pink hair"], ["분홍색 머리", "pink hair"],
+  ["보라색 머리", "purple hair"], ["보라 머리", "purple hair"], ["자주색 머리", "purple hair"],
+  ["초록색 머리", "green hair"], ["초록 머리", "green hair"], ["녹발", "green hair"],
+  ["주황색 머리", "orange hair"], ["주황 머리", "orange hair"], ["회색 머리", "grey hair"],
+  ["투톤 헤어", "two-tone hair"], ["투톤 머리", "two-tone hair"], ["투톤", "two-tone hair"], ["그라데이션 머리", "gradient hair"], ["브릿지", "streaked hair"],
+  // 눈 색 · 눈매 · 안경
+  ["빨간 눈", "red eyes"], ["적안", "red eyes"], ["붉은 눈", "red eyes"],
+  ["파란 눈", "blue eyes"], ["청안", "blue eyes"], ["푸른 눈", "blue eyes"], ["하늘색 눈", "light blue eyes"],
+  ["초록 눈", "green eyes"], ["녹안", "green eyes"], ["연두색 눈", "yellowish green eyes"], ["에메랄드 눈", "green eyes"],
+  ["노란 눈", "yellow eyes"], ["금안", "yellow eyes"], ["황금빛 눈", "golden eyes"],
+  ["주황색 눈", "orange eyes"], ["주황 눈", "orange eyes"],
+  ["보라색 눈", "purple eyes"], ["보라 눈", "purple eyes"], ["자안", "purple eyes"],
+  ["검은 눈", "black eyes"], ["흑안", "black eyes"], ["갈색 눈", "brown eyes"], ["분홍 눈", "pink eyes"],
+  ["오드아이", "heterochromia"], ["처진 눈", "tareme"], ["고양이 눈", "tsurime"], ["날카로운 눈매", "tsurime"], ["무표정한 눈", "jitome"],
+  ["동그란 안경", "round eyewear, glasses"], ["선글라스", "sunglasses"], ["반테 안경", "semi-rimless eyewear"], ["뿔테 안경", "black-framed eyewear"], ["안경", "glasses"],
+  // 체형 · 가슴 · 피부 · 신체 특징
+  ["초거유", "gigantic breasts"], ["폭유", "huge breasts"], ["왕가슴", "huge breasts"],
+  ["거유", "large breasts"], ["큰 가슴", "large breasts"], ["글래머", "curvy, large breasts, wide hips"], ["육덕", "plump, thick thighs, wide hips"],
+  ["보통 가슴", "medium breasts"], ["평범한 가슴", "medium breasts"],
+  ["작은 가슴", "small breasts"], ["빈유", "small breasts"], ["절벽", "flat chest"],
+  ["슬렌더", "slender"], ["마른 체형", "slim"], ["날씬한", "slender"], ["탄탄한 몸매", "toned, athletic"], ["근육질", "muscular"], ["복근", "abs"],
+  ["꿀벅지", "thick thighs"], ["굵은 허벅지", "thick thighs"], ["넓은 골반", "wide hips"], ["잘록한 허리", "narrow waist"],
+  ["키 큰", "tall"], ["장신", "tall"], ["아담한", "petite"], ["키 작은", "petite"],
+  ["하얀 피부", "pale skin"], ["창백한 피부", "pale skin"], ["태닝 피부", "tanned skin"], ["구릿빛 피부", "dark skin"], ["갈색 피부", "dark skin"],
+  ["눈 밑 점", "mole under eye"], ["입가 점", "mole under mouth"], ["가슴 점", "mole on breast"], ["점", "mole"],
+  ["주근깨", "freckles"], ["흉터", "scar"], ["문신", "tattoo"], ["타투", "tattoo"],
+  ["고양이 귀", "cat ears, animal ears"], ["여우 귀", "fox ears, animal ears"], ["강아지 귀", "dog ears, animal ears"], ["토끼 귀", "rabbit ears"],
+  ["뾰족귀", "pointy ears"], ["엘프 귀", "pointy ears"], ["악마 뿔", "demon horns"], ["뿔", "horns"], ["날개", "wings"], ["천사 날개", "angel wings"], ["악마 날개", "demon wings"], ["꼬리", "tail"]
+];
+
+const KO_OUTFIT_DICT = [
+  // 상의 · 아우터
+  ["흰 셔츠", "white shirt"], ["하얀 셔츠", "white shirt"], ["검은 셔츠", "black shirt"], ["와이셔츠", "dress shirt"], ["셔츠", "shirt"],
+  ["흰 블라우스", "white blouse"], ["블라우스", "blouse"], ["반팔 티셔츠", "t-shirt"], ["티셔츠", "t-shirt"],
+  ["후드티", "hoodie"], ["후드", "hoodie"], ["맨투맨", "sweatshirt"], ["니트", "sweater"], ["스웨터", "sweater"], ["터틀넥", "turtleneck"],
+  ["가디건", "cardigan"], ["가죽 자켓", "leather jacket"], ["청자켓", "denim jacket"], ["자켓", "jacket"], ["블레이저", "blazer"], ["코트", "coat"], ["트렌치코트", "trench coat"],
+  ["오프숄더 드레스", "off-shoulder dress"], ["오프숄더", "off shoulder"], ["크롭탑", "crop top"], ["민소매", "sleeveless"], ["나시", "tank top"], ["탱크톱", "tank top"], ["캐미솔", "camisole"], ["튜브톱", "tube top"],
+  // 하의 · 원피스 · 세트
+  ["미니스커트", "miniskirt"], ["짧은 치마", "miniskirt"], ["주름치마", "pleated skirt"], ["플리츠 스커트", "pleated skirt"],
+  ["롱스커트", "long skirt"], ["긴 치마", "long skirt"], ["연필 치마", "pencil skirt"], ["H라인 스커트", "pencil skirt"], ["치마", "skirt"], ["스커트", "skirt"],
+  ["청바지", "jeans, denim"], ["반바지", "shorts"], ["핫팬츠", "short shorts"], ["돌핀팬츠", "dolphin shorts"], ["슬랙스", "slacks"], ["정장 바지", "dress pants"], ["바지", "pants"],
+  ["트레이닝복", "tracksuit"], ["추리닝", "tracksuit"], ["레깅스", "leggings"], ["요가복", "yoga pants, sports bra"],
+  ["흰 원피스", "white dress"], ["검은 원피스", "black dress"], ["원피스", "dress"], ["드레스", "dress"], ["이브닝 드레스", "evening dress"], ["미니드레스", "mini dress"],
+  // 코스튬 · 특수 의상
+  ["세라복", "serafuku, school uniform"], ["교복", "school uniform"], ["체육복", "gym uniform, buruma"], ["부루마", "buruma"],
+  ["검은 정장", "black suit"], ["정장", "business suit"], ["오피스룩", "office lady, pencil skirt, blouse"], ["수트", "suit"],
+  ["메이드복", "maid, maid headdress, apron"], ["바니걸", "bunny girl, leotard, rabbit ears"], ["역바니걸", "reverse bunny suit"],
+  ["간호사복", "nurse, nurse cap"], ["치어리더", "cheerleader"], ["기모노", "kimono"], ["유카타", "yukata"], ["치파오", "china dress"], ["한복", "hanbok"], ["웨딩드레스", "wedding dress, bridal veil"],
+  ["군복", "military uniform"], ["경찰복", "police uniform"], ["수녀복", "nun, habit"], ["무녀복", "miko"],
+  // 수영복 · 속옷 · 잠옷
+  ["마이크로 비키니", "micro bikini"], ["끈 비키니", "string bikini"], ["비키니", "bikini"],
+  ["원피스 수영복", "one-piece swimsuit"], ["학교 수영복", "school swimsuit"], ["스쿨미즈", "school swimsuit"], ["수영복", "swimsuit"], ["래쉬가드", "rash guard"],
+  ["레이스 속옷", "lace lingerie"], ["란제리", "lingerie"], ["슬립", "slip, negligee"], ["네글리제", "negligee"],
+  ["T백", "thong"], ["티팬티", "thong"], ["끈 팬티", "string panties"], ["검은 팬티", "black panties"], ["흰 팬티", "white panties"], ["팬티", "panties"],
+  ["검은 브라", "black bra"], ["흰 브라", "white bra"], ["스포츠 브라", "sports bra"], ["브라", "bra"], ["가터벨트", "garter belt"],
+  ["잠옷", "pajamas"], ["파자마", "pajamas"], ["목욕 가운", "bathrobe"], ["바스타올", "towel, bath towel"], ["수건", "towel"], ["앞치마", "apron"],
+  // 양말 · 스타킹 · 신발 · 장신구
+  ["망사 스타킹", "fishnets"], ["검은 스타킹", "black pantyhose"], ["살색 스타킹", "pantyhose"], ["스타킹", "pantyhose"],
+  ["오버니삭스", "thighhighs"], ["니삭스", "kneehighs"], ["검은 니삭스", "black thighhighs"], ["흰 니삭스", "white thighhighs"],
+  ["흰 양말", "white socks"], ["검은 양말", "black socks"], ["양말", "socks"],
+  ["하이힐", "high heels"], ["롱부츠", "knee boots"], ["부츠", "boots"], ["운동화", "sneakers"], ["스니커즈", "sneakers"], ["로퍼", "loafers"], ["구두", "shoes"], ["맨발", "barefoot"],
+  ["가죽 초커", "leather choker"], ["레이스 초커", "lace choker"], ["초커", "choker"], ["목걸이", "necklace"], ["귀걸이", "earrings"],
+  ["머리핀", "hairpin"], ["머리띠", "hairband"], ["리본", "ribbon"], ["베레모", "beret"], ["모자", "hat"],
+  ["넥타이", "necktie"], ["나비넥타이", "bowtie"], ["장갑", "gloves"], ["팔찌", "bracelet"], ["벨트", "belt"]
+];
+
+function convertKoToDanbooru(text, mode) {
+  const dict = mode === "app" ? [...KO_APP_DICT, ...KO_OUTFIT_DICT] : [...KO_OUTFIT_DICT, ...KO_APP_DICT];
+  // 긴 키워드부터 매칭하도록 길이 내림차순 정렬
+  const sorted = [...dict].sort((a, b) => b[0].length - a[0].length);
+  let remaining = " " + (text || "").trim() + " ";
+  const matched = [];
+  // 영어 태그는 그대로 보존하기 위해 추출
+  const engMatches = remaining.match(/[A-Za-z0-9_\-:()]+(?:\s+[A-Za-z0-9_\-:()]+)*/g) || [];
+  sorted.forEach(([ko, en]) => {
+    if (remaining.includes(ko)) {
+      en.split(",").forEach(t => {
+        const clean = t.trim();
+        if (clean) matched.push(clean);
+      });
+      remaining = remaining.split(ko).join(" ");
+    }
+  });
+  // 영어 부분 추가
+  engMatches.forEach(em => {
+    const clean = em.trim();
+    if (clean) matched.push(clean);
+  });
+  // 남은 미매칭 한글 정리 (조사/구두점 제거)
+  const leftoverKo = remaining
+    .replace(/[A-Za-z0-9_\-:(),.!?\n\r]/g, " ")
+    .replace(/\b(은|는|이|가|을|를|의|에|로|으로|와|과|랑|이랑|하고|입은|입고|쓴|끼고|낀|있는|가진|같은|느낌|매우|아주|조금|살짝)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const deduped = [];
+  const seen = new Set();
+  matched.forEach(t => {
+    const k = t.toLowerCase();
+    if (!seen.has(k)) { seen.add(k); deduped.push(t); }
+  });
+  return { result: deduped.join(", "), leftover: leftoverKo };
+}
+
+function applyKoConvert(inputEl, targetEl, mode, statusEl, saveAfter) {
+  const raw = inputEl.value.trim();
+  if (!raw) return;
+  const { result, leftover } = convertKoToDanbooru(raw, mode);
+  if (!result) {
+    if (statusEl) {
+      statusEl.style.display = "block";
+      statusEl.textContent = "매칭된 단어를 찾지 못했어요. 예: 긴 흑발, 빨간 눈, 흰 셔츠, 미니스커트";
+    }
+    return;
+  }
+  if (targetEl) {
+    targetEl.value = result;
+  }
+  if (saveAfter && typeof saveCharData === "function" && state.charIds.length === 1) {
+    saveCharData();
+    buildPrompt();
+  }
+  if (statusEl) {
+    statusEl.style.display = "block";
+    statusEl.textContent = "변환 완료: " + result + (leftover ? "  (미매칭: " + leftover + ")" : "");
+  }
+}
+
+document.getElementById("koAppConvertBtn").onclick = () => {
+  const isSingle = state.charIds.length === 1;
+  applyKoConvert(
+    document.getElementById("koAppInput"),
+    isSingle ? document.getElementById("charAppearance") : null,
+    "app",
+    document.getElementById("koConvertStatus"),
+    isSingle
+  );
+};
+document.getElementById("koOutfitConvertBtn").onclick = () => {
+  const isSingle = state.charIds.length === 1;
+  applyKoConvert(
+    document.getElementById("koOutfitInput"),
+    isSingle ? document.getElementById("charOutfit") : null,
+    "outfit",
+    document.getElementById("koConvertStatus"),
+    isSingle
+  );
+};
+document.getElementById("koAppInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); document.getElementById("koAppConvertBtn").click(); }
+});
+document.getElementById("koOutfitInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); document.getElementById("koOutfitConvertBtn").click(); }
+});
+document.getElementById("newCharAppKoBtn").onclick = () => {
+  applyKoConvert(document.getElementById("newCharAppKo"), document.getElementById("newCharApp"), "app");
+};
+document.getElementById("newCharOutfitKoBtn").onclick = () => {
+  applyKoConvert(document.getElementById("newCharOutfitKo"), document.getElementById("newCharOutfit"), "outfit");
+};
+document.getElementById("newOutfitKoBtn").onclick = () => {
+  applyKoConvert(document.getElementById("newOutfitKo"), document.getElementById("newOutfitTags"), "outfit");
+};
+document.getElementById("editOutfitKoBtn").onclick = () => {
+  applyKoConvert(document.getElementById("editOutfitKo"), document.getElementById("editOutfitTags"), "outfit");
+};
+
+// ===== 하얀 김 · 모자이크 검열기 =====
+(function initCensorTool() {
+  const pickBtn = document.getElementById("censorPickBtn");
+  const fileInput = document.getElementById("censorFileInput");
+  const controls = document.getElementById("censorControls");
+  const canvas = document.getElementById("censorCanvas");
+  const ctx = canvas.getContext("2d");
+  const undoBtn = document.getElementById("censorUndoBtn");
+  const resetBtn = document.getElementById("censorResetBtn");
+  const saveBtn = document.getElementById("censorSaveBtn");
+  const sizeRange = document.getElementById("censorSizeRange");
+  const sizeVal = document.getElementById("censorSizeVal");
+  const sizeRow = document.getElementById("censorSizeRow");
+  const modeChips = document.getElementById("censorModeChips");
+
+  let censorMode = "mist";
+  let origImg = null;
+  const origCanvas = document.createElement("canvas");
+  const origCtx = origCanvas.getContext("2d");
+  let history = [];
+  let isDrawing = false;
+  let lastPt = null;
+
+  function updateBtns() {
+    undoBtn.disabled = history.length <= 1;
+    resetBtn.disabled = !origImg;
+  }
+
+  function pushHistory() {
+    if (!canvas.width || !canvas.height) return;
+    try {
+      history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (history.length > 15) history.shift();
+      updateBtns();
+    } catch(e) {}
+  }
+
+  modeChips.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => {
+      censorMode = btn.dataset.cmode;
+      modeChips.querySelectorAll(".chip").forEach(b => b.classList.toggle("active", b === btn));
+    };
+  });
+
+  sizeRange.oninput = () => {
+    sizeVal.textContent = sizeRange.value + "%";
+  };
+
+  pickBtn.onclick = () => fileInput.click();
+  fileInput.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        origImg = img;
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        origCanvas.width = canvas.width;
+        origCanvas.height = canvas.height;
+        origCtx.clearRect(0, 0, origCanvas.width, origCanvas.height);
+        origCtx.drawImage(img, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        history = [];
+        pushHistory();
+        controls.style.display = "block";
+        setAutoStatus("");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    fileInput.value = "";
+  };
+
+  function getPt(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (clientX - rect.left) * (canvas.width / rect.width),
+      y: (clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  function paintAt(x, y) {
+    const baseDim = Math.min(canvas.width, canvas.height);
+    const radius = Math.max(8, (baseDim * (Number(sizeRange.value) / 100)));
+    if (censorMode === "mist") {
+      const grad = ctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+      grad.addColorStop(0.55, "rgba(255, 255, 255, 0.55)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (censorMode === "solid") {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (censorMode === "erase") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 0.85, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(origCanvas, 0, 0);
+      ctx.restore();
+    } else if (censorMode === "mosaic") {
+      const r = Math.round(radius * 0.85);
+      const cell = Math.max(8, Math.round(baseDim * 0.022));
+      const x0 = Math.max(0, Math.floor((x - r) / cell) * cell);
+      const y0 = Math.max(0, Math.floor((y - r) / cell) * cell);
+      const x1 = Math.min(canvas.width, Math.ceil((x + r) / cell) * cell);
+      const y1 = Math.min(canvas.height, Math.ceil((y + r) / cell) * cell);
+      for (let py = y0; py < y1; py += cell) {
+        for (let px = x0; px < x1; px += cell) {
+          const cx = px + cell / 2;
+          const cy = py + cell / 2;
+          if ((cx - x) * (cx - x) + (cy - y) * (cy - y) > r * r) continue;
+          const sx = Math.min(canvas.width - 1, Math.max(0, Math.floor(cx)));
+          const sy = Math.min(canvas.height - 1, Math.max(0, Math.floor(cy)));
+          const d = ctx.getImageData(sx, sy, 1, 1).data;
+          ctx.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`;
+          ctx.fillRect(px, py, cell, cell);
+        }
+      }
+    }
+  }
+
+  function paintLine(p1, p2) {
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+    const step = Math.max(4, Math.min(canvas.width, canvas.height) * 0.015);
+    const n = Math.max(1, Math.ceil(dist / step));
+    for (let i = 0; i <= n; i++) {
+      paintAt(p1.x + (dx * i) / n, p1.y + (dy * i) / n);
+    }
+  }
+
+  function startDraw(e) {
+    if (!origImg) return;
+    e.preventDefault();
+    isDrawing = true;
+    lastPt = getPt(e);
+    paintAt(lastPt.x, lastPt.y);
+  }
+  function moveDraw(e) {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const pt = getPt(e);
+    paintLine(lastPt, pt);
+    lastPt = pt;
+  }
+  function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    lastPt = null;
+    pushHistory();
+  }
+
+  canvas.addEventListener("mousedown", startDraw);
+  window.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", endDraw);
+
+  // ===== 🤖 자동 성기 검열 (onnxruntime-web + ./model.onnx) =====
+  const autoBtn = document.getElementById("censorAutoBtn");
+  const nippleChk = document.getElementById("censorNippleChk");
+  const autoScale = document.getElementById("censorAutoScale");
+  const autoScaleVal = document.getElementById("censorAutoScaleVal");
+  const autoStatus = document.getElementById("censorAutoStatus");
+  const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/";
+  const LABELS = ["nipple_f", "penis", "pussy"];
+  const THRESH = 0.28, IOU_T = 0.45, SIZE = 640;
+  let session = null, sessionLoading = null;
+
+  autoScale.oninput = () => { autoScaleVal.textContent = autoScale.value + "%"; };
+  function setAutoStatus(msg, isErr) {
+    autoStatus.style.display = msg ? "block" : "none";
+    autoStatus.textContent = msg || "";
+    autoStatus.style.color = isErr ? "#dc2626" : "";
+  }
+  function loadOrt() {
+    return new Promise((resolve, reject) => {
+      if (window.ort) return resolve();
+      const s = document.createElement("script");
+      s.src = ORT_BASE + "ort.min.js";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("onnxruntime-web(CDN)을 불러오지 못했어요. 인터넷 연결을 확인해 주세요."));
+      document.head.appendChild(s);
+    });
+  }
+  async function getSession() {
+    if (session) return session;
+    if (!sessionLoading) {
+      sessionLoading = (async () => {
+        await loadOrt();
+        ort.env.wasm.wasmPaths = ORT_BASE;
+        ort.env.wasm.numThreads = 1;
+        let buf;
+        try {
+          const r = await fetch("./model.onnx");
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          buf = await r.arrayBuffer();
+        } catch (e) {
+          throw new Error("model.onnx를 불러오지 못했어요(" + e.message + "). index.html과 같은 폴더에 model.onnx가 있는지 확인해 주세요.");
+        }
+        try {
+          return await ort.InferenceSession.create(buf, { executionProviders: ["wasm"] });
+        } catch (e) {
+          throw new Error("AI 모델을 실행하지 못했어요: " + (e.message || e));
+        }
+      })().catch(e => { sessionLoading = null; throw e; });
+    }
+    session = await sessionLoading;
+    return session;
+  }
+  function iou(a, b) {
+    const iw = Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1);
+    const ih = Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
+    if (iw <= 0 || ih <= 0) return 0;
+    const inter = iw * ih;
+    return inter / ((a.x2 - a.x1) * (a.y2 - a.y1) + (b.x2 - b.x1) * (b.y2 - b.y1) - inter);
+  }
+  async function detect(sess, wanted) {
+    const W = origCanvas.width, H = origCanvas.height;
+    const sc = Math.min(SIZE / W, SIZE / H);
+    const nw = Math.round(W * sc), nh = Math.round(H * sc);
+    const ox = Math.floor((SIZE - nw) / 2), oy = Math.floor((SIZE - nh) / 2);
+    const lb = document.createElement("canvas");
+    lb.width = lb.height = SIZE;
+    const lc = lb.getContext("2d");
+    lc.fillStyle = "rgb(114,114,114)";
+    lc.fillRect(0, 0, SIZE, SIZE);
+    lc.drawImage(origCanvas, ox, oy, nw, nh);
+    const px = lc.getImageData(0, 0, SIZE, SIZE).data;
+    const plane = SIZE * SIZE;
+    const input = new Float32Array(3 * plane);
+    for (let i = 0; i < plane; i++) {
+      input[i] = px[i * 4] / 255;
+      input[plane + i] = px[i * 4 + 1] / 255;
+      input[2 * plane + i] = px[i * 4 + 2] / 255;
+    }
+    const res = await sess.run({ [sess.inputNames[0]]: new ort.Tensor("float32", input, [1, 3, SIZE, SIZE]) });
+    const o = res[sess.outputNames[0]];
+    const d = o.data, tr = o.dims[1] > o.dims[2];
+    const nc = tr ? o.dims[2] : o.dims[1], n = tr ? o.dims[1] : o.dims[2];
+    const g = (c, i) => (tr ? d[i * nc + c] : d[c * n + i]);
+    const idx = LABELS.map((l, k) => (wanted.has(l) ? k : -1)).filter(k => k >= 0);
+    const found = [];
+    for (let i = 0; i < n; i++) {
+      let best = -1, bs = 0;
+      for (const k of idx) {
+        const s = g(4 + k, i);
+        if (s > bs) { bs = s; best = k; }
+      }
+      if (best < 0 || bs < THRESH) continue;
+      const cx = g(0, i), cy = g(1, i), w = g(2, i), h = g(3, i);
+      found.push({ label: LABELS[best], score: bs, x1: (cx - w / 2 - ox) / sc, y1: (cy - h / 2 - oy) / sc, x2: (cx + w / 2 - ox) / sc, y2: (cy + h / 2 - oy) / sc });
+    }
+    found.sort((a, b) => b.score - a.score);
+    const keep = [];
+    for (const f of found) {
+      if (keep.every(k => k.label !== f.label || iou(k, f) < IOU_T)) keep.push(f);
+    }
+    return keep;
+  }
+  function applyEllipse(f, mode, s) {
+    const cx = (f.x1 + f.x2) / 2, cy = (f.y1 + f.y2) / 2;
+    const rx = Math.max(4, ((f.x2 - f.x1) / 2) * s), ry = Math.max(4, ((f.y2 - f.y1) / 2) * s);
+    if (mode === "mist") {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(rx, ry);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 1.3);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.75, "rgba(255,255,255,0.95)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(-1.3, -1.3, 2.6, 2.6);
+      ctx.restore();
+    } else if (mode === "solid") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    } else {
+      const x0 = Math.max(0, Math.floor(cx - rx)), y0 = Math.max(0, Math.floor(cy - ry));
+      const w = Math.min(canvas.width, Math.ceil(cx + rx)) - x0, h = Math.min(canvas.height, Math.ceil(cy + ry)) - y0;
+      if (w < 2 || h < 2) return;
+      const cell = Math.max(6, Math.round(Math.min(rx, ry) * 0.4));
+      const t = document.createElement("canvas");
+      t.width = Math.max(1, Math.round(w / cell));
+      t.height = Math.max(1, Math.round(h / cell));
+      t.getContext("2d").drawImage(canvas, x0, y0, w, h, 0, 0, t.width, t.height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(t, 0, 0, t.width, t.height, x0, y0, w, h);
+      ctx.restore();
+    }
+  }
+  autoBtn.onclick = async () => {
+    if (!origImg) { setAutoStatus("먼저 이미지를 불러와 주세요.", true); return; }
+    autoBtn.disabled = true;
+    try {
+      setAutoStatus(session ? "AI가 분석하는 중..." : "AI 모델 불러오는 중...");
+      const sess = await getSession();
+      setAutoStatus("AI가 분석하는 중...");
+      await new Promise(r => setTimeout(r, 30));
+      const wanted = new Set(["penis", "pussy"]);
+      if (nippleChk.checked) wanted.add("nipple_f");
+      const found = await detect(sess, wanted);
+      if (!found.length) { setAutoStatus("감지된 부위가 없어요. '유두 포함'을 켜거나 브러시로 직접 가려 주세요."); return; }
+      const mode = censorMode === "erase" ? "mist" : censorMode;
+      const s = Number(autoScale.value) / 100;
+      found.forEach(f => applyEllipse(f, mode, s));
+      pushHistory();
+      setAutoStatus("✅ " + found.length + "곳 검열 완료" + (censorMode === "erase" ? " (지우개 모드라 하얀 김으로 적용)" : "") + ". 마음에 안 들면 ↩️ 되돌리기");
+    } catch (e) {
+      setAutoStatus("자동 검열 실패: " + (e.message || e), true);
+    } finally {
+      autoBtn.disabled = false;
+    }
+  };
+
+  undoBtn.onclick = () => {
+    if (history.length <= 1) return;
+    history.pop();
+    ctx.putImageData(history[history.length - 1], 0, 0);
+    updateBtns();
+  };
+
+  resetBtn.onclick = () => {
+    if (!origImg) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(origImg, 0, 0);
+    history = [];
+    pushHistory();
+  };
+
+  saveBtn.onclick = () => {
+    if (!origImg) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "pixai-censored-" + Date.now() + ".png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+})();
+function switchMainView(view) {
+  document.getElementById("mainStudioView").style.display = view === "studio" ? "block" : "none";
+  document.getElementById("mainCensorView").style.display = view === "censor" ? "block" : "none";
+  document.getElementById("mainBackupView").style.display = view === "backup" ? "block" : "none";
+  document.getElementById("mobileBar").style.display = view === "studio" ? "" : "none";
+  document.querySelectorAll("#workDrawer [data-view]").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === view);
+  });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#workDrawer [data-view]").forEach(btn => {
+  btn.onclick = () => {
+    switchMainView(btn.dataset.view);
+    closeWorkDrawer();
+  };
+});
+document.getElementById("backFromCensorBtn").onclick = () => switchMainView("studio");
+document.getElementById("backFromBackupBtn").onclick = () => switchMainView("studio");
 </script>
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {}));
 }
 </script>
 </body>
