@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PixAI 프롬프트 조합기</title>
+<meta name="theme-color" content="#6d4aff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PixAI 조합기">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #efede7;
+    --border: #e0ddd4;
+    --text: #1c1b18;
+    --muted: #6e6a61;
+    --accent: #6d4aff;
+    --accent-soft: rgba(109, 74, 255, 0.12);
+    --accent-2: #e84a7f;
+    --accent-2-soft: rgba(232, 74, 127, 0.12);
+    --ok: #128a56;
+    --shadow: 0 2px 10px rgba(20, 18, 12, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121215;
+      --surface: #1b1b20;
+      --surface-2: #24242b;
+      --border: #2f2f38;
+      --text: #f2f1ed;
+      --muted: #9e9aa0;
+      --accent: #8c70ff;
+      --accent-soft: rgba(140, 112, 255, 0.16);
+      --accent-2: #ff6699;
+      --accent-2-soft: rgba(255, 102, 153, 0.16);
+      --ok: #2bc480;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 780px) {
+    .wrap {
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: start;
+      padding-bottom: 32px;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 14px;
+    }
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+  .title-box h1 {
+    margin: 0;
+    font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .title-box p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .spec-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 9px;
+    border-radius: 999px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .chip.hot.active {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+  }
+  .chip.male {
+    box-shadow: inset 3px 0 0 var(--accent-2);
+    padding-left: 14px;
+  }
+  .chip.male::after {
+    content: "♂";
+    font-size: 10px;
+    margin-left: 4px;
+    vertical-align: super;
+    color: var(--accent-2);
+    font-weight: 700;
+  }
+  .chip.male.active::after { color: #fff; }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .seg.two {
+    grid-template-columns: repeat(2, 1fr);
+  }
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .seg button {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 8px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s ease;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .seg button.hot.active {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+  }
+  .field {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .field textarea, .field input, select {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    resize: vertical;
+  }
+  select {
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input {
+    accent-color: var(--accent);
+    margin: 0;
+  }
+  .order-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .order-tag {
+    font-size: 10.5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .order-tag b { color: var(--accent); }
+  .output-box {
+    width: 100%;
+    resize: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    word-break: break-word;
+    max-height: 210px;
+    overflow-y: auto;
+    color: var(--text);
+  }
+  .output-box.neg {
+    max-height: 110px;
+    color: var(--muted);
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.copied {
+    background: var(--ok) !important;
+    color: #fff !important;
+    border-color: var(--ok) !important;
+  }
+  .mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+    z-index: 50;
+  }
+  @media (min-width: 780px) {
+    .mobile-bar { display: none; }
+  }
+  .hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .btn-edit-mode {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface2, #1e2130);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-edit-mode.active {
+    background: var(--ok, #22c55e);
+    color: #0b0d13;
+    border-color: transparent;
+  }
+  .chip.add-chip {
+    border-style: dashed;
+    border-color: var(--accent, #8b5cf6);
+    color: var(--accent, #a78bfa);
+    background: transparent;
+  }
+  .inline-panel {
+    margin-top: 10px;
+    padding: 10px;
+    background: var(--surface2, #181a24);
+    border-radius: 10px;
+    border: 1px solid var(--border, #2a2d3d);
+  }
+  .inline-panel .field { margin-top: 6px; }
+  .inline-panel .field:first-child { margin-top: 0; }
+  .inline-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent, #a78bfa);
+    margin-bottom: 6px;
+  }
+  .mini-btn {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn.primary {
+    background: var(--accent, #8b5cf6);
+    color: #fff;
+    border-color: transparent;
+  }
+  .mini-btn.danger {
+    color: #f87171;
+    border-color: rgba(248,113,113,0.4);
+  }
+  .btn-hamburger {
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2, #1e2130);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(84vw, 330px);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 100;
+    padding: 16px 14px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+  }
+  .drawer.open {
+    transform: translateX(0);
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .work-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2, #181a24);
+    cursor: pointer;
+    margin-bottom: 8px;
+  }
+  .work-item.active {
+    border-color: var(--accent);
+    background: rgba(139, 92, 246, 0.14);
+  }
+  .work-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent, #a78bfa);
+    background: rgba(139, 92, 246, 0.14);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <header>
+      <div class="title-box">
+        <h1>🎨 PixAI 프롬프트 조합기</h1>
+        <p>순서 중요도 자동 정렬 · 원터치 복사</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button id="editModeBtn" class="btn-edit-mode">✏️ 수정</button>
+        <button id="drawerOpenBtn" class="btn-hamburger" title="작품 · 캐릭터 목록">☰</button>
+      </div>
+    </header>
+
+    <!-- 1. 캐릭터 선택 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">1</span> 캐릭터 선택 <span class="work-badge" id="curWorkBadge">🏰 푸른수염의 성</span></span>
+        <span id="charMultiHint" style="font-size:11px; color:var(--muted);">보기 모드</span>
+      </div>
+      <div class="chips" id="charChips"></div>
+      <div id="addCharBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>➕ 새 캐릭터 추가</span>
+          <button type="button" class="mini-btn" id="cancelAddCharBtn">닫기</button>
+        </div>
+        <div class="field"><label>캐릭터 이름</label><input id="newCharName" type="text" placeholder="예: 하치와레"></div>
+        <div class="field"><label>외모 · 체형 태그</label><textarea id="newCharApp" rows="2" placeholder="1girl, ..."></textarea></div>
+        <div class="field"><label>의상 태그</label><input id="newCharOutfit" type="text" placeholder="casual clothes, ..."></div>
+        <div class="field"><label>기본 배경 태그</label><input id="newCharBg" type="text" placeholder="bedroom, indoors"></div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="saveNewCharBtn">추가 저장</button>
+        </div>
+      </div>
+      <div id="charNameEditWrap" class="field" style="display:none;">
+        <label>캐릭터 이름 (수정 모드)</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input id="charNameInput" type="text" style="flex:1;">
+          <button type="button" class="mini-btn danger" id="deleteCharBtn" style="display:none;">삭제</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>외모 · 체형</label>
+        <textarea id="charAppearance" rows="2" readonly></textarea>
+      </div>
+      <div class="field">
+        <label>의상 태그 (알몸 선택 시 자동 제외)</label>
+        <input id="charOutfit" type="text" readonly>
+      </div>
+    </section>
+
+    <!-- 2. 복장 상태 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">2</span> 의상 · 복장 상태</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">의상 선택</div>
+      <div class="chips" id="outfitChips" style="margin-bottom:10px;"></div>
+      <div id="addOutfitBox" class="inline-panel" style="display:none; margin-bottom:10px;">
+        <div class="inline-panel-head">
+          <span>➕ 새 의상 추가</span>
+          <button type="button" class="mini-btn" id="cancelAddOutfitBtn">닫기</button>
+        </div>
+        <div class="field"><label>의상 이름</label><input id="newOutfitName" type="text" placeholder="예: 교복"></div>
+        <div class="field"><label>의상 태그</label><textarea id="newOutfitTags" rows="2" placeholder="school uniform, serafuku, pleated skirt..."></textarea></div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="saveNewOutfitBtn">추가 저장</button>
+        </div>
+      </div>
+      <div id="outfitEditBox" class="inline-panel" style="display:none; margin-bottom:10px;">
+        <div class="inline-panel-head">
+          <span>✏️ 선택한 의상 수정</span>
+          <button type="button" class="mini-btn danger" id="deleteOutfitBtn" style="display:none;">삭제</button>
+        </div>
+        <div class="field"><label>의상 이름</label><input id="editOutfitName" type="text"></div>
+        <div class="field"><label>의상 태그</label><textarea id="editOutfitTags" rows="2"></textarea></div>
+      </div>
+      <div class="seg two" id="outfitSeg">
+        <button data-val="normal">일반 착의</button>
+        <button data-val="underwear">속옷만 (브라·팬티)</button>
+        <button data-val="wet_underwear">젖음 (속옷 있음)</button>
+        <button data-val="wet_no_underwear" class="hot">젖음 (노브라·노팬티)</button>
+        <button data-val="exposed" class="hot">가슴노출·하의탈의</button>
+        <button data-val="nude" class="hot">알몸 (전라)</button>
+      </div>
+    </section>
+
+    <!-- 3. 배경 · 장소 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">3</span> 배경 · 장소</span>
+        <span style="font-size:11px; color:var(--muted);">기본: 검은 배경</span>
+      </div>
+      <div class="chips" id="bgChips"></div>
+      <div id="addBgBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>➕ 새 배경 추가</span>
+          <button type="button" class="mini-btn" id="cancelAddBgBtn">닫기</button>
+        </div>
+        <div class="field"><label>배경 이름</label><input id="newBgName" type="text" placeholder="예: 온천 노천탕"></div>
+        <div class="field"><label>배경 태그</label><textarea id="newBgTags" rows="2" placeholder="onsen, hot spring, steam, outdoors..."></textarea></div>
+        <div class="field"><label>제외 네거티브 (선택)</label><input id="newBgNeg" type="text" placeholder="indoors, bedroom..."></div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="saveNewBgBtn">추가 저장</button>
+        </div>
+      </div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">🕒 시간대 · 조명</div>
+        <div class="chips" id="lightingChips"></div>
+      </div>
+      <div id="bgEditBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>✏️ 선택한 배경 수정</span>
+          <button type="button" class="mini-btn danger" id="deleteBgBtn" style="display:none;">삭제</button>
+        </div>
+        <div class="field"><label>배경 이름</label><input id="editBgName" type="text"></div>
+        <div class="field"><label>배경 태그</label><textarea id="editBgTags" rows="2"></textarea></div>
+        <div class="field"><label>제외 네거티브 (선택)</label><input id="editBgNeg" type="text"></div>
+      </div>
+      <div class="hint">샤워·욕조·요리처럼 장소가 정해진 동작은 해당 장소가 우선 적용됩니다.</div>
+    </section>
+
+    <!-- 4. 표정 / 제스처 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">4</span> 표정 · 제스처 (24종)</span>
+      </div>
+      <div class="chips" id="exprChips"></div>
+      <div id="addExprBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>➕ 새 표정 추가</span>
+          <button type="button" class="mini-btn" id="cancelAddExprBtn">닫기</button>
+        </div>
+        <div class="field"><label>표정 이름</label><input id="newExprName" type="text" placeholder="예: 황홀한 미소"></div>
+        <div class="field"><label>표정 태그</label><textarea id="newExprTags" rows="2" placeholder="seductive smile, blush, ..."></textarea></div>
+        <div class="toggle-row" style="margin-top:6px;">
+          <label class="toggle-pill"><input type="checkbox" id="newExprNoSmile"> 웃음(smile, happy) 네거티브 차단</label>
+        </div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="saveNewExprBtn">추가 저장</button>
+        </div>
+      </div>
+      <div id="exprEditBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>✏️ 선택한 표정 수정</span>
+          <button type="button" class="mini-btn danger" id="deleteExprBtn" style="display:none;">삭제</button>
+        </div>
+        <div class="field"><label>표정 이름</label><input id="editExprName" type="text"></div>
+        <div class="field"><label>표정 태그</label><textarea id="editExprTags" rows="2"></textarea></div>
+        <div class="toggle-row" style="margin-top:6px;">
+          <label class="toggle-pill"><input type="checkbox" id="editExprNoSmile"> 웃음(smile, happy) 네거티브 차단</label>
+        </div>
+      </div>
+      <div class="hint" id="exprHint">웃지 않는 표정 선택 시 네거티브에 smile, happy가 자동 추가됩니다.</div>
+    </section>
+
+    <!-- 5. 동작 / 체위 / 애무 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">5</span> 동작 · 체위 · 애무</span>
+        <label class="toggle-pill" style="font-size:11.5px; padding:4px 8px; margin:0;"><input type="checkbox" id="multiActionToggle"> 복수 선택</label>
+      </div>
+      <div class="seg" id="intensitySeg" style="margin-bottom:8px; display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
+        <button data-val="before" style="padding:6px 2px; font-size:11px;">넣기 전</button>
+        <button data-val="base" style="padding:6px 2px; font-size:11px;">하는 중</button>
+        <button data-val="climax" class="hot" style="padding:6px 2px; font-size:11px;">여자 절정</button>
+        <button data-val="male_cum" class="hot" style="padding:6px 2px; font-size:11px;">남자 사정</button>
+        <button data-val="after" class="hot" style="padding:6px 2px; font-size:11px;">뺀 후</button>
+      </div>
+      <div class="tabs" id="actionCatTabs">
+        <button class="tab-btn active" data-cat="pose">기본 포즈 (11)</button>
+        <button class="tab-btn" data-cat="sex">섹스 체위 (20)</button>
+        <button class="tab-btn" data-cat="genital">성기 애무 (23)</button>
+        <button class="tab-btn" data-cat="touch">일반 애무 (7)</button>
+        <button class="tab-btn" data-cat="dominant">도미넌트 (10)</button>
+        <button class="tab-btn" data-cat="yuri">백합 (15)</button>
+        <button class="tab-btn" data-cat="threesome">쓰리썸 (27)</button>
+      </div>
+      <div id="threesomeModeWrap" style="display:none; margin:8px 0; padding:8px 10px; background:var(--surface2, #181a24); border-radius:10px; border:1px solid var(--border, #2a2d3d);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; color:var(--accent, #a78bfa); font-weight:700;">쓰리썸 구성</span>
+          <div class="seg two" id="threesomeModeSeg" style="width:210px;">
+            <button data-val="ffm" style="padding:5px 6px; font-size:12px;">FFM (여2+남1)</button>
+            <button data-val="mmf" style="padding:5px 6px; font-size:12px;">MMF (남2+여1)</button>
+          </div>
+        </div>
+      </div>
+      <div class="chips" id="actionChips"></div>
+      <div id="multiActionSummary" style="display:none; margin-top:8px; padding:7px 10px; border-radius:8px; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3); font-size:12px; color:var(--text); align-items:center; justify-content:space-between; gap:8px;">
+        <span id="multiActionSummaryText" style="line-height:1.4;"></span>
+        <button type="button" class="mini-btn" id="clearMultiActionBtn" style="flex-shrink:0;">1개만 남기기</button>
+      </div>
+      <div id="addActionBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span id="addActionTitle">➕ 새 동작 추가</span>
+          <button type="button" class="mini-btn" id="cancelAddActionBtn">닫기</button>
+        </div>
+        <div class="field"><label>동작 이름</label><input id="newActionName" type="text" placeholder="예: 벽치기 섹스"></div>
+        <div class="field"><label>기본 태그</label><textarea id="newActionBase" rows="2" placeholder="sex, standing sex, ..."></textarea></div>
+        <div class="field"><label>절정 태그 (선택)</label><textarea id="newActionClimax" rows="2" placeholder="비워 두면 기본만 사용"></textarea></div>
+        <div class="field"><label>전용 배경 태그 (선택)</label><input id="newActionScene" type="text" placeholder="예: bathroom, indoors"></div>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="saveNewActionBtn">추가 저장</button>
+        </div>
+      </div>
+      <div id="actionEditBox" class="inline-panel" style="display:none;">
+        <div class="inline-panel-head">
+          <span>✏️ 선택한 동작 수정</span>
+          <button type="button" class="mini-btn danger" id="deleteActionBtn" style="display:none;">삭제</button>
+        </div>
+        <div class="field"><label>동작 이름</label><input id="editActionName" type="text"></div>
+        <div class="field"><label>기본 태그</label><textarea id="editActionBase" rows="2"></textarea></div>
+        <div class="field"><label>절정 태그 (선택)</label><textarea id="editActionClimax" rows="2"></textarea></div>
+        <div class="field"><label>전용 배경 태그 (선택)</label><input id="editActionScene" type="text"></div>
+      </div>
+      <div id="domControlWrap" style="display:none; margin-top:10px; padding:10px; background:var(--surface2, #181a24); border-radius:10px; border:1px solid var(--border, #2a2d3d);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <span style="font-size:12px; color:var(--accent, #a78bfa); font-weight:700;">주체 (하는 쪽)</span>
+          <div class="seg" id="domActorSeg" style="width:205px;">
+            <button data-val="male" style="padding:5px 6px; font-size:12px;">남자</button>
+            <button data-val="charlotte" style="padding:5px 6px; font-size:12px;">샬럿</button>
+            <button data-val="stepsister" style="padding:5px 6px; font-size:12px;">엘리</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; color:var(--muted); font-weight:700;">대상 (당하는 쪽)</span>
+          <div class="seg" id="subActorSeg" style="width:205px;">
+            <button data-val="male" style="padding:5px 6px; font-size:12px;">남자</button>
+            <button data-val="charlotte" style="padding:5px 6px; font-size:12px;">샬럿</button>
+            <button data-val="stepsister" style="padding:5px 6px; font-size:12px;">엘리</button>
+          </div>
+        </div>
+        <div class="hint" id="domRoleHint" style="margin-top:6px;">주체(Dom)가 대상(Sub)을 지배·가학하는 구도로 자동 정렬됩니다.</div>
+      </div>
+      <div class="hint" id="maleHint" style="display:none;">♂ = 쓰리썸(남자 포함) 동작 · 괄호는 참고 갤러리 컷 번호 (Y 백합 / T 쓰리썸)</div>
+    </section>
+
+    <!-- 6. 세부 옵션 · 구도 · 토글 -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">6</span> 세부 옵션 · 구도 · 토글</span>
+      </div>
+      <div class="toggle-row" style="margin-top:0;">
+        <label class="toggle-pill"><input type="checkbox" id="optPov"> 1인칭 시점 (pov)</label>
+        <label class="toggle-pill" id="cunnilingusTiltWrap" style="display:none;"><input type="checkbox" id="optHeadBack"> 머리 뒤로 젖히고 혀 내밀기</label>
+        <label class="toggle-pill" id="threesomeWrap" style="display:none;"><input type="checkbox" id="optThreesome"> 남자 포함 (쓰리썸)</label>
+      </div>
+      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span style="font-size:12px; color:var(--muted); font-weight:600;">상대 남자</span>
+        <div class="seg" id="maleTypeSeg" style="width:205px;">
+          <button data-val="normal" style="padding:5px 6px; font-size:12px;">기본</button>
+          <button data-val="alpha" style="padding:5px 6px; font-size:12px;">알파메일</button>
+          <button data-val="beta" style="padding:5px 6px; font-size:12px;">베타메일</button>
+        </div>
+      </div>
+      <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">📐 카메라 구도 (거리 · 선택 시 기본 구도 덮어쓰기)</div>
+        <div class="chips" id="shotSizeChips"></div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">🎥 카메라 앵글 (방향 · 선택 시 기본 각도 덮어쓰기)</div>
+        <div class="chips" id="cameraAngleChips"></div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">👀 시선 고정 (선택 시 기본 시선 덮어쓰기)</div>
+        <div class="chips" id="gazeChips"></div>
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">💧 체액 · 연출 토글 (중복 선택)</div>
+        <div class="chips" id="effectChips"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 결과 미리보기 & 순서 확인 -->
+  <div class="col sticky-col">
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">OUTPUT</span> 자동 정렬 결과</span>
+        <span style="font-size:11px; color:var(--ok); font-weight:600;" id="personBadge">1girl, solo</span>
+      </div>
+      <div class="order-bar">
+        <span class="order-tag"><b>1</b> 트리거</span>
+        <span class="order-tag"><b>2</b> 인원·성별</span>
+        <span class="order-tag"><b>3</b> 외모·복장</span>
+        <span class="order-tag"><b>4</b> 동작·표정</span>
+        <span class="order-tag"><b>5</b> 배경·화풍</span>
+      </div>
+      <div style="font-size:11.5px; font-weight:700; margin-bottom:5px;">긍정 프롬프트 (터치하면 전체 선택)</div>
+      <textarea class="output-box" id="posOut" rows="6" readonly></textarea>
+
+      <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;">네거티브 프롬프트 (터치하면 전체 선택)</div>
+      <textarea class="output-box neg" id="negOut" rows="3" readonly></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="copyPosDesk">📋 긍정 전체 선택·복사</button>
+        <button class="btn btn-secondary" id="copyNegDesk">🚫 네거티브 선택·복사</button>
+      </div>
+      <div class="hint">모델: WAI-NSFW-illustrious-SDXL v15 · LoRA: Ratatatat74 / Quality Booster / gok.油光 (각 0.7) · Euler a / 28 / CFG 6</div>
+    </section>
+
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">BACKUP</span> 데이터 백업 · 불러오기</span>
+      </div>
+      <div class="hint" style="margin-top:0; margin-bottom:10px;">직접 추가·수정한 캐릭터, 동작, 표정, 배경 및 현재 설정을 JSON으로 저장하거나 복원합니다.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="mini-btn primary" id="exportFileBtn" style="padding:10px 8px;">📥 파일로 백업</button>
+        <button type="button" class="mini-btn" id="exportCopyBtn" style="padding:10px 8px;">📋 백업 텍스트 복사</button>
+        <button type="button" class="mini-btn" id="importFileBtn" style="padding:10px 8px;">📂 JSON 파일 불러오기</button>
+        <button type="button" class="mini-btn" id="toggleImportTextBtn" style="padding:10px 8px;">📝 텍스트로 복원</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+      <div id="importTextBox" class="inline-panel" style="display:none; margin-top:10px;">
+        <div class="inline-panel-head">
+          <span>📝 백업 JSON 붙여넣기</span>
+          <button type="button" class="mini-btn" id="closeImportTextBtn">닫기</button>
+        </div>
+        <textarea id="importTextArea" rows="4" placeholder='{"pixai_custom_chars": ...}' style="width:100%; font-size:11.5px;"></textarea>
+        <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+          <button type="button" class="mini-btn primary" id="applyImportTextBtn">복원 실행</button>
+        </div>
+      </div>
+      <div id="backupStatus" class="hint" style="margin-top:8px; color:var(--ok); font-weight:600; display:none;"></div>
+    </section>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <button class="btn btn-primary" id="copyPosMob">📋 긍정 프롬프트 복사</button>
+  <button class="btn btn-secondary" id="copyNegMob">🚫 네거티브</button>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="workDrawer">
+  <div class="drawer-head">
+    <strong style="font-size:15px;">📚 작품 · 캐릭터 폴더</strong>
+    <button type="button" class="mini-btn" id="drawerCloseBtn">닫기 ✕</button>
+  </div>
+  <div class="hint" style="margin-top:0;">작품을 고르면 1번 캐릭터 목록이 해당 작품으로 바뀝니다.</div>
+  <div id="workList"></div>
+  <button type="button" class="mini-btn primary" id="openAddWorkBtn" style="width:100%; padding:10px;">➕ 새 작품 만들기</button>
+  <div id="addWorkBox" class="inline-panel" style="display:none; margin-top:4px;">
+    <div class="inline-panel-head">
+      <span>➕ 새 작품(스토리) 제목</span>
+      <button type="button" class="mini-btn" id="cancelAddWorkBtn">닫기</button>
+    </div>
+    <div class="field"><label>작품 제목</label><input id="newWorkName" type="text" placeholder="예: 헬스장 스토리"></div>
+    <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+      <button type="button" class="mini-btn primary" id="saveNewWorkBtn">만들고 캐릭터 추가</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+const TRIGGERS = "high-res, gok.youguang, ratt74, masterpiece, best quality, amazing quality";
+const STYLE_TAIL = "clean anime lineart, thick crisp dark outlines, bold defined contours, delicate expressive linework, flat cel shading, hard-edged shadows, clean color blocking, minimal gradients, matte anime coloring, defined hair strands, short segmented colored highlights, restrained hair shine, clear facial features, polished 2D anime illustration, defined contours, smooth cel shading, smooth skin shading, glossy skin, dewy skin highlights, smooth hair shading, glossy hair, bright hair highlights, polished anime illustration, anime illustration, bold lineart, painterly shading, glossy body, beautiful detailed eyes, detailed pupils, detailed hands, detailed fingers";
+const BASE_NEG = "lowres, (bad quality, worst quality:1.2), bad lineart, bad anatomy, bad hands, extra digits, fewer digits, blurry eyes, ugly eyes, sketch, jpeg artifacts, ugly, poorly drawn, blurry, watermark, blush stickers";
+
+const WORKS = [
+  { id: "bluebeard", name: "🏰 푸른수염의 성" }
+];
+try {
+  const cw = JSON.parse(localStorage.getItem("pixai_custom_works") || "[]");
+  if (Array.isArray(cw)) {
+    cw.forEach(w => { if (!WORKS.some(x => x.id === w.id)) WORKS.push(w); });
+  }
+} catch(e) {}
+
+const CHARS = {
+  charlotte: {
+    workId: "bluebeard",
+    name: "샬럿 (푸른수염)",
+    appearance: "mature female, milf, dark blue hair, long hair, wavy hair, parted bangs, swept bangs, sidelocks, orange eyes, fair skin, huge breasts, mole on breast, wide hips, thick thighs, thin waist",
+    outfit: "dark blue corset dress, slit dress, white thighhighs, garter belt, white mink fur coat, black choker with orange diamond-shaped jewel",
+    bg: "medieval castle bedroom, indoors"
+  },
+  stepsister: {
+    workId: "bluebeard",
+    name: "엘리 (의붓 여동생)",
+    appearance: "20yo, young adult woman, pretty, noble lady, brown hair, medium hair, slightly wavy hair, hair curving inward, hairclip, x hair ornament, bang, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, small breasts",
+    outfit: "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels",
+    bg: "bedroom, indoors"
+  }
+};
+try {
+  const customChars = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+  Object.keys(customChars).forEach(k => { CHARS[k] = customChars[k]; });
+} catch(e) {}
+
+const ACTIONS = {
+  pose: [
+    { id: "standing", name: "기본 스탠딩", solo: true, base: "straight-on, front view, facing viewer, upper body, standing, looking at viewer" },
+    { id: "sitting", name: "앉아있는 포즈", solo: true, base: "sitting, looking at viewer, cowboy shot" },
+    { id: "eating", name: "음식 먹기", solo: true, scene: "dining room, dining table, table, chair, indoors, plate, food on table, warm lighting", base: "eating, sitting at table, holding fork, food, plate, smile, looking at viewer, upper body" },
+    { id: "cooking", name: "요리하기", solo: true, scene: "kitchen, kitchen counter, stove, cooking pot, indoors, warm lighting", base: "cooking, standing, apron, holding spoon, frying pan, looking back, smile, cowboy shot" },
+    { id: "sleeping", name: "잠자기", solo: true, scene: "bedroom, on bed, bed, pillow, blanket, bedsheet, dim lighting, night, indoors", base: "sleeping, lying on bed, lying on side, eyes closed, peaceful, relaxed, blanket, pillow, upper body" },
+    { id: "showering", name: "샤워하기", solo: true, scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", base: "showering, standing, wet, wet hair, wet skin, water droplets, steam, looking at viewer, blush, upper body" },
+    { id: "bathing", name: "욕조 목욕하기", solo: true, scene: "bathroom, bathtub, bath, bubble bath, warm water, steam, tile wall, indoors", base: "bathing, sitting in bathtub, submerged, water, bubbles, steam, wet hair, wet skin, resting arms on edge, looking at viewer, blush, upper body" },
+    { id: "walking_together", name: "손잡고 걷기", scene: "street, park, sidewalk, trees, outdoors, daylight, warm lighting", neg: "indoors, bedroom, on bed", base: "holding hands, walking together, interlocked fingers, full body, from front, looking at viewer, smile, blush" },
+    { id: "pillow_talk", name: "필로우 토크", scene: "bedroom, on bed, bed, pillow, bedsheet, blanket, dim lighting, night, indoors", base: "lying on bed, lying on side, pillow talk, afterglow, facing each other, looking at each other, intimate, cuddling, head on pillow, blanket, gentle smile, blush, upper body" },
+    { id: "looking_at_phone", name: "핸드폰 보기", solo: true, base: "holding phone, looking at phone, smartphone, cell phone, looking down, upper body" },
+    { id: "on_phone", name: "전화 통화하기", solo: true, base: "talking on phone, holding phone to ear, smartphone, cell phone, looking at viewer, upper body" },
+    { id: "dogeza", name: "도게자 (엎드려 빌기)", solo: true, base: "dogeza, prostration, kneeling, bowing down, forehead on floor, hands on floor, begging, pleading, apologizing, looking down" },
+    { id: "show_bra", name: "옷 내려서 브라 보여주기", solo: true, base: "clothes pull, pulling down clothes, revealing bra, bra visible, cleavage, looking at viewer, blush, upper body" },
+    { id: "show_panties", name: "바지 내려서 팬티 보여주기", solo: true, base: "pants pull, pulling down pants, panties visible, underwear peek, waist, hip, looking at viewer, blush, cowboy shot" },
+    { id: "condom_in_mouth", name: "콘돔 물고 있기", solo: true, base: "condom in mouth, biting condom wrapper, condom packet in mouth, seductive smile, looking at viewer, blush, upper body" },
+    { id: "lying_down", name: "누워 있기", solo: true, base: "lying, lying on back, relaxed, looking at viewer, full body" },
+    { id: "lying_prone", name: "엎드려 있기", solo: true, base: "lying, lying on stomach, prone, resting chin on hands, legs up, looking at viewer, full body" },
+    { id: "sitting_down", name: "앉아 있기", solo: true, base: "sitting, relaxed, looking at viewer, full body" },
+    { id: "crawling_dog", name: "네 발로 기어 다니기 (멍멍)", solo: true, base: "on all fours, crawling, pet play, dog pose, looking up at viewer, tongue out, open mouth, blush, full body" },
+    { id: "dog_ear_pose", name: "강아지 귀 포즈", solo: true, base: "paw pose, animal ear gesture, hands on head, kneeling, tilting head, tongue out, playful smile, looking at viewer, blush, upper body" },
+    { id: "chin_rest", name: "턱 괴기 (턱 받치기)", solo: true, base: "hand on chin, resting chin on hand, head tilt, looking at viewer, upper body" },
+    { id: "stretching", name: "기지개 켜기", solo: true, base: "stretching, arms up, arched back, relaxed, looking at viewer, upper body" },
+    { id: "arms_up_clasp", name: "팔 위로 들기 (손 모으기)", solo: true, base: "arms up, hands above head, interlocked fingers, armpits, chest out, arched back, looking at viewer, upper body" },
+    { id: "arms_behind_head", name: "머리 뒤 깍지", solo: true, base: "arms behind head, hands behind head, interlocked fingers, elbows out, armpits, chest out, relaxed, looking at viewer, upper body" },
+    { id: "kneeling_pose", name: "무릎 꿇기", solo: true, base: "kneeling, on knees, hands on thighs, looking up, looking at viewer, full body" }
+  ],
+  sex: [
+    { id: "missionary", name: "정상위", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, heavy blush, half-closed eyes, parted lips, open mouth, panting, sweat, sweat droplets, cum in pussy, pussy juice", climax: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, arched back, sweat, female ejaculation, pussy juice, cum overflow, cum string, splashing, heart" },
+    { id: "doggystyle", name: "후배위", base: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, hands on waist, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, looking back over shoulder, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
+    { id: "cowgirl", name: "기승위", base: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, overflowing, heart" },
+    { id: "amazon", name: "아마존 자세", base: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, heavy blush, tongue out, drool, pussy juice, sweat, heart", climax: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, sweat, heart" },
+    { id: "mating_press", name: "교배프레스", base: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, open mouth, tongue out, sweat", climax: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
+    { id: "suspended", name: "들박 (마주보기)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "suspended_behind", name: "들박 (뒤에서)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "spooning", name: "측위", base: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
+    { id: "reverse_cowgirl", name: "역기승위", base: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, sweat, heart" },
+    { id: "full_nelson", name: "풀넬슨", base: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body", climax: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing" },
+    { id: "creampie", name: "질내사정(하트단면)", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, internal cumshot, cum in pussy, cum overflow, cum string, x-ray, cross-section, uterus, heart, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, sweat" },
+    { id: "pussy_grinding", name: "보지 문지르기", base: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, pussy juice, heavy blush, half-closed eyes, parted lips, panting, sweat", climax: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, pussy juice, cum on pussy, ejaculation, splashing, heart" },
+    { id: "anal_doggystyle", name: "애널 후배위", base: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, sweat, heavy blush, parted lips, open mouth", climax: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum in ass, cum overflow, sweat, heart" },
+    { id: "anal_mating_press", name: "애널 교배프레스", base: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, open mouth, tongue out, sweat", climax: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, cum string, heart" },
+    { id: "shower_doggystyle", name: "샤워 후배위", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "shower_suspended", name: "샤워 들박", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "bath_doggystyle", name: "욕조 후배위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "bath_reverse_cowgirl", name: "욕조 역기승위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
+    { id: "lotus", name: "대면좌위", base: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
+    { id: "prone_bone", name: "프론본", base: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
+    { id: "standing_wall", name: "벽 밀치기 입위", scene: "indoors, wall, standing", neg: "on bed", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
+    { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" }
+  ],
+  genital: [
+    { id: "fellatio", name: "펠라치오", base: "oral, fellatio, kneeling, leaning forward, sucking, penis in mouth, holding penis, looking up, eyes closed, half-closed eyes, heavy blush, pov, from above, close-up, saliva, sweat", climax: "oral, fellatio, kneeling, leaning forward, penis in mouth, holding penis, looking up, pov, from above, close-up, ecstasy, half-closed eyes, heavy blush, saliva, saliva string, drooling, tongue out, ejaculation, cum in mouth, cum on face, cum string, splashing, overflowing, heart" },
+    { id: "paizuri", name: "파이즈리", base: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, blush, half-closed eyes, sweat, glistening skin", climax: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum between breasts, cum on breasts, cum string, heart, splashing, overflowing" },
+    { id: "facesitting", name: "페이스시팅", base: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, heavy blush, averted gaze, parted lips, sweat", climax: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, wet, heart" },
+    { id: "cunnilingus", name: "커닐링구스", base: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, mouth open, tongue out, heavy blush, arched back, sweat, pov", climax: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, pov, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, arched back, female ejaculation, pussy juice, wet, heart" },
+    { id: "fingering", name: "핑거링", base: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, blush, parted lips, pov, between legs, sweat", climax: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, pov, between legs, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing" },
+    { id: "handjob", name: "핸드잡", base: "handjob, holding penis, stroking penis, both hands, lying on side, looking at penis, pov, close-up, half-closed eyes, blush, open mouth, sweat, saliva", climax: "handjob, holding penis, stroking penis, both hands, pov, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum, cum on hand, cum on face, cum string, splashing, overflowing" },
+    { id: "glans", name: "귀두 핥기", base: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, looking at penis, close-up, from side, half-closed eyes, heavy blush, sweat", climax: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, close-up, from side, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on tongue, cum on face, cum string, splashing, overflowing" },
+    { id: "deepthroat", name: "딥쓰로트", base: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, close-up, from side, heavy blush, sweat", climax: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, close-up, from side, ecstasy, half-closed eyes, unfocused eyes, heavy blush, ejaculation, cum in throat, cum in mouth, cum string, overflowing, splashing" },
+    { id: "footjob", name: "풋잡", base: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, looking at viewer, blush, sweat, glistening skin", climax: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on feet, cum on soles, splashing, overflowing" },
+    { id: "rimjob", name: "림잡", base: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, half-closed eyes, heavy blush, sweat, close-up", climax: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, saliva string, drooling, half-closed eyes, heavy blush, wet, heart" },
+    { id: "pos69", name: "69자세", base: "69 position, oral, fellatio, cunnilingus, lying on side, from side, top-down, thighs, full body", climax: "69 position, oral, fellatio, cunnilingus, lying on side, from side, top-down, thighs, full body, orgasm, ecstasy, heavy blush, trembling, saliva, ejaculation, cum in mouth, female ejaculation, pussy juice, squirting, splashing" },
+    { id: "sumata", name: "스마타 (허벅지 비비기)", base: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, rubbing penis, pussy juice, pov, from above, heavy blush, parted lips, open mouth, sweat", climax: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, ejaculation, cum on thighs, cum on pussy, splashing, overflowing, heart" },
+    { id: "facial", name: "얼굴 사정", base: "facial, cum on face, cum on tongue, ejaculation, closed eyes, half-closed eyes, heavy blush, open mouth, tongue out, drool, saliva, cum string, pov, from above, close-up, looking up, heart" },
+    { id: "cum_on_breasts", name: "가슴 사정", base: "ejaculation, cum on breasts, cum on chest, cum on cleavage, cum overflow, cum string, heavy blush, half-closed eyes, parted lips, looking up, pov, from above, sweat" },
+    { id: "pull_out_cum", name: "질외사정", base: "pull out, ejaculation, cum on stomach, cum on belly, cum on pussy, cum on thighs, outside, after sex, spread legs, lying on back, heavy blush, panting, sweat" },
+    { id: "masturbation", name: "여성자위", solo: true, base: "female masturbation, fingering, pussy, spread legs, lying on back, blush, looking at viewer, between legs", climax: "female masturbation, fingering, pussy, spread legs, lying on back, between legs, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing" },
+    { id: "dildo_masturbation", name: "딜도 자위", solo: true, base: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, pussy juice, blush, parted lips, panting, sweat", climax: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "penis_over_eyes", name: "자지로 눈 가리기", base: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, parted lips, sweat", climax: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, open mouth, tongue out, drooling, ejaculation, cum on face, cum string, splashing, heart" },
+    { id: "licking_testicles", name: "불알 핥기", base: "licking testicles, testicles, oral, tongue out, saliva, crouching, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "licking testicles, testicles, oral, tongue out, drooling, saliva, saliva string, crouching, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, sweat, heart" },
+    { id: "paizuri_licking", name: "파이즈리 + 귀두 핥기", base: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, saliva, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, drooling, saliva, saliva string, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, facial, sweat, heart" },
+    { id: "handjob_licking", name: "핸드잡 + 귀두 핥기", base: "handjob, licking penis, licking glans, oral, tongue out, saliva, holding penis, gripping penis, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "handjob, licking penis, licking glans, oral, tongue out, drooling, saliva, saliva string, holding penis, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on hands, facial, ejaculation, sweat, heart" },
+    { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips, sweat", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, cum overflow, cum drip, sweat, heart" },
+    { id: "spread_anus", name: "애널 벌리기", solo: true, base: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back, heavy blush, parted lips, sweat", climax: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back over shoulder, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, cum in ass, cum overflow, cum drip, sweat, heart" },
+    { id: "anal_fingering", name: "애널 핑거링", base: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back, heavy blush, parted lips, open mouth, sweat", climax: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, heart" },
+    { id: "staring_at_penis", name: "성기 바라보기", base: "looking at penis, penis, pov, penis in foreground, looking down, close-up" },
+    { id: "lying_spread_show", name: "누워서 다리 잡고 보여주기", solo: true, base: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, looking at viewer, heavy blush, parted lips, sweat", climax: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, orgasm, ecstasy, trembling, pussy juice, female ejaculation, cum overflow, heavy blush, open mouth, tongue out, sweat, heart" },
+    { id: "peeing_dog", name: "개처럼 다리 들어 오줌 싸기", solo: true, base: "peeing, urination, on all fours, leg up, lifting one leg, dog pose, puddle, pussy, humiliating, looking back, heavy blush, sweat" },
+    { id: "peeing_squat", name: "쪼그려 앉아 오줌 싸기", solo: true, base: "peeing, urination, squatting, legs apart, spread legs, puddle, pussy, looking at viewer, heavy blush, parted lips, sweat" },
+    { id: "cum_in_mouth", name: "입 안 사정 · 삼키기", base: "oral, fellatio, cum in mouth, ejaculation in mouth, kneeling, open mouth, tongue out, cum, saliva, heavy blush, looking up, sweat", climax: "oral, cum in mouth, swallowing cum, gokkun, throat bulge, cum on tongue, cum drip from mouth, kneeling, half-closed eyes, heavy blush, tears in eyes, sweat, heart" },
+    { id: "rubbing_panties", name: "팬티 위로 문지르기", base: "groping, hand over panties, rubbing pussy through panties, clothed, panties, damp panties, pussy juice, heavy blush, parted lips, open mouth, sweat", climax: "groping, hand over panties, rubbing pussy through panties, clothed, panties, wet panties, soaked panties, orgasm, ecstasy, knees together, trembling, heavy blush, open mouth, tongue out, sweat, heart" }
+  ],
+  touch: [
+    { id: "kiss", name: "가벼운 키스", neg: "tongue, french kiss, saliva, open mouth", base: "kiss, peck, lips touching, closed mouth, eyes closed, gentle, hand on cheek, holding face, close-up, from side, upper body, blush" },
+    { id: "deep_kiss", name: "딥키스 (혀 섞기)", base: "french kiss, deep kiss, tongue, intertwined tongues, tongue kiss, saliva, saliva string, drooling, open mouth, eyes closed, hand on cheek, holding face, passionate kiss, close-up, from side, upper body, heavy blush, sweat" },
+    { id: "undress", name: "상의·브라 벗기기", base: "undressing, clothes lift, shirt lift, bra pull, breasts out, chest, hands on breasts, pulling clothes, disheveled clothes, blush, upper body, pov, sweat" },
+    { id: "breast_grab", name: "가슴 애무", base: "breast grab, groping, grabbing breasts, squeezing breasts, hands on breasts, both hands, from above, pov, heavy blush, half-closed eyes, parted lips, open mouth, sweat" },
+    { id: "nipple", name: "젖꼭지 애무", base: "nipple tweak, pinching nipple, nipple pull, stretched nipple, nipple stimulation, erect nipples, hands on breasts, blush, parted lips, tongue out, pov, close-up, sweat" },
+    { id: "breast_suck", name: "가슴 빨기", base: "breast sucking, sucking nipple, licking nipple, tongue, saliva, kiss mark, hickey, hand on breast, arched back, head back, close-up, from side, blush, sweat" },
+    { id: "foot_worship", name: "발 핥기", base: "foot worship, licking foot, licking sole, soles, toes, tongue, tongue out, saliva, drool, close-up, from side, blush, sweat" },
+    { id: "headpatting", name: "머리 쓰다듬기", base: "headpat, patting head, stroking hair, hand on head, affectionate, warm smile, looking at viewer, upper body" },
+    { id: "getting_headpat", name: "머리 쓰다듬받기", base: "headpat, hand on head, being petted, pov, gentle touch, closed eyes, happy, blush, soft smile, looking up, upper body" },
+    { id: "face_in_breasts", name: "가슴에 얼굴 포개기", base: "face in breasts, burying face in breasts, hugging head to chest, breast smother, affectionate, huge breasts, gentle smile, blush, holding head, upper body" },
+    { id: "hug", name: "허그 (껴안기)", base: "hug, embracing, arms around neck, affectionate, warm smile, blush, upper body" },
+    { id: "back_hug", name: "백허그", base: "hug from behind, back hug, arms around waist, resting chin on shoulder, affectionate, blush, upper body" },
+    { id: "lap_pillow", name: "무릎 베개", base: "lap pillow, lying on lap, head on thighs, looking up, affectionate, gentle smile, blush, warm lighting" },
+    { id: "groping_from_behind", name: "뒤에서 가슴·성기 동시 애무", base: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, touching pussy, heavy blush, parted lips, open mouth, sweat", climax: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, orgasm, ecstasy, knees together, trembling, pussy juice, heavy blush, open mouth, tongue out, drooling, sweat, heart" },
+    { id: "neck_kiss", name: "목덜미 키스", base: "neck kiss, kissing neck, hug from behind, biting neck, hickey, head tilted back, closed eyes, heavy blush, parted lips, sweat" },
+    { id: "skirt_lift", name: "치마 들추기", solo: true, base: "skirt lift, lifting own skirt, panties visible, looking at viewer, blush, cowgirl shot, standing" }
+  ],
+  dominant: [
+    { id: "dom_spanking", name: "스팽킹", bendSub: true, base: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, blush, open mouth, sweat, heart", climax: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
+    { id: "dom_whip", name: "채찍 스팽킹", bendSub: true, base: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, blush, open mouth, sweat, heart", climax: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
+    { id: "dom_trampling", name: "발로 밟기", base: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, blush, sweat", climax: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, tears in eyes, heavy blush, open mouth, tongue out, panting, sweat, heart" },
+    { id: "dom_foot_trampling", name: "발로 성기 밟기", maleSubOnly: true, base: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, heavy blush, sweat", climax: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, ejaculation, cum, cum on foot, cum on sole, splashing, overflowing, heavy blush, sweat, heart" },
+    { id: "dom_choking", name: "목 조르기", base: "choking, hand on neck, strangling, pinned down, tears in eyes, gasp, open mouth, tongue out, heavy blush, sweat", climax: "choking, hand on neck, strangling, pinned down, tears in eyes, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, heavy blush, sweat, heart" },
+    { id: "dom_hairgrab", name: "머리채 잡기", base: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, open mouth, heavy blush, sweat", climax: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, heavy blush, sweat, heart" },
+    { id: "dom_bondage", name: "구속 · 수갑", base: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, blush, parted lips, sweat", climax: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
+    { id: "dom_blindfold", name: "안대 · 재갈", base: "blindfold, ball gag, drooling, saliva, restrained, helpless, heavy blush, sweat", climax: "blindfold, ball gag, drooling, saliva string, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, trembling, sweat, heart" },
+    { id: "dom_collar", name: "개목줄 · 목줄", bendSub: true, base: "collar, leash, holding leash, on all fours, humiliated, looking up, heavy blush, sweat", climax: "collar, leash, holding leash, on all fours, humiliated, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, sweat, heart" },
+    { id: "dom_shibari", name: "귀갑 묶기 (밧줄)", base: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, heavy blush, parted lips, sweat", climax: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, heart" },
+    { id: "dom_chastity", name: "정조대 채우기", base: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, helpless, heavy blush, sweat", climax: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, ruined orgasm, trembling, tears in eyes, heavy blush, open mouth, panting, sweat, heart" }
+  ],
+  yuri: [
+    { id: "yuri_bodypress", name: "몸 맞대기 (Y)", base: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, looking down at her, eye contact, from side, parted lips, heavy blush, sweat, glossy skin", climax: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, sweat, glossy skin, pussy juice, heart" },
+    { id: "yuri_breast", name: "서로 가슴 애무", base: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, nipple stimulation, kissing, leaning in, facing each other, upper body, parted lips, heavy blush, sweat", climax: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, sweat, heart" },
+    { id: "yuri_kiss", name: "마주보고 키스 (Y)", base: "french kiss, tongue, saliva, kissing, kneeling, facing each other, breasts pressed together, breast press, hands on hips, eye contact, upper body, heavy blush, sweat", climax: "french kiss, tongue, saliva string, kneeling, facing each other, breasts pressed together, orgasm, ecstasy, half-closed eyes, drooling, panting, trembling, heavy blush, sweat, heart" },
+    { id: "yuri_deepkiss", name: "눕혀 딥키스 (Y)", base: "deep kiss, french kiss, tongue, saliva, saliva string, one lying on back, head tilted back, head back, leaning over her, hand on cheek, closed eyes, close-up, from side, heavy blush, sweat", climax: "deep kiss, french kiss, tongue, saliva string, one lying on back, head tilted back, leaning over her, hand on cheek, ecstasy, half-closed eyes, drooling, tongue out, panting, heavy blush, sweat, heart" },
+    { id: "yuri_scissors", name: "가위치기 (Y)", base: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, heavy blush, sweat", climax: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
+    { id: "yuri_rub", name: "비비기 (Y)", base: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, facing each other, from front, close-up, heavy blush, tongue out, sweat, pussy juice", climax: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
+    { id: "yuri_69", name: "백합 69 (Y)", base: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, heavy blush, sweat, pussy juice", climax: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, drooling, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_cuni", name: "백합 커니 (Y)", base: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, tongue out, heavy blush, sweat, pussy juice", climax: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, trembling, arched back, female ejaculation, pussy juice, heart" },
+    { id: "yuri_dildo", name: "딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, pussy juice, from front, heavy blush, parted lips, sweat", climax: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, sweat, heart" },
+    { id: "yuri_strapon_missionary", name: "페니반 정상위 (Y)", base: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
+    { id: "yuri_strapon_doggystyle", name: "페니반 후배위 (Y)", base: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, arched back, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
+    { id: "yuri_strapon_cowgirl", name: "페니반 기승위 (Y)", base: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
+    { id: "yuri_dildo_anal", name: "애널 딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, heavy blush, parted lips, open mouth, sweat", climax: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, sweat, heart" },
+    { id: "yuri_beads_pussy", name: "비즈 성기 빼기 (Y)", base: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, pussy juice, close-up, from front, heavy blush, parted lips, open mouth, sweat", climax: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, sweat, heart" },
+    { id: "yuri_beads_anal", name: "비즈 애널 빼기 (Y)", base: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, heavy blush, parted lips, open mouth, sweat", climax: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, sweat, heart" }
+  ],
+  threesome: [
+    { id: "threesome_walk", name: "같이 걷기 (T)", male: true, scene: "beach, ocean, sunset, sunset sky, sand, outdoors, ocean waves", neg: "indoors, bedroom, on bed", base: "holding hands, walking together, beach, sunset, ocean, full body, from front, outdoors, dress, smile, blush, wind, looking at viewer" },
+    { id: "threesome_breastsuck", name: "가슴 빨기 (T)", male: true, base: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, another girl, breasts, open mouth, tongue, saliva, heavy blush, sweat, pov, from above, close-up", climax: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, ecstasy, eyes rolled up, tongue out, drooling, panting, trembling, pussy juice, cum dripping, heavy blush, sweat, pov, from above, heart" },
+    { id: "threesome_sex_kiss", name: "삽입+키스 (T)", male: true, base: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva, breast press, another girl licking his chest, hugging, from above, close-up, heavy blush, sweat, heart", climax: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva string, breast press, orgasm, ecstasy, half-closed eyes, tongue out, drooling, trembling, cum in pussy, heavy blush, sweat, heart" },
+    { id: "threesome_handjob_kiss", name: "대딸+키스 (T)", male: true, base: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, heavy blush, sweat", climax: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, ecstasy, cum on tongue, cum on face, cum string, drooling, heavy blush, sweat, heart" },
+    { id: "threesome_fellatio_share", name: "교차 펠라 (T)", male: true, base: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, heavy blush, sweat", climax: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, ecstasy, ejaculation, cum on tongue, cum on face, cum string, drooling, heart" },
+    { id: "threesome_fellatio", name: "더블 펠라 (T)", male: true, base: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, saliva, saliva string, heavy blush, sweat", climax: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, ecstasy, half-closed eyes, tongue out, drooling, ejaculation, cum on face, cum on tongue, cum string, heart" },
+    { id: "threesome_pov", name: "셋이서 1인칭 (T)", male: true, base: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, open mouth, tongue, saliva string, cum string, handjob, holding penis, breasts, heavy blush, sweat", climax: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, ahegao, eyes rolled up, open mouth, drooling, cum dripping, cum on face, tongue out, heavy blush, sweat, heart" },
+    { id: "threesome_cowgirl_fellatio", name: "기승위+펠라 (T)", male: true, base: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, sweat, heavy blush", climax: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, orgasm, ecstasy, arched back, eyes rolled up, tongue out, cum overflow, cum in pussy, heart" },
+    { id: "threesome_cowgirl_kiss", name: "기승위+키스 (T)", male: true, base: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, nipple, male hand on ass, from side, sweat, heavy blush", climax: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, orgasm, ecstasy, tongue out, drooling, panting, female ejaculation, cum overflow, heart" },
+    { id: "threesome_prone", name: "엎드려 뒤에서 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, cum in pussy, sweat, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, cum string, heart" },
+    { id: "threesome_doggy_lick", name: "뒤에서+핥기 (T)", male: true, base: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, holding thighs, sweat, heavy blush", climax: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, orgasm, ecstasy, eyes rolled up, tongue out, drooling, saliva string, cum overflow, heart" },
+    { id: "threesome_standing_back", name: "서서 뒤에서 (T)", male: true, base: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, hand on thigh, looking up, from side, sweat, heavy blush", climax: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, orgasm, ecstasy, arched back, tongue out, drooling, trembling, cum overflow, heart" },
+    { id: "threesome_backhug", name: "등 뒤 키스 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, hugging from behind, kissing his cheek, breasts against his back, from front, sweat, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, kissing his cheek, orgasm, ecstasy, cum overflow, half-closed eyes, tongue out, sweat, heart" },
+    { id: "threesome_ball_lick", name: "불알 펠라 (T)", male: true, base: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva, drool, heavy blush, sweat", climax: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva string, ecstasy, drooling, ejaculation, cum on face, cum on tongue, heart" },
+    { id: "threesome_stacked", name: "포개기 (T)", male: true, base: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, breasts pressed, sweat, heavy blush", climax: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, orgasm, ecstasy, eyes rolled up, tongue out, panting, trembling, cum overflow, cum string, heart" },
+    { id: "threesome_stacked_behind", name: "포개기+뒤에서 (T)", male: true, base: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, breasts, sweat, heavy blush", climax: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, heart" },
+    { id: "threesome_afterglow", name: "사후 (T)", male: true, base: "after sex, afterglow, lying on bed, on back, cum overflow, cum on stomach, cum in pussy, sweat, relaxed, blissful, hearts, top-down, from above, heavy blush", climax: "after sex, afterglow, lying on bed, on back, spread legs, cum overflow, cum dripping, cum string, sweat, exhausted, half-closed eyes, relaxed, hearts, top-down, from above, heavy blush" },
+    { id: "threesome_stacked_after", name: "포개기 사후 (T)", male: true, base: "after sex, afterglow, stacked, girl lying on top of another, cum overflow, cum dripping onto her body, sweat, relaxed, half-closed eyes, from side, warm lighting, heart" },
+    { id: "mmf_spitroast", name: "스피트로스트 [MMF]", mmf: true, male: true, base: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, pov, from behind, heavy blush, open mouth, saliva, sweat", climax: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, orgasm, ecstasy, eyes rolled up, heavy blush, drooling, cum in mouth, cum overflow, trembling, sweat, heart" },
+    { id: "mmf_dp", name: "앞뒤 동시삽입 [MMF]", mmf: true, male: true, base: "sex, double penetration, vaginal, anal, two penises, between two boys, lying on back, spread legs, heavy blush, half-closed eyes, open mouth, panting, sweat", climax: "sex, double penetration, vaginal, anal, two penises, between two boys, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, trembling, cum overflow, sweat, heart" },
+    { id: "mmf_double_bj", name: "더블 펠라 [MMF]", mmf: true, male: true, base: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, saliva, looking up, heavy blush, sweat", climax: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, sweat, heart" },
+    { id: "mmf_double_hj", name: "더블 핸드잡 [MMF]", mmf: true, male: true, base: "double handjob, two penises, kneeling, between two boys, holding two penises, looking at viewer, heavy blush, parted lips, sweat", climax: "double handjob, two penises, kneeling, between two boys, ejaculation, cum on face, cum on hands, cum on breasts, heavy blush, open mouth, sweat, heart" },
+    { id: "mmf_paizuri_sex", name: "파이즈리+후배위 [MMF]", mmf: true, male: true, base: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, squeezing breasts, heavy blush, open mouth, sweat", climax: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, orgasm, ecstasy, eyes rolled up, drooling, cum on breasts, cum overflow, trembling, sweat, heart" },
+    { id: "mmf_facial", name: "더블 얼굴사정 [MMF]", mmf: true, male: true, base: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on breasts, facial, closed eyes, tongue out, heavy blush, sweat", climax: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on hair, cum on breasts, cum overflow, facial, ahegao, tongue out, drooling, heavy blush, sweat, heart" },
+    { id: "mmf_size_compare", name: "성기 크기 비교 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, girl in center, between two boys, kneeling, looking to the side, close-up" },
+    { id: "mmf_blowjob_big", name: "큰 성기만 펠라 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, saliva, looking at small penis, heavy blush, sweat", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, sweat, heart" },
+    { id: "mmf_hold_big_look_small", name: "큰 성기 잡고 작은 쪽 보기 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, heavy blush, sweat", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, ejaculation, cum on face, cum on hands, heavy blush, sweat, heart" },
+    { id: "mmf_grope_breasts", name: "가슴 만지기 [MMF]", mmf: true, male: true, base: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, both breasts grabbed, blush, parted lips, open mouth, sweat", climax: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, panting, heavy blush, sweat, heart" },
+    { id: "mmf_grope_ass", name: "엉덩이 만지기 [MMF]", mmf: true, male: true, base: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, looking back, blush, parted lips, sweat", climax: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, trembling, heavy blush, sweat, heart" }
+  ]
+};
+
+const EXPRS = [
+  { id: "auto", name: "동작 기본", tags: "", noSmile: false },
+  { id: "smile", name: "기본(미소)", tags: "gentle smile, warm smile, soft expression, relaxed eyes, looking at viewer", noSmile: false },
+  { id: "excited", name: "신남", tags: "excited, bright smile, open mouth, sparkling eyes, raised eyebrows, energetic", noSmile: false },
+  { id: "angry", name: "화남", tags: "angry, scowl, furrowed eyebrows, narrowed eyes, clenched teeth, glaring, frown, clenched fist, trembling with anger", noSmile: true },
+  { id: "disgusted", name: "불쾌", tags: "disgusted, annoyed, grimace, furrowed brow, narrowed eyes, curled lip, slight frown, crossed arms, leaning back", noSmile: true },
+  { id: "contempt", name: "경멸", tags: "contempt, condescending look, half-closed eyes, cold stare, looking down at viewer, smirk, arms crossed, chin up", noSmile: true },
+  { id: "pout", name: "삐짐", tags: "pout, puffed cheeks, sulking, sidelong glance, looking to the side, averted gaze, furrowed brow, blush, crossed arms", noSmile: true },
+  { id: "sad", name: "슬픔", tags: "sad expression, crying, tears, streaming tears, furrowed eyebrows, downcast eyes, trembling lips, wiping tears, hand near eye", noSmile: true },
+  { id: "seductive", name: "유혹", tags: "seductive smile, bedroom eyes, half-closed eyes, parted lips, heavy blush, biting lower lip, head tilt, finger to lips", noSmile: false },
+  { id: "seductive_oral", name: "유혹(펠라유도)", tags: "oral invitation, fellatio gesture, hand near mouth, curled fingers, open mouth, tongue out, saliva, looking up, bedroom eyes, half-closed eyes, seductive smile, heavy blush", noSmile: false },
+  { id: "ecstasy", name: "절정", tags: "ecstasy, overwhelmed, half-closed eyes, unfocused eyes, parted lips, open mouth, heavy blush, sweat, trembling, panting", noSmile: true },
+  { id: "ahegao", name: "아헤가오", tags: "ahegao, rolling eyes, eyes rolled up, tongue out, drooling, saliva, saliva string, open mouth, heavy blush, sweat, overwhelmed", noSmile: true },
+  { id: "flustered", name: "당황", tags: "flustered, embarrassed, wide eyes, sweatdrop, heavy blush, parted lips, nervous smile, waving hands, hands up", noSmile: true },
+  { id: "suspicious", name: "의심", tags: "suspicious, squinting, narrowed eyes, raised one eyebrow, pursed lips, side glance, skeptical, hand on chin, tilted head", noSmile: true },
+  { id: "happy", name: "행복", tags: "happy, big bright smile, closed-eye smile, cheerful, light blush, joyful, clasped hands, tilted head", noSmile: false },
+  { id: "love", name: "애정", tags: "affectionate, loving gaze, soft smile, gentle eyes, warm blush, heart hands, making heart with hands", noSmile: false },
+  { id: "agree", name: "승낙", tags: "approving smile, gentle expression, nodding, soft gaze, ok sign", noSmile: false },
+  { id: "refuse", name: "거절", tags: "disapproving, frown, furrowed brow, looking away, x arms, crossed arms", noSmile: true },
+  { id: "mocking", name: "조롱(비웃음)", tags: "mocking, smug, smirk, sneer, condescending look, half-closed eyes, ridiculing, hand over mouth, giggling", noSmile: false },
+  { id: "scared", name: "공포", tags: "scared, terrified, horror, wide eyes, shrunk pupils, trembling, pale face, sweat, open mouth, hands over mouth, hugging self", noSmile: true },
+  { id: "anxious", name: "불안", tags: "nervous, anxious, worried, furrowed eyebrows, sweatdrop, biting lip, uneasy, averted gaze, clasped hands, fidgeting, hand on chest", noSmile: true },
+  { id: "laughing", name: "웃음", tags: "laughing, happy, wide smile, open mouth, closed-eye smile, cheerful, joyful, hand on cheek, tilted head", noSmile: false },
+  { id: "kissing", name: "키스", tags: "coming in for a kiss, eyes closed, parted lips, open mouth, tongue out, leaning forward, tilted head, blush, saliva", noSmile: false },
+  { id: "chin_up_tongue", name: "턱 들고 혀 내밀기", tags: "head back, arched neck, chin up, tongue out, open mouth, saliva, drooling, looking down, heavy blush, parted lips", noSmile: true },
+  { id: "surprised", name: "놀람", tags: "surprised, shocked, wide eyes, open mouth, raised eyebrows, blush, hands over mouth, hands up", noSmile: true },
+  { id: "despair", name: "절망", tags: "despair, hopeless, empty eyes, lifeless eyes, pale face, furrowed eyebrows, trembling, tears, shadow over face, dark aura, hands on head, slumped shoulders", noSmile: true },
+  { id: "pleading", name: "부탁 (손 모으기)", tags: "pleading, begging, clasped hands, hands together in front of chest, upturned eyes, puppy eyes, furrowed eyebrows, teary eyes, parted lips", noSmile: true },
+  { id: "confused", name: "의문 (?)", tags: "confused, question mark, tilted head, raised eyebrow, parted lips, puzzled, curious, finger on cheek", noSmile: true },
+  { id: "annoyed", name: "짜증", tags: "annoyed, irritated, furrowed eyebrows, frowning, glaring, scowl, vein, displeased, hand on forehead", noSmile: true },
+  { id: "relieved", name: "안심", tags: "relieved, sigh, gentle smile, relaxed, soft expression, closed eyes, peaceful, sweatdrop, hand on chest", noSmile: false },
+  { id: "embarrassed", name: "부끄러움", tags: "embarrassed, shy, heavy blush, averted gaze, looking down, parted lips, fidgeting, covering face with hands, peeking through fingers", noSmile: true },
+  { id: "indifferent", name: "정색 · 무관심", tags: "expressionless, deadpan, indifferent, cold stare, unimpressed, flat mouth, closed mouth, emotionless, arms crossed", noSmile: true },
+  { id: "aroused", name: "발정 · 흥분", tags: "aroused, lustful, horny, heavy breathing, half-closed eyes, dilated pupils, heavy blush, parted lips, open mouth, panting, sweat", noSmile: true },
+  { id: "shushing", name: "쉿 (비밀)", tags: "shushing, index finger raised, finger to mouth, quiet gesture, secret, smirk, looking at viewer", noSmile: false },
+  { id: "enduring", name: "절정 참기", tags: "enduring, holding back orgasm, wince, eyes tightly closed, clenched teeth, biting lip, furrowed eyebrows, trembling, heavy blush, sweat", noSmile: true },
+  { id: "forced_smile_tears", name: "눈물 고인 억지 미소", tags: "forced smile, strained smile, tears in eyes, crying while smiling, trembling, blush, heartbroken, wiping tears, hand on chest", noSmile: false },
+  { id: "cover_mouth_shy", name: "입 가리며 부끄러움", tags: "hand over mouth, covering mouth, embarrassed, shy, heavy blush, widened eyes, averted gaze", noSmile: true },
+  { id: "mind_break", name: "멘붕 · 붕괴", tags: "mind break, empty eyes, lifeless eyes, blank stare, slack jaw, open mouth, drooling, dark shadow over eyes, trembling", noSmile: true }
+];
+
+const BGS = [
+  { id: "black", name: "검은 기본 배경", tags: "simple background, black background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "castle", name: "어두운 성 안", tags: "dim lighting, dark shadow, dark stone brick wall background, medieval castle stone wall, weathered dark bricks", neg: "" },
+  { id: "bedroom", name: "침실 · 침대방", tags: "bedroom, on bed, bed, pillow, bedsheet, indoors", neg: "" },
+  { id: "dining", name: "식탁", tags: "dining room, dining table, table, chair, indoors, warm lighting", neg: "" },
+  { id: "kitchen", name: "주방", tags: "kitchen, kitchen counter, stove, indoors, warm lighting", neg: "" },
+  { id: "living", name: "거실", tags: "living room, indoors, couch, coffee table, window, warm lighting", neg: "on bed, outdoors" },
+  { id: "outdoor", name: "야외", tags: "outdoors, street, park, trees, daylight, sky", neg: "indoors, bedroom, on bed" },
+  { id: "beach", name: "바다", tags: "beach, ocean, ocean waves, sand, sunset, sunset sky, outdoors", neg: "indoors, bedroom, on bed" },
+  { id: "room", name: "방", tags: "room, indoors, wooden floor, window, soft lighting", neg: "" },
+  { id: "pool", name: "수영장", tags: "swimming pool, poolside, water, sunlight, outdoors", neg: "indoors, bedroom, on bed" },
+  { id: "school", name: "학교", tags: "classroom, school, desk, window, sunlight, indoors", neg: "bedroom, on bed" },
+  { id: "sofa", name: "소파 위", tags: "on sofa, sofa, couch, living room, indoors", neg: "on bed, outdoors" },
+  { id: "gym", name: "헬스장", tags: "gym, fitness center, gym equipment, dumbbells, mirror, indoors, bright lighting", neg: "on bed, outdoors" },
+  { id: "bathroom", name: "욕실", tags: "bathroom, shower room, tile wall, bathtub, steam, indoors", neg: "on bed, outdoors" },
+  { id: "restroom", name: "화장실", tags: "toilet, toilet stall, restroom, public restroom, tile wall, sink, mirror, indoors", neg: "on bed, outdoors" },
+  { id: "night_walk", name: "밤 산책길", tags: "night, outdoors, street, sidewalk, park, streetlight, lamppost, night sky, moon, warm lighting", neg: "indoors, bedroom, on bed, daylight" },
+  { id: "stairs", name: "비상계단", tags: "stairs, staircase, stairwell, concrete wall, handrail, dim lighting, indoors", neg: "on bed, outdoors" },
+  { id: "alley", name: "골목길", tags: "alley, back alley, dark alley, brick wall, streetlight, dim lighting, night, outdoors", neg: "on bed, indoors" },
+  { id: "wedding", name: "결혼식장", tags: "wedding venue, church interior, wedding aisle, floral arch, stained glass, pews, indoors", neg: "on bed, outdoors" },
+  { id: "doorway", name: "문 앞 · 문 열기", tags: "open door, doorway, doorframe, standing in doorway, holding doorknob, entering room, indoors", neg: "on bed, outdoors" },
+  { id: "library", name: "도서관", tags: "library, bookshelves, books, wooden desk, reading room, indoors", neg: "on bed, outdoors" }
+];
+
+// 저장된 커스텀 항목 및 수정 내역 불러오기
+const CAT_LABELS = { pose: "기본 포즈", sex: "섹스 체위", genital: "성기 애무", touch: "일반 애무", dominant: "도미넌트", yuri: "백합", threesome: "쓰리썸" };
+let isEditMode = false;
+
+function loadCustomAndEdits() {
+  try {
+    const customActions = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+    Object.keys(customActions).forEach(cat => {
+      if (ACTIONS[cat] && Array.isArray(customActions[cat])) {
+        customActions[cat].forEach(item => {
+          if (!ACTIONS[cat].some(a => a.id === item.id)) ACTIONS[cat].push(item);
+        });
+      }
+    });
+  } catch(e) {}
+  try {
+    const actionEdits = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
+    Object.keys(ACTIONS).forEach(cat => {
+      ACTIONS[cat].forEach(item => {
+        if (actionEdits[item.id]) Object.assign(item, actionEdits[item.id]);
+      });
+    });
+  } catch(e) {}
+  try {
+    const customExprs = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
+    if (Array.isArray(customExprs)) {
+      customExprs.forEach(item => {
+        if (!EXPRS.some(e => e.id === item.id)) EXPRS.push(item);
+      });
+    }
+  } catch(e) {}
+  try {
+    const exprEdits = JSON.parse(localStorage.getItem("pixai_expr_edits") || "{}");
+    EXPRS.forEach(item => {
+      if (exprEdits[item.id]) Object.assign(item, exprEdits[item.id]);
+    });
+  } catch(e) {}
+  try {
+    const customBgs = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
+    if (Array.isArray(customBgs)) {
+      customBgs.forEach(item => {
+        if (!BGS.some(b => b.id === item.id)) BGS.push(item);
+      });
+    }
+  } catch(e) {}
+  try {
+    const bgEdits = JSON.parse(localStorage.getItem("pixai_bg_edits") || "{}");
+    BGS.forEach(item => {
+      if (bgEdits[item.id]) Object.assign(item, bgEdits[item.id]);
+    });
+  } catch(e) {}
+  try {
+    const customOutfits = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
+    if (Array.isArray(customOutfits)) {
+      customOutfits.forEach(item => {
+        if (!OUTFITS.some(o => o.id === item.id)) OUTFITS.push(item);
+      });
+    }
+  } catch(e) {}
+  try {
+    const outfitEdits = JSON.parse(localStorage.getItem("pixai_outfit_edits") || "{}");
+    OUTFITS.forEach(item => {
+      if (outfitEdits[item.id]) Object.assign(item, outfitEdits[item.id]);
+    });
+  } catch(e) {}
+}
+
+const OUTFITS = [
+  { id: "default", name: "캐릭터 기본", tags: "" },
+  { id: "suit", name: "정장", tags: "black business suit, tailored blazer, white collared shirt, pencil skirt, black pantyhose, necktie" },
+  { id: "swimsuit", name: "수영복", tags: "bikini, two-piece swimsuit, string bikini, swimwear" },
+  { id: "pajamas", name: "잠옷", tags: "pajamas, silk camisole, lace-trimmed slip, nightgown, negligee" },
+  { id: "sportswear", name: "운동복", tags: "sportswear, sports bra, yoga pants, tight gym shorts, athletic wear" },
+  { id: "wedding_dress", name: "웨딩드레스", tags: "wedding dress, white bridal gown, bridal veil, lace trim, strapless dress, white thighhighs" },
+  { id: "bunny", name: "바니걸", tags: "playboy bunny, bunny ears, black leotard, strapless leotard, bowtie, wrist cuffs, fishnet pantyhose, bunny tail, high heels" },
+  { id: "reverse_bunny", name: "역바니걸", tags: "reverse bunny, reverse bunnysuit, bunny ears, pasties, micro bikini, open front, wrist cuffs, bowtie, fishnet pantyhose, bunny tail, high heels" },
+  { id: "office", name: "오피스룩", tags: "office lady, white blouse, pencil skirt, black pantyhose, high heels" },
+  { id: "maid", name: "메이드복", tags: "maid, maid headdress, black dress, white apron, frills, white thighhighs" }
+];
+loadCustomAndEdits();
+
+let state = {
+  charIds: (() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem("pixai_charIds") || "null");
+      if (Array.isArray(arr) && arr.length) {
+        const valid = arr.filter(id => CHARS[id]);
+        if (valid.length) return valid;
+      }
+    } catch(e) {}
+    const fb = localStorage.getItem("pixai_charId");
+    return [CHARS[fb] ? fb : "charlotte"];
+  })(),
+  charId: localStorage.getItem("pixai_charId") || "charlotte",
+  workId: localStorage.getItem("pixai_workId") || "bluebeard",
+  outfitId: localStorage.getItem("pixai_outfitId") || "default",
+  outfitMode: localStorage.getItem("pixai_outfitMode") || "exposed",
+  cat: localStorage.getItem("pixai_cat") || "sex",
+  actionId: localStorage.getItem("pixai_actionId") || "missionary",
+  multiAction: localStorage.getItem("pixai_multiAction") === "1",
+  actionIds: (() => { try { const a = JSON.parse(localStorage.getItem("pixai_actionIds") || "[]"); return a.length ? a : [localStorage.getItem("pixai_actionId") || "missionary"]; } catch(e) { return [localStorage.getItem("pixai_actionId") || "missionary"]; } })(),
+  intensity: localStorage.getItem("pixai_intensity") || "base",
+  exprId: localStorage.getItem("pixai_exprId") || "auto",
+  bgId: localStorage.getItem("pixai_bgId") || "black",
+  lightingId: localStorage.getItem("pixai_lightingId") || "auto",
+  gazeId: localStorage.getItem("pixai_gazeId") || "auto",
+  pov: localStorage.getItem("pixai_pov") === "1",
+  headBack: localStorage.getItem("pixai_headBack") === "1",
+  maleType: localStorage.getItem("pixai_maleType") || "normal",
+  blackBg: localStorage.getItem("pixai_blackBg") === "1",
+  threesome: localStorage.getItem("pixai_threesome") === "1",
+  threesomeMode: localStorage.getItem("pixai_threesomeMode") || "ffm",
+  domActor: localStorage.getItem("pixai_domActor") || "charlotte",
+  subActor: localStorage.getItem("pixai_subActor") || "stepsister",
+  shotSize: localStorage.getItem("pixai_shotSize") || "auto",
+  cameraAngle: localStorage.getItem("pixai_cameraAngle") || "auto",
+  effects: (() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem("pixai_effects") || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch(e) { return []; }
+  })()
+};
+
+const EFFECT_OPTS = [
+  { id: "sweat", name: "💦 땀", tags: "sweat, sweaty, glistening skin" },
+  { id: "blush", name: "😳 홍조", tags: "blush, heavy blush" },
+  { id: "drool", name: "🤤 침 흘리기", tags: "drooling, saliva, saliva string" },
+  { id: "squirt", name: "🌊 애액 분출", tags: "pussy juice, female ejaculation, squirting" },
+  { id: "cum", name: "🤍 정액 사정", tags: "cum, cum on body, cum drip" },
+  { id: "phone", name: "📱 통화 중", tags: "talking on phone, holding phone to ear, smartphone, cell phone" },
+  { id: "recording", name: "🎥 녹화 중", tags: "viewfinder, rec, recording, camcorder, timestamp, red dot, filming" },
+  { id: "middle_finger", name: "🖕 엿 날리기", tags: "middle finger, flipping off" },
+  { id: "pregnant", name: "🤰 임신 중", tags: "pregnant, big belly, swollen belly" },
+  { id: "used_condoms", name: "🫧 사용한 콘돔", tags: "used condom, condom wrapper, littered" },
+  { id: "hypnosis", name: "🌀 최면", tags: "hypnosis, mind control, empty eyes, blank stare, dazed, vacant eyes, dilated pupils, half-closed eyes" },
+  { id: "tongue_out", name: "👅 혀 내밀기", tags: "tongue out, open mouth, parted lips" },
+  { id: "double_v", name: "✌️ 양손 V", tags: "double v, v, peace sign, hands near face, both hands up" },
+  { id: "blindfold", name: "🕶️ 안대", tags: "blindfold, covered eyes" },
+  { id: "selfie", name: "🤳 셀카", tags: "selfie, taking selfie, holding phone, smartphone, arm extended, looking at viewer" },
+  { id: "mirror_selfie", name: "🪞 거울 셀카", tags: "mirror selfie, mirror, reflection, holding phone, smartphone, taking picture, looking at phone" },
+  { id: "leash", name: "🐕 개목줄", tags: "collar, leash, long leash, chain leash, pulled by leash, pet play" },
+  { id: "panties_aside", name: "👙 팬티 옆으로 젖히기", tags: "panties aside, shifted panties" },
+  { id: "heart_pupils", name: "💖 하트 동공", tags: "heart-shaped pupils" },
+  { id: "cum_drip", name: "💧 질에서 흘러내림", tags: "cum in pussy, cum drip, overflowing, after sex" },
+  { id: "wedding_ring", name: "💍 결혼반지 강조", tags: "wedding ring, ring on left hand, hand visible" },
+  { id: "hickey", name: "💋 키스마크", tags: "hickey, kiss mark, love bite, marks on neck, marks on chest" },
+  { id: "peeping_door", name: "🚪 문틈 훔쳐보기", tags: "peeping, voyeur, peeking through doorway, ajar door, doorframe in foreground, partially obscured, pov, spying" },
+  { id: "handcuffs", name: "⛓️ 수갑 · 구속", tags: "handcuffs, bound wrists, wrists tied, restrained" },
+  { id: "ball_gag", name: "🔴 볼개그 (재갈)", tags: "ball gag, gag, drooling, saliva, restrained" },
+  { id: "rope_bondage", name: "🪢 밧줄 묶기 (시바리)", tags: "shibari, kinbaku, rope, tied up, bondage, breast bondage, restrained" }
+];
+
+const LIGHTINGS = [
+  { id: "auto", name: "기본", tags: "" },
+  { id: "daylight", name: "☀️ 낮 햇살", tags: "daylight, sunlight, bright lighting, natural light" },
+  { id: "sunset", name: "🌅 노을", tags: "sunset, golden hour, orange sky, warm lighting" },
+  { id: "night", name: "🌙 밤 · 어두움", tags: "night, dark, dim lighting, moody lighting, shadows" },
+  { id: "neon", name: "🌆 네온 · 호텔", tags: "neon lights, colorful lighting, moody lighting, night" }
+];
+
+const GAZES = [
+  { id: "auto", name: "동작 기본", tags: "" },
+  { id: "viewer", name: "👀 카메라 응시", tags: "looking at viewer, eye contact" },
+  { id: "away", name: "🙈 시선 회피", tags: "averted gaze, looking away, looking to the side" },
+  { id: "another", name: "💞 상대 바라보기", tags: "looking at another" }
+];
+
+const SHOT_SIZES = [
+  { id: "auto", name: "동작 기본", tags: "" },
+  { id: "full", name: "전신", tags: "full body" },
+  { id: "cowboy", name: "허벅지 위", tags: "cowboy shot" },
+  { id: "upper", name: "상반신", tags: "upper body" },
+  { id: "face", name: "얼굴 클로즈업", tags: "close-up, portrait, face focus" },
+  { id: "ass_focus", name: "엉덩이 강조", tags: "ass focus, close-up, back focus" },
+  { id: "breast_focus", name: "가슴 강조", tags: "breast focus, cleavage focus, close-up" },
+  { id: "foot_focus", name: "발 강조", tags: "foot focus, feet focus, soles, close-up" },
+  { id: "armpit_focus", name: "겨드랑이 강조", tags: "armpit focus, arms up, armpits, close-up" }
+];
+
+const CAMERA_ANGLES = [
+  { id: "auto", name: "동작 기본", tags: "" },
+  { id: "front", name: "정면", tags: "front view, straight-on" },
+  { id: "side", name: "측면", tags: "from side, side view" },
+  { id: "behind", name: "뒷모습", tags: "from behind, back view" },
+  { id: "above", name: "위에서", tags: "from above, high angle" },
+  { id: "below", name: "아래에서", tags: "from below, low angle" },
+  { id: "dutch", name: "기울어진 구도", tags: "dutch angle" }
+];
+// 동작 선택으로 자동 켜진 쓰리썸은 다른 동작을 고를 때 함께 돌려놓는다.
+let threesomeAuto = false;
+
+function getSavedCharData(id) {
+  const raw = localStorage.getItem("pixai_char_" + id);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (id === "charlotte" && parsed.outfit && parsed.outfit.includes("white pantyhose")) {
+        parsed.outfit = parsed.outfit.replace("white pantyhose", "white thighhighs");
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      if (id === "charlotte" && parsed.outfit && (parsed.outfit.includes("choker with jewel") || parsed.outfit.includes("orange diamond jewel"))) {
+        parsed.outfit = parsed.outfit
+          .replace("choker with jewel", "black choker with orange diamond-shaped jewel")
+          .replace("black choker with orange diamond jewel", "black choker with orange diamond-shaped jewel");
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      if (id === "stepsister" && parsed.outfit && ((parsed.outfit.includes("red ribbon") && !parsed.outfit.includes("lace choker")) || parsed.outfit.includes("red neck ribbon"))) {
+        parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      if (id === "stepsister" && parsed.bg && (parsed.bg.includes("brick wall") || parsed.bg.includes("medieval castle"))) {
+        parsed.bg = "bedroom, indoors";
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      if (id === "stepsister" && parsed.appearance && !parsed.appearance.includes("yellowish green eyes")) {
+        parsed.appearance = "20yo, young adult woman, pretty, noble lady, brown hair, medium hair, slightly wavy hair, hair curving inward, hairclip, x hair ornament, bang, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, small breasts";
+        parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
+        parsed.bg = "dim lighting, dark shadow, dark stone brick wall background, medieval castle stone wall, weathered dark bricks";
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      if (id === "charlotte" && parsed.appearance && parsed.appearance.includes("white skin")) {
+        parsed.appearance = parsed.appearance
+          .replace("blue hair", "dark blue hair")
+          .replace("swept bangs", "parted bangs, swept bangs, sidelocks")
+          .replace("white skin", "fair skin");
+        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      }
+      return parsed;
+    } catch(e) {}
+  }
+  return { ...CHARS[id] };
+}
+
+function saveCharData() {
+  if (state.charIds.length !== 1) return;
+  const id = state.charIds[0];
+  const prev = getSavedCharData(id);
+  const newName = document.getElementById("charNameInput").value.trim() || CHARS[id].name;
+  CHARS[id].name = newName;
+  const data = {
+    name: newName,
+    appearance: document.getElementById("charAppearance").value.trim(),
+    outfit: document.getElementById("charOutfit").value.trim(),
+    bg: prev.bg || "bedroom, indoors"
+  };
+  localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
+  if (id.startsWith("custom_char_")) {
+    try {
+      const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+      cc[id] = data;
+      localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+    } catch(e) {}
+  }
+}
+
+function loadCharFields() {
+  const hint = document.getElementById("charMultiHint");
+  const isMulti = state.charIds.length > 1;
+  const canEdit = isEditMode && !isMulti;
+  ["charAppearance", "charOutfit"].forEach(fid => {
+    document.getElementById(fid).readOnly = !canEdit;
+    document.getElementById(fid).style.opacity = isMulti ? "0.7" : (canEdit ? "1" : "0.88");
+  });
+  const nameWrap = document.getElementById("charNameEditWrap");
+  const delCharBtn = document.getElementById("deleteCharBtn");
+  if (canEdit) {
+    nameWrap.style.display = "block";
+    document.getElementById("charNameInput").value = CHARS[state.charIds[0]].name;
+    delCharBtn.style.display = state.charIds[0].startsWith("custom_char_") ? "inline-block" : "none";
+  } else {
+    nameWrap.style.display = "none";
+  }
+  if (isMulti) {
+    hint.textContent = state.charIds.length + "명 선택됨 (개별 수정은 1명만 선택)";
+    const names = state.charIds.map(id => CHARS[id].name).join(" × ");
+    document.getElementById("charAppearance").value = "[합쳐서 출력] " + names;
+    document.getElementById("charOutfit").value = state.charIds.map(id => getSavedCharData(id).outfit).filter(Boolean).join(" / ");
+  } else {
+    hint.textContent = isEditMode ? "수정 중 (상단 저장 버튼 누르기)" : "보기 모드";
+    const data = getSavedCharData(state.charIds[0]);
+    document.getElementById("charAppearance").value = data.appearance || "";
+    document.getElementById("charOutfit").value = data.outfit || "";
+  }
+}
+
+function renderCharChips() {
+  const el = document.getElementById("charChips");
+  el.innerHTML = "";
+  const curWork = WORKS.find(w => w.id === state.workId) || WORKS[0];
+  state.workId = curWork.id;
+  const badge = document.getElementById("curWorkBadge");
+  if (badge) badge.textContent = curWork.name;
+
+  const workCharIds = Object.keys(CHARS).filter(id => (CHARS[id].workId || "bluebeard") === state.workId);
+  if (workCharIds.length && !workCharIds.some(id => state.charIds.includes(id))) {
+    state.charIds = [workCharIds[0]];
+    state.charId = workCharIds[0];
+    localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+    localStorage.setItem("pixai_charId", state.charId);
+  }
+  workCharIds.forEach(id => {
+    const b = document.createElement("button");
+    const selected = state.charIds.includes(id);
+    b.className = "chip" + (selected ? " active" : "");
+    b.textContent = CHARS[id].name;
+    b.onclick = () => {
+      if (state.charIds.includes(id)) {
+        if (state.charIds.length > 1) {
+          state.charIds = state.charIds.filter(x => x !== id);
+        }
+      } else {
+        state.charIds = [...state.charIds, id];
+      }
+      state.charId = state.charIds[0];
+      localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+      localStorage.setItem("pixai_charId", state.charId);
+      loadCharFields();
+      renderCharChips();
+      buildPrompt();
+    };
+    el.appendChild(b);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "chip add-chip";
+  addBtn.textContent = "+ 추가";
+  addBtn.onclick = () => {
+    const box = document.getElementById("addCharBox");
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  };
+  el.appendChild(addBtn);
+}
+
+function renderOutfitSeg() {
+  document.querySelectorAll("#outfitSeg button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.val === state.outfitMode);
+    btn.onclick = () => {
+      state.outfitMode = btn.dataset.val;
+      localStorage.setItem("pixai_outfitMode", state.outfitMode);
+      renderOutfitSeg();
+      buildPrompt();
+    };
+  });
+}
+
+function findActionById(id) {
+  for (const catKey of Object.keys(ACTIONS)) {
+    const found = ACTIONS[catKey].find(a => a.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function getCurrentAction() {
+  const list = ACTIONS[state.cat] || ACTIONS.sex;
+  return list.find(a => a.id === state.actionId) || list[0];
+}
+
+function renderActionSection() {
+  const maToggle = document.getElementById("multiActionToggle");
+  if (maToggle) {
+    maToggle.checked = !!state.multiAction;
+    maToggle.onchange = () => {
+      state.multiAction = maToggle.checked;
+      localStorage.setItem("pixai_multiAction", state.multiAction ? "1" : "0");
+      if (!state.multiAction) {
+        state.actionIds = [state.actionId];
+        localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      } else if (!state.actionIds.includes(state.actionId)) {
+        state.actionIds = [state.actionId];
+        localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      }
+      renderActionSection();
+      buildPrompt();
+    };
+  }
+  document.querySelectorAll("#actionCatTabs .tab-btn").forEach(btn => {
+    const c = btn.dataset.cat;
+    if (CAT_LABELS[c]) btn.textContent = `${CAT_LABELS[c]} (${ACTIONS[c].length})`;
+    btn.classList.toggle("active", c === state.cat);
+    btn.onclick = () => {
+      state.cat = c;
+      localStorage.setItem("pixai_cat", state.cat);
+      const listForCat = (c === "threesome")
+        ? ACTIONS.threesome.filter(item => state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf)
+        : ACTIONS[state.cat];
+      const first = listForCat[0] || ACTIONS[state.cat][0];
+      if (!state.multiAction) {
+        state.actionId = first.id;
+        state.actionIds = [first.id];
+        localStorage.setItem("pixai_actionId", state.actionId);
+        localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      }
+      document.getElementById("addActionBox").style.display = "none";
+      renderActionSection();
+      buildPrompt();
+    };
+  });
+
+  const tsWrap = document.getElementById("threesomeModeWrap");
+  if (tsWrap) {
+    tsWrap.style.display = (state.cat === "threesome") ? "block" : "none";
+    document.querySelectorAll("#threesomeModeSeg button").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.val === state.threesomeMode);
+      btn.onclick = () => {
+        state.threesomeMode = btn.dataset.val;
+        localStorage.setItem("pixai_threesomeMode", state.threesomeMode);
+        const filtered = ACTIONS.threesome.filter(item => state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf);
+        if (filtered.length) {
+          state.actionId = filtered[0].id;
+          localStorage.setItem("pixai_actionId", state.actionId);
+        }
+        renderActionSection();
+        buildPrompt();
+      };
+    });
+  }
+
+  let list = ACTIONS[state.cat];
+  if (state.cat === "threesome") {
+    list = ACTIONS.threesome.filter(item => (state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf) || item.custom);
+  }
+  const cur = list.find(x => x.id === state.actionId) || list[0] || getCurrentAction();
+  state.actionId = cur.id;
+
+  const chipsEl = document.getElementById("actionChips");
+  chipsEl.innerHTML = "";
+  list.forEach(item => {
+    const b = document.createElement("button");
+    const isActActive = state.multiAction ? state.actionIds.includes(item.id) : (state.actionId === item.id);
+    b.className = "chip" + (state.cat === "sex" || state.cat === "genital" ? " hot" : "") + (item.male ? " male" : "") + (isActActive ? " active" : "");
+    b.textContent = item.name;
+    b.onclick = () => {
+      if (state.multiAction) {
+        if (state.actionIds.includes(item.id)) {
+          if (state.actionIds.length > 1) {
+            state.actionIds = state.actionIds.filter(x => x !== item.id);
+          }
+        } else {
+          state.actionIds.push(item.id);
+        }
+        state.actionId = state.actionIds[state.actionIds.length - 1];
+      } else {
+        state.actionId = item.id;
+        state.actionIds = [item.id];
+      }
+      localStorage.setItem("pixai_actionId", state.actionId);
+      localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      if (state.cat === "yuri") {
+        if (item.male && !state.threesome) {
+          state.threesome = true;
+          threesomeAuto = true;
+          localStorage.setItem("pixai_threesome", "1");
+          document.getElementById("optThreesome").checked = true;
+        } else if (!item.male && threesomeAuto) {
+          state.threesome = false;
+          threesomeAuto = false;
+          localStorage.setItem("pixai_threesome", "0");
+          document.getElementById("optThreesome").checked = false;
+        }
+      }
+      if (state.cat === "dominant" && item.maleSubOnly) {
+        state.subActor = "male";
+        if (state.domActor === "male") state.domActor = "charlotte";
+        localStorage.setItem("pixai_subActor", state.subActor);
+        localStorage.setItem("pixai_domActor", state.domActor);
+      }
+      renderActionSection();
+      buildPrompt();
+    };
+    chipsEl.appendChild(b);
+  });
+  const addActBtn = document.createElement("button");
+  addActBtn.className = "chip add-chip";
+  addActBtn.textContent = "+ 추가";
+  addActBtn.onclick = () => {
+    const box = document.getElementById("addActionBox");
+    document.getElementById("addActionTitle").textContent = `➕ ${CAT_LABELS[state.cat]}에 새 동작 추가`;
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  };
+  chipsEl.appendChild(addActBtn);
+
+  const actEditBox = document.getElementById("actionEditBox");
+  if (isEditMode) {
+    actEditBox.style.display = "block";
+    document.getElementById("editActionName").value = cur.name || "";
+    document.getElementById("editActionBase").value = cur.base || "";
+    document.getElementById("editActionClimax").value = cur.climax || "";
+    document.getElementById("editActionScene").value = cur.scene || "";
+    document.getElementById("deleteActionBtn").style.display = cur.custom ? "inline-block" : "none";
+  } else {
+    actEditBox.style.display = "none";
+  }
+
+  document.getElementById("domControlWrap").style.display = (state.cat === "dominant") ? "block" : "none";
+  if (state.cat === "dominant") renderDomControls();
+
+  const hasClimax = state.multiAction
+    ? state.actionIds.some(id => !!findActionById(id)?.climax)
+    : !!cur.climax;
+  const intSeg = document.getElementById("intensitySeg");
+  intSeg.style.opacity = hasClimax ? "1" : "0.4";
+  intSeg.style.pointerEvents = hasClimax ? "auto" : "none";
+  if (!hasClimax) state.intensity = "base";
+  intSeg.querySelectorAll("button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.val === state.intensity);
+    btn.onclick = () => {
+      state.intensity = btn.dataset.val;
+      localStorage.setItem("pixai_intensity", state.intensity);
+      renderActionSection();
+      buildPrompt();
+    };
+  });
+
+  document.getElementById("cunnilingusTiltWrap").style.display = (cur.id === "cunnilingus") ? "inline-flex" : "none";
+  document.getElementById("threesomeWrap").style.display = "none";
+  document.getElementById("maleHint").style.display = (state.cat === "threesome") ? "block" : "none";
+
+  const sumWrap = document.getElementById("multiActionSummary");
+  const sumText = document.getElementById("multiActionSummaryText");
+  if (sumWrap && sumText) {
+    if (state.multiAction) {
+      const names = state.actionIds.map(id => findActionById(id)?.name).filter(Boolean);
+      sumText.textContent = `선택 중 (${names.length}): ${names.join(" + ")}`;
+      sumWrap.style.display = "flex";
+    } else {
+      sumWrap.style.display = "none";
+    }
+  }
+}
+
+function renderExprChips() {
+  const el = document.getElementById("exprChips");
+  el.innerHTML = "";
+  EXPRS.forEach(e => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.exprId === e.id ? " active" : "");
+    b.textContent = e.name;
+    b.onclick = () => {
+      state.exprId = e.id;
+      localStorage.setItem("pixai_exprId", e.id);
+      renderExprChips();
+      buildPrompt();
+    };
+    el.appendChild(b);
+  });
+  const addExprBtn = document.createElement("button");
+  addExprBtn.className = "chip add-chip";
+  addExprBtn.textContent = "+ 추가";
+  addExprBtn.onclick = () => {
+    const box = document.getElementById("addExprBox");
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  };
+  el.appendChild(addExprBtn);
+
+  const exprEditBox = document.getElementById("exprEditBox");
+  const curExpr = EXPRS.find(x => x.id === state.exprId) || EXPRS[0];
+  if (isEditMode && curExpr.id !== "auto") {
+    exprEditBox.style.display = "block";
+    document.getElementById("editExprName").value = curExpr.name || "";
+    document.getElementById("editExprTags").value = curExpr.tags || "";
+    document.getElementById("editExprNoSmile").checked = !!curExpr.noSmile;
+    document.getElementById("deleteExprBtn").style.display = curExpr.custom ? "inline-block" : "none";
+  } else {
+    exprEditBox.style.display = "none";
+  }
+}
+
+function renderCameraChips() {
+  const lEl = document.getElementById("lightingChips");
+  if (lEl) {
+    lEl.innerHTML = "";
+    LIGHTINGS.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.lightingId === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        state.lightingId = item.id;
+        localStorage.setItem("pixai_lightingId", item.id);
+        renderCameraChips();
+        buildPrompt();
+      };
+      lEl.appendChild(b);
+    });
+  }
+  const gEl = document.getElementById("gazeChips");
+  if (gEl) {
+    gEl.innerHTML = "";
+    GAZES.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.gazeId === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        state.gazeId = item.id;
+        localStorage.setItem("pixai_gazeId", item.id);
+        renderCameraChips();
+        buildPrompt();
+      };
+      gEl.appendChild(b);
+    });
+  }
+  const sEl = document.getElementById("shotSizeChips");
+  if (sEl) {
+    sEl.innerHTML = "";
+    SHOT_SIZES.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.shotSize === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        state.shotSize = item.id;
+        localStorage.setItem("pixai_shotSize", item.id);
+        renderCameraChips();
+        buildPrompt();
+      };
+      sEl.appendChild(b);
+    });
+  }
+  const aEl = document.getElementById("cameraAngleChips");
+  if (aEl) {
+    aEl.innerHTML = "";
+    CAMERA_ANGLES.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.cameraAngle === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        state.cameraAngle = item.id;
+        localStorage.setItem("pixai_cameraAngle", item.id);
+        renderCameraChips();
+        buildPrompt();
+      };
+      aEl.appendChild(b);
+    });
+  }
+  const eEl = document.getElementById("effectChips");
+  if (eEl) {
+    eEl.innerHTML = "";
+    EFFECT_OPTS.forEach(item => {
+      const active = state.effects.includes(item.id);
+      const b = document.createElement("button");
+      b.className = "chip" + (active ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        if (state.effects.includes(item.id)) {
+          state.effects = state.effects.filter(x => x !== item.id);
+        } else {
+          state.effects = [...state.effects, item.id];
+        }
+        localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+        renderCameraChips();
+        buildPrompt();
+      };
+      eEl.appendChild(b);
+    });
+  }
+}
+
+function renderOutfitChips() {
+  const el = document.getElementById("outfitChips");
+  if (!el) return;
+  el.innerHTML = "";
+  const curOutfit = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
+  state.outfitId = curOutfit.id;
+  OUTFITS.forEach(oItem => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.outfitId === oItem.id ? " active" : "");
+    b.textContent = oItem.name;
+    b.onclick = () => {
+      state.outfitId = oItem.id;
+      localStorage.setItem("pixai_outfitId", oItem.id);
+      renderOutfitChips();
+      buildPrompt();
+    };
+    el.appendChild(b);
+  });
+  const addOutfitBtn = document.createElement("button");
+  addOutfitBtn.className = "chip add-chip";
+  addOutfitBtn.textContent = "+ 추가";
+  addOutfitBtn.onclick = () => {
+    const box = document.getElementById("addOutfitBox");
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  };
+  el.appendChild(addOutfitBtn);
+
+  const outfitEditBox = document.getElementById("outfitEditBox");
+  if (isEditMode && curOutfit.id !== "default") {
+    outfitEditBox.style.display = "block";
+    document.getElementById("editOutfitName").value = curOutfit.name || "";
+    document.getElementById("editOutfitTags").value = curOutfit.tags || "";
+    document.getElementById("deleteOutfitBtn").style.display = curOutfit.custom ? "inline-block" : "none";
+  } else {
+    outfitEditBox.style.display = "none";
+  }
+}
+
+function renderBgChips() {
+  const el = document.getElementById("bgChips");
+  el.innerHTML = "";
+  const curBg = BGS.find(b => b.id === state.bgId) || BGS[0];
+  state.bgId = curBg.id;
+  BGS.forEach(bItem => {
+    const b = document.createElement("button");
+    b.className = "chip" + (state.bgId === bItem.id ? " active" : "");
+    b.textContent = bItem.name;
+    b.onclick = () => {
+      state.bgId = bItem.id;
+      localStorage.setItem("pixai_bgId", bItem.id);
+      renderBgChips();
+      buildPrompt();
+    };
+    el.appendChild(b);
+  });
+  const addBgBtn = document.createElement("button");
+  addBgBtn.className = "chip add-chip";
+  addBgBtn.textContent = "+ 추가";
+  addBgBtn.onclick = () => {
+    const box = document.getElementById("addBgBox");
+    box.style.display = (box.style.display === "none") ? "block" : "none";
+  };
+  el.appendChild(addBgBtn);
+
+  const bgEditBox = document.getElementById("bgEditBox");
+  if (isEditMode) {
+    bgEditBox.style.display = "block";
+    document.getElementById("editBgName").value = curBg.name || "";
+    document.getElementById("editBgTags").value = curBg.tags || "";
+    document.getElementById("editBgNeg").value = curBg.neg || "";
+    document.getElementById("deleteBgBtn").style.display = curBg.custom ? "inline-block" : "none";
+  } else {
+    bgEditBox.style.display = "none";
+  }
+}
+
+function renderDomControls() {
+  const cur = getCurrentAction();
+  const labelMap = { male: "남자", charlotte: "샬럿", stepsister: "엘리" };
+  document.querySelectorAll("#domActorSeg button").forEach(btn => {
+    const val = btn.dataset.val;
+    btn.classList.toggle("active", val === state.domActor);
+    btn.disabled = !!(cur.maleSubOnly && val === "male");
+    btn.style.opacity = btn.disabled ? "0.35" : "1";
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      state.domActor = val;
+      if (state.subActor === val) {
+        state.subActor = (val === "male") ? "charlotte" : (val === "charlotte" ? "stepsister" : "charlotte");
+        localStorage.setItem("pixai_subActor", state.subActor);
+      }
+      localStorage.setItem("pixai_domActor", state.domActor);
+      renderDomControls();
+      buildPrompt();
+    };
+  });
+  document.querySelectorAll("#subActorSeg button").forEach(btn => {
+    const val = btn.dataset.val;
+    btn.classList.toggle("active", val === state.subActor);
+    btn.disabled = !!(cur.maleSubOnly && val !== "male");
+    btn.style.opacity = btn.disabled ? "0.35" : "1";
+    btn.onclick = () => {
+      if (btn.disabled) return;
+      state.subActor = val;
+      if (state.domActor === val) {
+        state.domActor = (val === "male") ? "charlotte" : "male";
+        localStorage.setItem("pixai_domActor", state.domActor);
+      }
+      localStorage.setItem("pixai_subActor", state.subActor);
+      renderDomControls();
+      buildPrompt();
+    };
+  });
+  document.getElementById("domRoleHint").textContent =
+    `${labelMap[state.domActor]} (주체) → ${labelMap[state.subActor]} (대상) 구도로 자동 정렬됩니다.`;
+}
+
+function formatActionByStage(a, stage) {
+  const fixedOutcomeIds = new Set(["facial", "cum_on_breasts", "pull_out_cum", "cum_in_mouth", "peeing_dog", "peeing_squat"]);
+  if (stage === "base" || !a.climax || fixedOutcomeIds.has(a.id)) return a.base || "";
+  const isAnal = a.id.includes("anal") || (a.base || "").includes("anal penetration");
+  const isOral = (a.base || "").includes("fellatio") || (a.base || "").includes("oral");
+  const isPaizuri = a.id.includes("paizuri") || (a.base || "").includes("paizuri");
+  const isHand = a.id.includes("handjob") || a.id.includes("footjob") || (a.base || "").includes("handjob");
+  const isSumata = a.id === "sumata";
+
+  if (stage === "before") {
+    const stripBefore = new Set(["penetration", "deep penetration", "anal penetration", "cum in pussy", "cum in ass", "cum overflow", "cum string", "cum drip", "sex"]);
+    const cleaned = (a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripBefore.has(t));
+    if (a.solo || (a.id.startsWith("yuri_") && !a.male)) return [...cleaned, "teasing, anticipation"].join(", ");
+    if (isOral) return [...cleaned, "about to lick, teasing, penis near face, anticipation"].join(", ");
+    if (isAnal) return [...cleaned, "imminent penetration, penis near anus, teasing, anticipation"].join(", ");
+    return [...cleaned, "imminent penetration, penis near pussy, teasing, anticipation"].join(", ");
+  }
+  if (stage === "climax") {
+    const stripCum = new Set(["ejaculation", "cum", "cum overflow", "cum string", "cum on breasts", "cum on face", "cum on hair", "cum on hands", "cum on foot", "cum on sole", "cum in mouth"]);
+    const cleaned = (a.climax || a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripCum.has(t));
+    return [...cleaned, "orgasm", "ecstasy", "trembling", "arched back"].join(", ");
+  }
+  if (stage === "male_cum") {
+    if (a.solo || (a.id.startsWith("yuri_") && !a.male)) return a.climax || a.base || "";
+    const basePart = (a.climax || a.base || "");
+    if (isOral) return [basePart, "ejaculation, cum, cum in mouth, cum on face, cum on tongue, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isPaizuri) return [basePart, "ejaculation, cum, cum on breasts, cum on chest, cum overflow, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isHand) return [basePart, "ejaculation, cum, cum on hands, cum on body, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isSumata) return [basePart, "ejaculation, cum, cum on thighs, cum on pussy, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isAnal) return [basePart, "ejaculation, cum, cum in ass, cum overflow, cum string, pulsing penis, heavy blush, panting"].filter(Boolean).join(", ");
+    return [basePart, "ejaculation, cum, cum in pussy, cum overflow, cum string, pulsing penis, heavy blush, panting"].filter(Boolean).join(", ");
+  }
+  if (stage === "after") {
+    const stripAfter = new Set(["penetration", "deep penetration", "anal penetration", "sex", "vaginal"]);
+    const cleaned = (a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripAfter.has(t));
+    if (isAnal) return [...cleaned, "after sex, pull out, cum drip, cum in ass, cum overflow, gaping anus, panting, exhausted, afterglow"].join(", ");
+    if (isOral) return [...cleaned, "after sex, cum on face, cum in mouth, messy, panting, afterglow"].join(", ");
+    return [...cleaned, "after sex, pull out, cum drip, cum in pussy, cum overflow, gaping, panting, exhausted, afterglow"].join(", ");
+  }
+  return a.base || "";
+}
+
+function buildPrompt() {
+  const curAction = getCurrentAction();
+  const selectedActions = state.multiAction
+    ? state.actionIds.map(id => findActionById(id)).filter(Boolean)
+    : [curAction];
+  if (!selectedActions.length) selectedActions.push(curAction);
+
+  const isSolo = selectedActions.every(a => !!a.solo);
+  const isYuriCat = state.cat === "yuri";
+  const isTsCat = state.cat === "threesome";
+  const isDomCat = state.cat === "dominant";
+  const isMultiChar = state.charIds.length >= 2;
+  const domMale = isDomCat && state.domActor === "male";
+  const subMale = isDomCat && state.subActor === "male";
+  const domYuri = isDomCat && !domMale && !subMale;
+  const isMmf = isTsCat ? (state.threesomeMode === "mmf" || selectedActions.some(a => !!a.mmf)) : selectedActions.some(a => !!a.mmf);
+  const hasMale = isMmf ? true : (isDomCat ? (domMale || subMale) : (isTsCat ? true : (isYuriCat ? false : !isSolo)));
+
+  let personTag = "";
+  if (isMmf) {
+    personTag = "2boys, 1girl, threesome, mmf threesome";
+  } else if (isTsCat) {
+    const gCount = Math.max(2, state.charIds.length);
+    personTag = "1boy, " + gCount + "girls, threesome" + (gCount === 2 ? ", ffm threesome" : "");
+  } else if (isDomCat) {
+    personTag = domYuri ? "2girls, yuri, lesbian, female dominant, femdom" : "1boy, 1girl, heterosexual";
+  } else if (isMultiChar || isYuriCat) {
+    const gCount = Math.max(2, state.charIds.length);
+    personTag = gCount + "girls, yuri, lesbian";
+  } else {
+    personTag = isSolo ? "1girl, solo" : "1boy, 1girl, heterosexual";
+  }
+  document.getElementById("personBadge").textContent = personTag;
+
+  let appearance = "";
+  let outfitRaw = "";
+  if (isMmf) {
+    const gD = getSavedCharData(state.charIds[0]);
+    appearance = gD.appearance;
+    outfitRaw = gD.outfit;
+  } else if (isDomCat) {
+    if (domYuri) {
+      const domD = getSavedCharData(state.domActor);
+      const subD = getSavedCharData(state.subActor);
+      appearance = `dominant (${domD.appearance}), and submissive (${subD.appearance})`;
+      outfitRaw = [domD.outfit, subD.outfit].filter(Boolean).join(", ");
+    } else {
+      const girlId = domMale ? state.subActor : state.domActor;
+      const gD = getSavedCharData(girlId);
+      appearance = gD.appearance;
+      outfitRaw = gD.outfit;
+    }
+  } else if (isMultiChar) {
+    appearance = state.charIds.map(id => getSavedCharData(id).appearance).filter(Boolean).join(", and ");
+    outfitRaw = state.charIds.map(id => getSavedCharData(id).outfit).filter(Boolean).join(", ");
+  } else if (isYuriCat || (isTsCat && !isMmf)) {
+    appearance = "mature woman with dark blue long hair, orange eyes, huge breasts, and young woman with brown medium hair, yellowish green eyes, small breasts";
+    outfitRaw = document.getElementById("charOutfit").value.trim();
+  } else {
+    appearance = document.getElementById("charAppearance").value.trim();
+    outfitRaw = document.getElementById("charOutfit").value.trim();
+  }
+
+  let outfitPart = "";
+  let negExtra = [];
+  if (((isYuriCat || (isMultiChar && !isTsCat && !isMmf)) && !hasMale) || domYuri) {
+    negExtra.push("1boy, male, penis");
+  }
+  const curBgObj = BGS.find(b => b.id === state.bgId) || BGS[0];
+  let bg = curBgObj.tags;
+  const actionScene = selectedActions.find(a => a.scene)?.scene;
+  const isBlackBgNow = !!curBgObj.black && !actionScene;
+  if (actionScene) {
+    bg = actionScene;
+  } else if (curBgObj.neg) {
+    negExtra.push(curBgObj.neg);
+  }
+  selectedActions.forEach(a => {
+    if (a.neg) negExtra.push(a.neg);
+  });
+  if (!isMultiChar && !isYuriCat && state.charIds[0] === "stepsister") {
+    negExtra.push("huge breasts, large breasts, two-tone hair, gradient hair, yellowish green hair, colored hair tips, pink tips, multicolored hair, stretched hair, flipped hair");
+  }
+  const curOutfitObj = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
+  if (curOutfitObj.id !== "default" && curOutfitObj.tags) {
+    outfitRaw = curOutfitObj.tags;
+  }
+  if (state.outfitMode === "normal") {
+    outfitPart = outfitRaw;
+    if ((state.cat === "sex" || state.cat === "genital") && !isSolo) {
+      outfitPart = [outfitPart, "clothed sex"].filter(Boolean).join(", ");
+    }
+  } else if (state.outfitMode === "underwear") {
+    outfitPart = "underwear, bra, panties, lingerie";
+  } else if (state.outfitMode === "wet_underwear") {
+    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, visible bra, visible panties, underwear through clothes, water droplets";
+  } else if (state.outfitMode === "wet_no_underwear") {
+    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
+    negExtra.push("bra, panties, underwear");
+  } else if (state.outfitMode === "exposed") {
+    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, bottomless, no panties, panties pulled down, disheveled clothes, sweat";
+  } else {
+    outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
+    negExtra.push("clothes, dressed, underwear, panties, bra");
+  }
+  if (state.effects && state.effects.includes("panties_aside")) {
+    outfitPart = outfitPart.split(",").map(t => t.trim()).filter(t => t && t !== "no panties" && t !== "bottomless" && t !== "panties pulled down").join(", ");
+    outfitPart = [outfitPart, "panties"].filter(Boolean).join(", ");
+    negExtra = negExtra.map(n => n.replace(/\bpanties\b,?\s*/g, "").replace(/\bunderwear\b,?\s*/g, "").trim()).filter(Boolean);
+  }
+
+  let actionTag = selectedActions.map(a => formatActionByStage(a, state.intensity)).filter(Boolean).join(", ");
+  if (state.intensity === "before" && selectedActions.some(a => !!a.climax)) {
+    negExtra.push("penetration, cum");
+  }
+  if (selectedActions.some(a => a.id === "groping_from_behind") && state.outfitMode !== "nude") {
+    actionTag += ", hand in panties, hand down pants";
+  }
+  if (isDomCat) {
+    if (domMale) {
+      actionTag += ", male dominant, maledom, faceless male" + (curAction.bendSub ? ", girl bent over, on all fours, from behind" : ", girl pinned down, submissive female");
+      negExtra.push("femdom, female dominant");
+    } else if (subMale) {
+      actionTag += ", femdom, female dominant, pov, from below, looking down at viewer, dominant female, male submissive";
+      negExtra.push("male dominant, maledom, girl on all fours, girl bent over");
+    } else {
+      actionTag += ", female dominant, femdom, girl on girl" + (curAction.bendSub ? ", one girl bent over, on all fours, other girl standing" : ", one girl dominating, other girl submissive");
+    }
+  }
+  if (isBlackBgNow && state.cat !== "sex") {
+    actionTag = actionTag
+      .split(",")
+      .map(t => t.trim())
+      .filter(t => t && t !== "on bed")
+      .join(", ");
+  }
+  if (state.pov && !actionTag.includes("pov")) {
+    actionTag += ", pov";
+  }
+  if (curAction.id === "cunnilingus" && state.headBack) {
+    actionTag += ", head back, arched neck, chin up, tongue out, saliva, from below, foreshortening";
+  }
+  if (hasMale) {
+    if (state.maleType === "alpha") {
+      actionTag += ", faceless male, muscular male, tall male, broad shoulders, huge penis, thick penis";
+      negExtra.push("small penis, skinny male");
+    } else if (state.maleType === "beta") {
+      actionTag += ", faceless male, skinny male, short male, slender male, small penis";
+      negExtra.push("huge penis, large penis, muscular male");
+    }
+  }
+
+  const exprObj = EXPRS.find(x => x.id === state.exprId) || EXPRS[0];
+  if (exprObj.id !== "auto") {
+    const EXPR_OVERRIDE = new Set([
+      "half-closed eyes", "unfocused eyes", "eyes rolled up", "eyes closed",
+      "parted lips", "open mouth", "mouth open", "heavy blush",
+      "panting"
+    ]);
+    actionTag = actionTag
+      .split(",")
+      .map(t => t.trim())
+      .filter(t => t && !EXPR_OVERRIDE.has(t))
+      .join(", ");
+  }
+  if (exprObj.noSmile || (exprObj.id === "auto" && (state.intensity === "climax" || state.intensity === "male_cum" || state.cat === "sex" || state.cat === "genital"))) {
+    negExtra.push("smile, happy");
+  }
+
+  let exprTags = exprObj.tags;
+  const HAND_BUSY_FX = ["phone", "middle_finger", "double_v", "selfie", "mirror_selfie", "handcuffs", "rope_bondage"];
+  const isHandBusyFx = (state.effects || []).some(id => HAND_BUSY_FX.includes(id));
+  const isHandBusyAct = selectedActions.some(a => !a.solo) || /\b(arms|arm|hands|hand|holding|hug|fours|condom|phone|skirt|bra|panties|chin|stretch)\b/i.test(actionTag);
+  if (exprTags && (isHandBusyFx || isHandBusyAct)) {
+    const EXPR_GESTURE_STRIP = new Set([
+      "arms crossed", "crossed arms", "clenched fist", "hands over mouth", "hand over mouth",
+      "hands on head", "clasped hands", "hands together in front of chest", "covering face with hands",
+      "peeking through fingers", "waving hands", "hands up", "hand on forehead", "hand on chest",
+      "hand on chin", "hand on cheek", "finger to lips", "finger on cheek", "wiping tears",
+      "hand near eye", "hugging self", "heart hands", "making heart with hands", "ok sign",
+      "x arms", "index finger raised", "finger to mouth", "covering mouth", "hand near mouth",
+      "curled fingers", "fidgeting", "slumped shoulders"
+    ]);
+    exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !EXPR_GESTURE_STRIP.has(t)).join(", ");
+  }
+  const gazeObj = GAZES.find(g => g.id === state.gazeId) || GAZES[0];
+  if (gazeObj.id !== "auto") {
+    const GAZE_OVERRIDE = new Set([
+      "looking at viewer", "looking away", "averted gaze", "looking to the side",
+      "looking at another", "looking back", "looking back over shoulder",
+      "looking down", "looking up", "looking up at viewer", "eye contact", "eyes closed"
+    ]);
+    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !GAZE_OVERRIDE.has(t)).join(", ");
+    exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !GAZE_OVERRIDE.has(t)).join(", ");
+    exprTags = [exprTags, gazeObj.tags].filter(Boolean).join(", ");
+  }
+  const lightObj = LIGHTINGS.find(l => l.id === state.lightingId) || LIGHTINGS[0];
+  if (lightObj.tags) {
+    bg = [bg, lightObj.tags].filter(Boolean).join(", ");
+  }
+  const shotObj = SHOT_SIZES.find(x => x.id === state.shotSize) || SHOT_SIZES[0];
+  const angleObj = CAMERA_ANGLES.find(x => x.id === state.cameraAngle) || CAMERA_ANGLES[0];
+
+  if (shotObj.id !== "auto") {
+    const SHOT_OVERRIDE = new Set([
+      "full body", "cowboy shot", "upper body", "medium shot", "lower body",
+      "close-up", "extreme close-up", "portrait", "face focus", "crotch focus"
+    ]);
+    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !SHOT_OVERRIDE.has(t)).join(", ");
+    if (exprTags) {
+      exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !SHOT_OVERRIDE.has(t)).join(", ");
+    }
+  }
+  if (angleObj.id !== "auto") {
+    const ANGLE_OVERRIDE = new Set([
+      "front view", "straight-on", "facing viewer",
+      "from side", "side view",
+      "from behind", "back view",
+      "from above", "high angle", "top-down", "overhead",
+      "from below", "low angle",
+      "dutch angle", "angle", "looking back over shoulder"
+    ]);
+    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !ANGLE_OVERRIDE.has(t)).join(", ");
+  }
+
+  const cameraPart = [shotObj.tags, angleObj.tags].filter(Boolean).join(", ");
+  if (state.effects.includes("phone") || state.effects.includes("middle_finger")) {
+    const HAND_CONFLICT = new Set([
+      "hands beside head", "hands on chest", "hands on hips", "hands on ass",
+      "arms up", "arms around neck", "hands on male's legs", "holding legs", "hands on waist"
+    ]);
+    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !HAND_CONFLICT.has(t)).join(", ");
+  }
+  const effectPart = EFFECT_OPTS
+    .filter(item => state.effects.includes(item.id))
+    .map(item => item.tags)
+    .join(", ");
+
+  // 중요도 순서대로 조립:
+  // 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
+  const parts = [
+    TRIGGERS,
+    personTag,
+    appearance,
+    outfitPart,
+    actionTag,
+    cameraPart,
+    exprTags,
+    effectPart,
+    bg,
+    STYLE_TAIL
+  ].filter(Boolean);
+
+  function dedupeTagList(arr) {
+    const seen = new Set();
+    const out = [];
+    arr.join(",").split(",").forEach(t => {
+      const clean = t.trim();
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(clean);
+      }
+    });
+    return out.join(", ");
+  }
+
+  document.getElementById("posOut").value = dedupeTagList(parts);
+  document.getElementById("negOut").value = dedupeTagList([BASE_NEG, ...negExtra]);
+}
+
+function selectAndCopy(targetId, btn) {
+  const box = document.getElementById(targetId);
+  box.focus();
+  box.select();
+  box.setSelectionRange(0, box.value.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch(e) {}
+  const orig = btn.textContent;
+  btn.classList.add("copied");
+  btn.textContent = ok ? "✅ 복사 완료!" : "✨ 전체 선택됨 (복사 누르기)";
+  setTimeout(() => {
+    btn.classList.remove("copied");
+    btn.textContent = orig;
+  }, 1500);
+}
+
+["posOut", "negOut"].forEach(id => {
+  const el = document.getElementById(id);
+  el.onclick = () => {
+    el.select();
+    el.setSelectionRange(0, el.value.length);
+  };
+});
+
+function saveAllEdits() {
+  // 1. 캐릭터 저장
+  saveCharData();
+  // 1-2. 선택한 의상 수정 저장
+  const curOutfit = OUTFITS.find(o => o.id === state.outfitId);
+  if (curOutfit && curOutfit.id !== "default") {
+    curOutfit.name = document.getElementById("editOutfitName").value.trim() || curOutfit.name;
+    curOutfit.tags = document.getElementById("editOutfitTags").value.trim();
+    if (curOutfit.custom) {
+      try {
+        const co = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
+        const idx = co.findIndex(x => x.id === curOutfit.id);
+        if (idx >= 0) co[idx] = { ...curOutfit };
+        localStorage.setItem("pixai_custom_outfits", JSON.stringify(co));
+      } catch(e) {}
+    } else {
+      try {
+        const oe = JSON.parse(localStorage.getItem("pixai_outfit_edits") || "{}");
+        oe[curOutfit.id] = { name: curOutfit.name, tags: curOutfit.tags };
+        localStorage.setItem("pixai_outfit_edits", JSON.stringify(oe));
+      } catch(e) {}
+    }
+  }
+  // 2. 현재 선택된 동작 수정 저장
+  const curAct = getCurrentAction();
+  if (curAct) {
+    const newName = document.getElementById("editActionName").value.trim() || curAct.name;
+    const newBase = document.getElementById("editActionBase").value.trim() || curAct.base;
+    const newClimax = document.getElementById("editActionClimax").value.trim();
+    const newScene = document.getElementById("editActionScene").value.trim();
+    curAct.name = newName;
+    curAct.base = newBase;
+    if (newClimax) curAct.climax = newClimax; else delete curAct.climax;
+    if (newScene) curAct.scene = newScene; else delete curAct.scene;
+    if (curAct.custom) {
+      try {
+        const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+        if (ca[state.cat]) {
+          const idx = ca[state.cat].findIndex(x => x.id === curAct.id);
+          if (idx >= 0) ca[state.cat][idx] = { ...curAct };
+          localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
+        }
+      } catch(e) {}
+    } else {
+      try {
+        const ae = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
+        ae[curAct.id] = { name: curAct.name, base: curAct.base, climax: curAct.climax || "", scene: curAct.scene || "" };
+        localStorage.setItem("pixai_action_edits", JSON.stringify(ae));
+      } catch(e) {}
+    }
+  }
+  // 3. 현재 선택된 표정 수정 저장
+  const curExpr = EXPRS.find(x => x.id === state.exprId);
+  if (curExpr && curExpr.id !== "auto") {
+    curExpr.name = document.getElementById("editExprName").value.trim() || curExpr.name;
+    curExpr.tags = document.getElementById("editExprTags").value.trim();
+    curExpr.noSmile = document.getElementById("editExprNoSmile").checked;
+    if (curExpr.custom) {
+      try {
+        const ce = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
+        const idx = ce.findIndex(x => x.id === curExpr.id);
+        if (idx >= 0) ce[idx] = { ...curExpr };
+        localStorage.setItem("pixai_custom_exprs", JSON.stringify(ce));
+      } catch(e) {}
+    } else {
+      try {
+        const ee = JSON.parse(localStorage.getItem("pixai_expr_edits") || "{}");
+        ee[curExpr.id] = { name: curExpr.name, tags: curExpr.tags, noSmile: curExpr.noSmile };
+        localStorage.setItem("pixai_expr_edits", JSON.stringify(ee));
+      } catch(e) {}
+    }
+  }
+  // 4. 현재 선택된 배경 수정 저장
+  const curBg = BGS.find(b => b.id === state.bgId);
+  if (curBg) {
+    curBg.name = document.getElementById("editBgName").value.trim() || curBg.name;
+    curBg.tags = document.getElementById("editBgTags").value.trim();
+    curBg.neg = document.getElementById("editBgNeg").value.trim();
+    if (curBg.custom) {
+      try {
+        const cb = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
+        const idx = cb.findIndex(x => x.id === curBg.id);
+        if (idx >= 0) cb[idx] = { ...curBg };
+        localStorage.setItem("pixai_custom_bgs", JSON.stringify(cb));
+      } catch(e) {}
+    } else {
+      try {
+        const be = JSON.parse(localStorage.getItem("pixai_bg_edits") || "{}");
+        be[curBg.id] = { name: curBg.name, tags: curBg.tags, neg: curBg.neg };
+        localStorage.setItem("pixai_bg_edits", JSON.stringify(be));
+      } catch(e) {}
+    }
+  }
+}
+
+document.getElementById("editModeBtn").onclick = () => {
+  if (isEditMode) {
+    saveAllEdits();
+    isEditMode = false;
+    document.getElementById("editModeBtn").textContent = "✏️ 수정";
+    document.getElementById("editModeBtn").classList.remove("active");
+  } else {
+    isEditMode = true;
+    document.getElementById("editModeBtn").textContent = "💾 저장";
+    document.getElementById("editModeBtn").classList.add("active");
+  }
+  loadCharFields();
+  renderCharChips();
+  renderOutfitChips();
+  renderActionSection();
+  renderExprChips();
+  renderBgChips();
+  buildPrompt();
+};
+
+document.getElementById("cancelAddCharBtn").onclick = () => {
+  document.getElementById("addCharBox").style.display = "none";
+};
+document.getElementById("saveNewCharBtn").onclick = () => {
+  const name = document.getElementById("newCharName").value.trim();
+  const app = document.getElementById("newCharApp").value.trim();
+  if (!name || !app) return;
+  const id = "custom_char_" + Date.now();
+  const data = {
+    workId: state.workId || "bluebeard",
+    name,
+    appearance: app,
+    outfit: document.getElementById("newCharOutfit").value.trim(),
+    bg: document.getElementById("newCharBg").value.trim() || "bedroom, indoors"
+  };
+  CHARS[id] = data;
+  try {
+    const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+    cc[id] = data;
+    localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+  } catch(e) {}
+  localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
+  state.charIds = [id];
+  state.charId = id;
+  localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+  localStorage.setItem("pixai_charId", id);
+  document.getElementById("newCharName").value = "";
+  document.getElementById("newCharApp").value = "";
+  document.getElementById("newCharOutfit").value = "";
+  document.getElementById("newCharBg").value = "";
+  document.getElementById("addCharBox").style.display = "none";
+  loadCharFields();
+  renderCharChips();
+  buildPrompt();
+};
+document.getElementById("deleteCharBtn").onclick = () => {
+  const id = state.charIds[0];
+  if (!id || !id.startsWith("custom_char_")) return;
+  delete CHARS[id];
+  localStorage.removeItem("pixai_char_" + id);
+  try {
+    const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+    delete cc[id];
+    localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+  } catch(e) {}
+  state.charIds = ["charlotte"];
+  state.charId = "charlotte";
+  localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+  localStorage.setItem("pixai_charId", "charlotte");
+  loadCharFields();
+  renderCharChips();
+  buildPrompt();
+};
+
+document.getElementById("cancelAddActionBtn").onclick = () => {
+  document.getElementById("addActionBox").style.display = "none";
+};
+document.getElementById("saveNewActionBtn").onclick = () => {
+  const name = document.getElementById("newActionName").value.trim();
+  const base = document.getElementById("newActionBase").value.trim();
+  if (!name || !base) return;
+  const climax = document.getElementById("newActionClimax").value.trim();
+  const scene = document.getElementById("newActionScene").value.trim();
+  const item = { id: "custom_act_" + Date.now(), name, base, custom: true };
+  if (climax) item.climax = climax;
+  if (scene) item.scene = scene;
+  ACTIONS[state.cat].push(item);
+  try {
+    const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+    if (!ca[state.cat]) ca[state.cat] = [];
+    ca[state.cat].push(item);
+    localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
+  } catch(e) {}
+  state.actionId = item.id;
+  localStorage.setItem("pixai_actionId", item.id);
+  document.getElementById("newActionName").value = "";
+  document.getElementById("newActionBase").value = "";
+  document.getElementById("newActionClimax").value = "";
+  document.getElementById("newActionScene").value = "";
+  document.getElementById("addActionBox").style.display = "none";
+  renderActionSection();
+  buildPrompt();
+};
+document.getElementById("deleteActionBtn").onclick = () => {
+  const cur = getCurrentAction();
+  if (!cur || !cur.custom) return;
+  ACTIONS[state.cat] = ACTIONS[state.cat].filter(a => a.id !== cur.id);
+  try {
+    const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+    if (ca[state.cat]) ca[state.cat] = ca[state.cat].filter(a => a.id !== cur.id);
+    localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
+  } catch(e) {}
+  state.actionId = ACTIONS[state.cat][0].id;
+  localStorage.setItem("pixai_actionId", state.actionId);
+  renderActionSection();
+  buildPrompt();
+};
+
+document.getElementById("cancelAddExprBtn").onclick = () => {
+  document.getElementById("addExprBox").style.display = "none";
+};
+document.getElementById("saveNewExprBtn").onclick = () => {
+  const name = document.getElementById("newExprName").value.trim();
+  const tags = document.getElementById("newExprTags").value.trim();
+  if (!name || !tags) return;
+  const item = { id: "custom_expr_" + Date.now(), name, tags, noSmile: document.getElementById("newExprNoSmile").checked, custom: true };
+  EXPRS.push(item);
+  try {
+    const ce = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
+    ce.push(item);
+    localStorage.setItem("pixai_custom_exprs", JSON.stringify(ce));
+  } catch(e) {}
+  state.exprId = item.id;
+  localStorage.setItem("pixai_exprId", item.id);
+  document.getElementById("newExprName").value = "";
+  document.getElementById("newExprTags").value = "";
+  document.getElementById("newExprNoSmile").checked = false;
+  document.getElementById("addExprBox").style.display = "none";
+  renderExprChips();
+  buildPrompt();
+};
+document.getElementById("deleteExprBtn").onclick = () => {
+  const cur = EXPRS.find(x => x.id === state.exprId);
+  if (!cur || !cur.custom) return;
+  const idx = EXPRS.findIndex(x => x.id === cur.id);
+  if (idx >= 0) EXPRS.splice(idx, 1);
+  try {
+    const ce = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
+    localStorage.setItem("pixai_custom_exprs", JSON.stringify(ce.filter(x => x.id !== cur.id)));
+  } catch(e) {}
+  state.exprId = "auto";
+  localStorage.setItem("pixai_exprId", "auto");
+  renderExprChips();
+  buildPrompt();
+};
+
+document.getElementById("cancelAddBgBtn").onclick = () => {
+  document.getElementById("addBgBox").style.display = "none";
+};
+document.getElementById("saveNewBgBtn").onclick = () => {
+  const name = document.getElementById("newBgName").value.trim();
+  const tags = document.getElementById("newBgTags").value.trim();
+  if (!name || !tags) return;
+  const neg = document.getElementById("newBgNeg").value.trim();
+  const item = { id: "custom_bg_" + Date.now(), name, tags, neg, custom: true };
+  BGS.push(item);
+  try {
+    const cb = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
+    cb.push(item);
+    localStorage.setItem("pixai_custom_bgs", JSON.stringify(cb));
+  } catch(e) {}
+  state.bgId = item.id;
+  localStorage.setItem("pixai_bgId", item.id);
+  document.getElementById("newBgName").value = "";
+  document.getElementById("newBgTags").value = "";
+  document.getElementById("newBgNeg").value = "";
+  document.getElementById("addBgBox").style.display = "none";
+  renderBgChips();
+  buildPrompt();
+};
+document.getElementById("deleteBgBtn").onclick = () => {
+  const cur = BGS.find(x => x.id === state.bgId);
+  if (!cur || !cur.custom) return;
+  const idx = BGS.findIndex(x => x.id === cur.id);
+  if (idx >= 0) BGS.splice(idx, 1);
+  try {
+    const cb = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
+    localStorage.setItem("pixai_custom_bgs", JSON.stringify(cb.filter(x => x.id !== cur.id)));
+  } catch(e) {}
+  state.bgId = "black";
+  localStorage.setItem("pixai_bgId", "black");
+  renderBgChips();
+  buildPrompt();
+};
+
+document.getElementById("cancelAddOutfitBtn").onclick = () => {
+  document.getElementById("addOutfitBox").style.display = "none";
+};
+document.getElementById("saveNewOutfitBtn").onclick = () => {
+  const name = document.getElementById("newOutfitName").value.trim();
+  const tags = document.getElementById("newOutfitTags").value.trim();
+  if (!name || !tags) return;
+  const item = { id: "custom_outfit_" + Date.now(), name, tags, custom: true };
+  OUTFITS.push(item);
+  try {
+    const co = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
+    co.push(item);
+    localStorage.setItem("pixai_custom_outfits", JSON.stringify(co));
+  } catch(e) {}
+  state.outfitId = item.id;
+  localStorage.setItem("pixai_outfitId", item.id);
+  document.getElementById("newOutfitName").value = "";
+  document.getElementById("newOutfitTags").value = "";
+  document.getElementById("addOutfitBox").style.display = "none";
+  renderOutfitChips();
+  buildPrompt();
+};
+document.getElementById("deleteOutfitBtn").onclick = () => {
+  const cur = OUTFITS.find(x => x.id === state.outfitId);
+  if (!cur || !cur.custom) return;
+  const idx = OUTFITS.findIndex(x => x.id === cur.id);
+  if (idx >= 0) OUTFITS.splice(idx, 1);
+  try {
+    const co = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
+    localStorage.setItem("pixai_custom_outfits", JSON.stringify(co.filter(x => x.id !== cur.id)));
+  } catch(e) {}
+  state.outfitId = "default";
+  localStorage.setItem("pixai_outfitId", "default");
+  renderOutfitChips();
+  buildPrompt();
+};
+
+document.getElementById("charAppearance").oninput = () => { if (isEditMode) buildPrompt(); };
+document.getElementById("charOutfit").oninput = () => { if (isEditMode) buildPrompt(); };
+
+document.getElementById("optThreesome").checked = state.threesome;
+document.getElementById("optThreesome").onchange = (e) => {
+  state.threesome = e.target.checked;
+  threesomeAuto = false;
+  localStorage.setItem("pixai_threesome", state.threesome ? "1" : "0");
+  buildPrompt();
+};
+if (state.cat === "yuri" && getCurrentAction().male && !state.threesome) {
+  state.threesome = true;
+  localStorage.setItem("pixai_threesome", "1");
+  document.getElementById("optThreesome").checked = true;
+}
+document.getElementById("optPov").checked = state.pov;
+document.getElementById("optPov").onchange = (e) => {
+  state.pov = e.target.checked;
+  localStorage.setItem("pixai_pov", state.pov ? "1" : "0");
+  buildPrompt();
+};
+document.getElementById("optHeadBack").checked = state.headBack;
+document.getElementById("optHeadBack").onchange = (e) => {
+  state.headBack = e.target.checked;
+  localStorage.setItem("pixai_headBack", state.headBack ? "1" : "0");
+  buildPrompt();
+};
+
+["copyPosDesk", "copyPosMob"].forEach(id => {
+  document.getElementById(id).onclick = function() {
+    selectAndCopy("posOut", this);
+  };
+});
+["copyNegDesk", "copyNegMob"].forEach(id => {
+  document.getElementById(id).onclick = function() {
+    selectAndCopy("negOut", this);
+  };
+});
+
+function renderMaleTypeSeg() {
+  document.querySelectorAll("#maleTypeSeg button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.val === state.maleType);
+    btn.onclick = () => {
+      state.maleType = btn.dataset.val;
+      localStorage.setItem("pixai_maleType", state.maleType);
+      renderMaleTypeSeg();
+      buildPrompt();
+    };
+  });
+}
+
+loadCharFields();
+renderCharChips();
+renderOutfitChips();
+renderOutfitSeg();
+renderActionSection();
+renderMaleTypeSeg();
+renderCameraChips();
+renderExprChips();
+renderBgChips();
+buildPrompt();
+
+function collectBackupData() {
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("pixai_")) {
+      data[k] = localStorage.getItem(k);
+    }
+  }
+  return {
+    app: "pixai-prompt-studio",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    storage: data
+  };
+}
+
+function showBackupStatus(msg, isErr) {
+  const el = document.getElementById("backupStatus");
+  if (!el) return;
+  el.style.display = "block";
+  el.style.color = isErr ? "#f87171" : "var(--ok)";
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = "none"; }, 3500);
+}
+
+function restoreBackupJson(rawText) {
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (e) {
+    showBackupStatus("❌ 올바른 JSON 형식이 아니에요.", true);
+    return;
+  }
+  const storageObj = parsed && parsed.storage && typeof parsed.storage === "object"
+    ? parsed.storage
+    : (parsed && typeof parsed === "object" ? parsed : null);
+  if (!storageObj) {
+    showBackupStatus("❌ 백업 데이터를 찾을 수 없어요.", true);
+    return;
+  }
+  const keys = Object.keys(storageObj).filter(k => k.startsWith("pixai_"));
+  if (!keys.length) {
+    showBackupStatus("❌ 복원할 PixAI 설정 항목이 없어요.", true);
+    return;
+  }
+  keys.forEach(k => {
+    const v = storageObj[k];
+    localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+  });
+  showBackupStatus(`✅ ${keys.length}개 항목을 복원했어요! 새로고침합니다.`, false);
+  setTimeout(() => { location.reload(); }, 600);
+}
+
+document.getElementById("exportFileBtn").onclick = () => {
+  const json = JSON.stringify(collectBackupData(), null, 2);
+  const url = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+  const a = document.createElement("a");
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `pixai-prompt-backup-${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showBackupStatus("✅ 백업 파일을 생성했어요!", false);
+};
+
+document.getElementById("exportCopyBtn").onclick = () => {
+  const json = JSON.stringify(collectBackupData());
+  const box = document.getElementById("importTextBox");
+  const ta = document.getElementById("importTextArea");
+  box.style.display = "block";
+  ta.value = json;
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  showBackupStatus(ok ? "✅ 백업 JSON을 복사했어요!" : "✨ 아래 백업 JSON이 전체 선택됐어요. 길게 눌러 복사하세요!", false);
+};
+
+document.getElementById("importFileBtn").onclick = () => {
+  document.getElementById("importFileInput").click();
+};
+
+document.getElementById("importFileInput").onchange = (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => restoreBackupJson(String(reader.result || ""));
+  reader.readAsText(file, "utf-8");
+  e.target.value = "";
+};
+
+document.getElementById("toggleImportTextBtn").onclick = () => {
+  const box = document.getElementById("importTextBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+};
+document.getElementById("closeImportTextBtn").onclick = () => {
+  document.getElementById("importTextBox").style.display = "none";
+};
+document.getElementById("applyImportTextBtn").onclick = () => {
+  const val = document.getElementById("importTextArea").value.trim();
+  if (!val) {
+    showBackupStatus("❌ 백업 JSON을 먼저 붙여넣어 주세요.", true);
+    return;
+  }
+  restoreBackupJson(val);
+};
+
+function openWorkDrawer() {
+  renderWorkDrawer();
+  document.getElementById("drawerBackdrop").classList.add("open");
+  document.getElementById("workDrawer").classList.add("open");
+}
+function closeWorkDrawer() {
+  document.getElementById("drawerBackdrop").classList.remove("open");
+  document.getElementById("workDrawer").classList.remove("open");
+}
+function renderWorkDrawer() {
+  const listEl = document.getElementById("workList");
+  listEl.innerHTML = "";
+  WORKS.forEach(w => {
+    const cnt = Object.keys(CHARS).filter(cid => (CHARS[cid].workId || "bluebeard") === w.id).length;
+    const row = document.createElement("div");
+    row.className = "work-item" + (state.workId === w.id ? " active" : "");
+    row.innerHTML = `<div><div style="font-size:13.5px; font-weight:700;">${w.name}</div><div style="font-size:11px; color:var(--muted);">캐릭터 ${cnt}명</div></div>`;
+    if (w.custom) {
+      const del = document.createElement("button");
+      del.className = "mini-btn danger";
+      del.textContent = "삭제";
+      del.onclick = (e) => {
+        e.stopPropagation();
+        const idx = WORKS.findIndex(x => x.id === w.id);
+        if (idx >= 0) WORKS.splice(idx, 1);
+        try {
+          const cw = JSON.parse(localStorage.getItem("pixai_custom_works") || "[]");
+          localStorage.setItem("pixai_custom_works", JSON.stringify(cw.filter(x => x.id !== w.id)));
+        } catch(err) {}
+        if (state.workId === w.id) {
+          state.workId = "bluebeard";
+          localStorage.setItem("pixai_workId", "bluebeard");
+        }
+        renderWorkDrawer();
+        renderCharChips();
+        loadCharFields();
+        buildPrompt();
+      };
+      row.appendChild(del);
+    }
+    row.onclick = () => {
+      state.workId = w.id;
+      localStorage.setItem("pixai_workId", w.id);
+      const firstId = Object.keys(CHARS).find(cid => (CHARS[cid].workId || "bluebeard") === w.id);
+      if (firstId) {
+        state.charIds = [firstId];
+        state.charId = firstId;
+        localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+        localStorage.setItem("pixai_charId", firstId);
+      } else {
+        state.charIds = [];
+      }
+      renderCharChips();
+      loadCharFields();
+      buildPrompt();
+      closeWorkDrawer();
+    };
+    listEl.appendChild(row);
+  });
+}
+
+document.getElementById("drawerOpenBtn").onclick = openWorkDrawer;
+const clearMaBtn = document.getElementById("clearMultiActionBtn");
+if (clearMaBtn) {
+  clearMaBtn.onclick = () => {
+    state.actionIds = [state.actionId];
+    localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+    renderActionSection();
+    buildPrompt();
+  };
+}
+document.getElementById("drawerCloseBtn").onclick = closeWorkDrawer;
+document.getElementById("drawerBackdrop").onclick = closeWorkDrawer;
+document.getElementById("openAddWorkBtn").onclick = () => {
+  const box = document.getElementById("addWorkBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+};
+document.getElementById("cancelAddWorkBtn").onclick = () => {
+  document.getElementById("addWorkBox").style.display = "none";
+};
+document.getElementById("saveNewWorkBtn").onclick = () => {
+  const name = document.getElementById("newWorkName").value.trim();
+  if (!name) return;
+  const item = { id: "work_" + Date.now(), name, custom: true };
+  WORKS.push(item);
+  try {
+    const cw = JSON.parse(localStorage.getItem("pixai_custom_works") || "[]");
+    cw.push(item);
+    localStorage.setItem("pixai_custom_works", JSON.stringify(cw));
+  } catch(e) {}
+  state.workId = item.id;
+  localStorage.setItem("pixai_workId", item.id);
+  state.charIds = [];
+  document.getElementById("newWorkName").value = "";
+  document.getElementById("addWorkBox").style.display = "none";
+  renderCharChips();
+  loadCharFields();
+  buildPrompt();
+  closeWorkDrawer();
+  document.getElementById("addCharBox").style.display = "block";
+};
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
