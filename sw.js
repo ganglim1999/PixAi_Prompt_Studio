@@ -1,7 +1,7 @@
 // PixAI 프롬프트 조합기 서비스워커
 // v6: 삽입 없는 도미넌트·애무 단계 가드, 솔로 climax 정액 태그 정리, 감은 눈 유지, 노출 모드 팬티 모순 제거,
 //     엘리 마이그레이션 1회 제한, 액션 편집 입력 보호, 백업 복원 검증·19금 누수 차단 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v9";
+const CACHE = "pixai-studio-v11";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
