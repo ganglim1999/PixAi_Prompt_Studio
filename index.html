@@ -3949,7 +3949,7 @@ function convertKoToDanbooru(text, mode) {
 
 // ===== ✨ Gemini API 번역기 (무료 키, localStorage 저장) =====
 const GEMINI_KEY_STORAGE = "pixai_geminiKey";
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/";
 
 function getGeminiKey() {
@@ -4059,9 +4059,9 @@ async function geminiTranslateKo(raw, mode) {
         contents: [{ role: "user", parts: [{ text: baseText }] }],
         generationConfig: genCfg
       };
-      const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent?key=" + encodeURIComponent(key), {
+      const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify(payload)
       });
       if (!res.ok) {
@@ -4888,9 +4888,9 @@ async function photoExtractWithGemini(b64, mime, model) {
     }],
     generationConfig: genCfg
   };
-  const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent?key=" + encodeURIComponent(key), {
+  const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify(payload)
   });
   if (!res.ok) {
