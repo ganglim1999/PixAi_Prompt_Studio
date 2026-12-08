@@ -177,8 +177,6 @@
   .seg.two {
     grid-template-columns: repeat(2, 1fr);
   }
-    grid-template-columns: repeat(2, 1fr);
-  }
   .seg button {
     border: 1px solid var(--border);
     background: var(--surface-2);
@@ -359,6 +357,68 @@
   @media (min-width: 780px) {
     .mobile-bar { display: none; }
   }
+  .idea-rule { border:1px solid var(--accent); background:var(--accent-soft); border-radius:12px; padding:10px 12px; font-size:12px; line-height:1.6; word-break:keep-all; margin-bottom:10px; }
+  .idea-rule b { color:var(--accent); }
+  .idea-guide { border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:var(--surface-2); min-width:0; }
+  .idea-guide-title { font-size:12.5px; font-weight:800; margin-bottom:6px; }
+  .idea-guide-list { margin:0; padding-left:16px; font-size:12px; line-height:1.65; }
+  .idea-guide-list li { margin:1px 0; word-break:keep-all; }
+  .idea-guide-sub { font-size:11.5px; color:var(--muted); line-height:1.6; margin:6px 0 0; word-break:keep-all; }
+  .idea-summary { position:sticky; top:6px; z-index:5; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; box-shadow:var(--shadow); }
+  .idea-count-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; font-weight:700; margin-bottom:6px; }
+  .idea-count-row b { font-size:13px; }
+  .idea-count-row .mini-btn { margin-left:auto; }
+  .idea-warn { display:none; font-size:11.5px; font-weight:700; color:#dc2626; background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.35); border-radius:8px; padding:6px 8px; margin-bottom:6px; word-break:keep-all; }
+  .idea-langseg { display:flex; gap:4px; margin-bottom:6px; }
+  .idea-langseg button { flex:1; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); font-size:11.5px; font-weight:700; padding:4px 6px; border-radius:8px; font-family:inherit; }
+  .idea-langseg button.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .idea-out-label { font-size:11px; font-weight:700; color:var(--muted); margin:6px 0 4px; }
+  .idea-btn-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; min-width:0; }
+  .idea-btn-row .mini-btn, .idea-btn-row .btn { flex:1 1 46%; min-width:0; }
+  .idea-group { border-top:1px dashed var(--border); padding-top:10px; margin-top:10px; min-width:0; }
+  .idea-group-head { font-size:12px; font-weight:800; margin-bottom:2px; }
+  .idea-group-note { font-size:11px; color:var(--muted); line-height:1.55; margin-bottom:6px; word-break:keep-all; }
+  .idea-group .chips { gap:4px; }
+  .idea-group .chip { font-size:11px; padding:4px 8px; }
+  .ko-helper { margin-top: 6px; min-width: 0; max-width: 100%; }
+  .ko-helper-toggle {
+    border: 1px dashed var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ko-helper.open .ko-helper-toggle {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .ko-helper-body { margin-top: 6px; min-width: 0; max-width: 100%; }
+  .ko-helper-guide {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 6px;
+    word-break: keep-all;
+  }
+  .ko-helper-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
+  .ko-helper-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .ko-helper-chip:active { background: var(--accent-soft); border-color: var(--accent); }
   .hint {
     font-size: 11.5px;
     color: var(--muted);
@@ -503,6 +563,46 @@
     border-radius: 999px;
     margin-left: 6px;
   }
+
+  .cst-slot { border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-top:8px; overflow:hidden; min-width:0; }
+  .cst-head { display:flex; align-items:center; gap:6px; padding:7px 9px; flex-wrap:wrap; min-width:0; }
+  .cst-toggle { border:0; background:none; color:var(--text); font-family:inherit; font-size:12px; font-weight:800; padding:0; display:flex; align-items:center; gap:5px; cursor:pointer; min-width:0; text-align:left; }
+  .cst-caret { color:var(--accent); font-size:10px; }
+  .cst-multi { font-size:9.5px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:1px 5px; }
+  .cst-wseg { margin-left:auto; display:flex; gap:2px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:2px; flex-shrink:0; }
+  .cst-wseg button { border:0; background:none; color:var(--muted); font-family:inherit; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px; cursor:pointer; }
+  .cst-wseg button.active { background:var(--accent); color:#fff; }
+  .cst-picked { flex-basis:100%; font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .cst-picked.on { color:var(--accent); font-weight:700; }
+  .cst-body { padding:0 9px 9px; min-width:0; }
+  .cst-slot-note { font-size:10.5px; color:var(--muted); line-height:1.5; margin:0 0 6px; word-break:keep-all; }
+  .cst-chips { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
+  .cst-chips .chip { font-size:10.5px; padding:3px 7px; }
+  .cst-group-title { font-size:12.5px; font-weight:800; margin:14px 0 2px; }
+  .idea-details { border-top:1px dashed var(--border); padding-top:8px; margin-top:8px; }
+  .idea-details:first-of-type { border-top:0; padding-top:0; margin-top:0; }
+  .idea-details summary { cursor:pointer; font-size:12.5px; font-weight:800; padding:3px 0; }
+  .idea-details[open] summary { color:var(--accent); }
+  /* 커마 화면 한글 → Gemini 변환 카드 */
+  .cst-ko-card { border:1px solid var(--border); border-radius:12px; background:var(--surface-2); padding:10px; margin-bottom:10px; min-width:0; }
+  .cst-ko-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:800; margin-bottom:8px; }
+  .cst-ko-head .cst-ko-tag { font-size:10px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 7px; white-space:nowrap; }
+  .cst-ko-row { display:flex; gap:6px; align-items:center; min-width:0; }
+  .cst-ko-row + .cst-ko-row { margin-top:8px; }
+  .cst-ko-row input { flex:1; min-width:0; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:8px 10px; color:var(--text); font-size:12px; font-family:inherit; }
+  .cst-ko-row .mini-btn { flex-shrink:0; }
+  .cst-ko-tip { font-size:10.5px; color:var(--muted); line-height:1.55; margin-top:7px; word-break:keep-all; }
+  .cst-ko-tip code { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:0 3px; }
+  /* 커마 결과 태그 칩 (원터치 1.0 ↔ 1.2 강조) */
+  .cst-tagchips { display:none; flex-wrap:wrap; gap:4px; margin:0 0 5px; min-width:0; max-height:88px; overflow-y:auto; }
+  .cst-tagchip { border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:inherit; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px; cursor:pointer; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:transform 0.08s ease; }
+  .cst-tagchip:active { transform:scale(0.96); }
+  .cst-tagchip.extra { border-style:dashed; }
+  .cst-tagchip.hot { border-color:#f5c531; background:rgba(245,197,49,0.16); color:#f5c531; }
+  .cst-tagchips-hint { font-size:10px; color:var(--muted); margin:0 0 4px; }
+  @media (min-width: 780px) {
+    .wrap.single { grid-template-columns: 1fr; }
+  }
 </style>
 <meta name="theme-color" content="#6d4aff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -530,7 +630,7 @@
     <!-- 1. 캐릭터 선택 -->
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title"><span class="step-badge">1</span> 캐릭터 선택 <span class="work-badge" id="curWorkBadge">🏰 푸른수염의 성</span></span>
+        <span class="sec-title"><span class="step-badge">1</span> 캐릭터 선택 <span class="work-badge" id="curWorkBadge">🏰 푸른수염의 성</span> <span class="work-badge" id="safeModeBadge" style="display:none; background:rgba(34,197,94,0.16); color:#4ade80;">🛡️</span></span>
         <span id="charMultiHint" style="font-size:11px; color:var(--muted);">보기 모드</span>
       </div>
       <div class="chips" id="charChips"></div>
@@ -539,6 +639,12 @@
           <span>➕ 새 캐릭터 추가</span>
           <button type="button" class="mini-btn" id="cancelAddCharBtn">닫기</button>
         </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; min-width:0;">
+          <button type="button" class="mini-btn primary" id="photoExtractBtnModal" style="flex:1 1 auto; min-width:0;">📷 사진으로 외모·의상 추출</button>
+          <span id="photoExtractStatusModal" class="hint" style="display:none; margin:0; flex-basis:100%;"></span>
+        </div>
+        <input type="file" id="photoExtractInputModal" accept="image/*" style="display:none;">
+        <canvas id="photoExtractCanvasModal" style="display:none;"></canvas>
         <div class="field"><label>캐릭터 이름</label><input id="newCharName" type="text" placeholder="예: 하치와레"></div>
         <div class="field">
           <label>외모 · 체형 태그 (한글로 적고 변환 가능)</label>
@@ -546,6 +652,7 @@
             <input id="newCharAppKo" type="text" placeholder="한글 예: 긴 은발, 보라색 눈, 슬렌더, 고양이 귀" style="flex:1;">
             <button type="button" class="mini-btn" id="newCharAppKoBtn">변환</button>
           </div>
+          <div class="ko-helper" data-kind="app" data-target="newCharAppKo"></div>
           <textarea id="newCharApp" rows="2" placeholder="1girl, ..."></textarea>
         </div>
         <div class="field">
@@ -554,8 +661,10 @@
             <input id="newCharOutfitKo" type="text" placeholder="한글 예: 검은 정장, 흰 셔츠, 하이힐" style="flex:1;">
             <button type="button" class="mini-btn" id="newCharOutfitKoBtn">변환</button>
           </div>
+          <div class="ko-helper" data-kind="outfit" data-target="newCharOutfitKo"></div>
           <input id="newCharOutfit" type="text" placeholder="casual clothes, ...">
         </div>
+        <div id="newCharKoStatus" class="hint" style="display:none; margin-top:6px;"></div>
         <div class="field"><label>기본 배경 태그</label><input id="newCharBg" type="text" placeholder="bedroom, indoors"></div>
         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
           <button type="button" class="mini-btn primary" id="saveNewCharBtn">추가 저장</button>
@@ -575,21 +684,6 @@
       <div class="field">
         <label>의상 태그 (알몸 선택 시 자동 제외)</label>
         <input id="charOutfit" type="text" readonly>
-      </div>
-      <div id="charKoBox" class="inline-panel" style="margin-top:10px; background:#f8fafc;">
-        <div class="inline-panel-head" style="margin-bottom:6px;">
-          <span>✨ 한글 설명 → 단부루 태그 변환</span>
-          <span style="font-size:11px; color:var(--muted);">외모 · 의상 자동 변환</span>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:6px;">
-          <input id="koAppInput" type="text" placeholder="외모 예: 긴 흑발, 빨간 눈, 거유, 뾰족귀, 안경" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:12px;">
-          <button type="button" class="mini-btn primary" id="koAppConvertBtn">외모 변환</button>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <input id="koOutfitInput" type="text" placeholder="의상 예: 흰 셔츠, 검은 미니스커트, 망사 스타킹" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:12px;">
-          <button type="button" class="mini-btn primary" id="koOutfitConvertBtn">의상 변환</button>
-        </div>
-        <div id="koConvertStatus" style="font-size:11px; color:var(--muted); margin-top:6px; display:none;"></div>
       </div>
     </section>
 
@@ -612,6 +706,8 @@
             <input id="newOutfitKo" type="text" placeholder="한글 예: 세라복, 주름치마, 오버니삭스" style="flex:1;">
             <button type="button" class="mini-btn" id="newOutfitKoBtn">변환</button>
           </div>
+          <div class="ko-helper" data-kind="outfit" data-target="newOutfitKo"></div>
+          <div id="newOutfitKoStatus" class="hint" style="display:none;"></div>
           <textarea id="newOutfitTags" rows="2" placeholder="school uniform, serafuku, pleated skirt..."></textarea>
         </div>
         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
@@ -630,6 +726,8 @@
             <input id="editOutfitKo" type="text" placeholder="한글 예: 흰 블라우스, 검은 롱스커트" style="flex:1;">
             <button type="button" class="mini-btn" id="editOutfitKoBtn">변환</button>
           </div>
+          <div class="ko-helper" data-kind="outfit" data-target="editOutfitKo"></div>
+          <div id="editOutfitKoStatus" class="hint" style="display:none;"></div>
           <textarea id="editOutfitTags" rows="2"></textarea>
         </div>
       </div>
@@ -715,7 +813,7 @@
     <!-- 5. 동작 / 체위 / 애무 -->
     <section class="card">
       <div class="sec-head">
-        <span class="sec-title"><span class="step-badge">5</span> 동작 · 체위 · 애무</span>
+        <span class="sec-title"><span class="step-badge">5</span> <span id="actionSecTitleText">동작 · 체위 · 애무</span></span>
         <label class="toggle-pill" style="font-size:11.5px; padding:4px 8px; margin:0;"><input type="checkbox" id="multiActionToggle"> 복수 선택</label>
       </div>
       <div class="seg" id="intensitySeg" style="margin-bottom:8px; display:grid; grid-template-columns:repeat(5, 1fr); gap:4px;">
@@ -803,12 +901,16 @@
         <label class="toggle-pill" id="cunnilingusTiltWrap" style="display:none;"><input type="checkbox" id="optHeadBack"> 머리 뒤로 젖히고 혀 내밀기</label>
         <label class="toggle-pill" id="threesomeWrap" style="display:none;"><input type="checkbox" id="optThreesome"> 남자 포함 (쓰리썸)</label>
       </div>
-      <div style="margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span style="font-size:12px; color:var(--muted); font-weight:600;">상대 남자</span>
-        <div class="seg" id="maleTypeSeg" style="width:205px;">
-          <button data-val="normal" style="padding:5px 6px; font-size:12px;">기본</button>
-          <button data-val="alpha" style="padding:5px 6px; font-size:12px;">알파메일</button>
-          <button data-val="beta" style="padding:5px 6px; font-size:12px;">베타메일</button>
+      <div id="maleTypeRow" style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:12px; color:var(--muted); font-weight:600;">상대 남자</span>
+          <label class="toggle-pill" style="margin:0; padding:4px 9px; font-size:11.5px;"><input type="checkbox" id="optMaleBlack"> 흑인</label>
+        </div>
+        <div class="seg" id="maleTypeSeg" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">
+          <button data-val="normal" style="padding:5px 4px; font-size:11.5px;">기본</button>
+          <button data-val="alpha" style="padding:5px 4px; font-size:11.5px;">알파메일</button>
+          <button data-val="beta" style="padding:5px 4px; font-size:11.5px;">베타메일</button>
+          <button data-val="fat" style="padding:5px 4px; font-size:11.5px;">뚱보</button>
         </div>
       </div>
       <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border);">
@@ -825,7 +927,7 @@
   </div>
 
   <!-- 결과 미리보기 & 순서 확인 -->
-  <div class="col sticky-col">
+  <div class="col sticky-col" id="outputCol">
     <section class="card">
       <div class="sec-head">
         <span class="sec-title"><span class="step-badge">OUTPUT</span> 자동 정렬 결과</span>
@@ -852,6 +954,104 @@
     </section>
     </div>
 
+    <div id="mainIdeaView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">IDEA</span> 🎨 캐릭터 커마</span>
+          <button type="button" class="mini-btn" id="backFromIdeaBtn">← 조합기</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px; min-width:0;">
+          <button type="button" class="mini-btn primary" id="photoExtractBtnCst" style="flex:1 1 auto; min-width:0;">📷 사진으로 외모·의상 추출</button>
+          <span id="photoExtractStatusCst" class="hint" style="display:none; margin:0; flex-basis:100%;"></span>
+        </div>
+        <input type="file" id="photoExtractInputCst" accept="image/*" style="display:none;">
+        <canvas id="photoExtractCanvasCst" style="display:none;"></canvas>
+        <div class="cst-ko-card">
+          <div class="cst-ko-head"><span>✨ 한글 설명 → 커마 자동 정렬</span><span class="cst-ko-tag">Gemini</span></div>
+          <div class="cst-ko-row">
+            <input id="cstKoAppInput" type="text" placeholder="외모 예: 금발(강조) 긴 생머리, 적안, 왼쪽 눈 아래 점 꼭">
+            <button type="button" class="mini-btn primary" id="cstKoAppBtn">변환</button>
+          </div>
+          <div class="ko-helper" data-kind="app" data-target="cstKoAppInput"></div>
+          <div id="cstKoAppStatus" class="hint" style="display:none;"></div>
+          <div class="cst-ko-row">
+            <input id="cstKoOutfitInput" type="text" placeholder="의상 예: 빨간색(강조) 플리츠 미니스커트, 레이스 달린 하얀 치마">
+            <button type="button" class="mini-btn primary" id="cstKoOutfitBtn">변환</button>
+          </div>
+          <div class="ko-helper" data-kind="outfit" data-target="cstKoOutfitInput"></div>
+          <div id="cstKoOutfitStatus" class="hint" style="display:none;"></div>
+          <div class="cst-ko-tip">💡 <b>(강조)·중요·꼭</b>을 붙인 부분만 <code>(tag:1.2)</code>(매우 강조는 <code>:1.3</code>)로 강조되고, <b>19칸에 없는 세부 태그</b>(<code>red floral print</code>, <code>lace trim</code>)도 버리지 않고 결과에 함께 정렬해요.</div>
+        </div>
+        <div class="idea-rule">🎯 부위별 칸에서 골라 담고 오른쪽 <b>가중치(1.0~1.3)</b>를 고르면 <b>(tag:1.2)</b> 형태로 자동 조립돼요. 결과는 <b>인물 → 머리 → 눈 → 얼굴 → 가슴·체형 → 나머지</b> 순으로, <b>가중치 높은 칸의 태그일수록 더 앞쪽</b>에 옵니다(인물 태그는 항상 맨 앞). 실제 조합은 <b>외모 10~15개 · 의상 6~10개</b> 핵심만 압축해야 색 섞임·희석 없이 가장 잘 먹어요.</div>
+
+        <div class="idea-summary" id="cstSummary">
+          <div class="idea-count-row">
+            <span>외모 <b id="cstLookCount">0</b>개 <span style="color:var(--muted); font-weight:600;">/ 권장 10~15</span></span>
+            <span>의상 <b id="cstOutfitCount">0</b>개 <span style="color:var(--muted); font-weight:600;">/ 권장 6~10</span></span>
+            <button type="button" class="mini-btn" id="cstClearBtn">초기화</button>
+          </div>
+          <div class="idea-warn" id="cstWarn"></div>
+          <div class="idea-out-label">외모 태그 <span style="font-weight:600; color:var(--muted);">· 칩을 톡 누르면 그 태그만 1.0 ↔ 1.2</span></div>
+          <div class="cst-tagchips" id="cstLookChips"></div>
+          <textarea class="output-box" id="cstLookOut" rows="3" readonly></textarea>
+          <div class="idea-out-label">의상 태그 <span style="font-weight:600; color:var(--muted);">· 칩을 톡 누르면 그 태그만 1.0 ↔ 1.2</span></div>
+          <div class="cst-tagchips" id="cstOutfitChips"></div>
+          <textarea class="output-box" id="cstOutfitOut" rows="2" readonly></textarea>
+          <div class="idea-btn-row">
+            <button type="button" class="mini-btn primary" id="cstRandomBtn">🎲 랜덤 커마</button>
+            <button type="button" class="mini-btn" id="cstCopyLookBtn">📋 외모 복사</button>
+            <button type="button" class="mini-btn" id="cstCopyOutfitBtn">📋 의상 복사</button>
+            <button type="button" class="mini-btn" id="cstFillBtn">➕ 새 캐릭터 창으로 보내기</button>
+          </div>
+          <div id="cstStatus" class="hint" style="margin-top:6px; display:none;"></div>
+        </div>
+
+        <div class="cst-group-title">외모 커마 · 12칸</div>
+        <div id="cstSlotsLook"></div>
+        <div class="cst-group-title">의상 커마 · 7칸</div>
+        <div id="cstSlotsOutfit"></div>
+        <div class="hint" style="margin-top:10px;">🛡️ 19금 필터가 켜져 있으면 속옷·성인 의상 칸(마이크로스커트·팬티·브라·비키니·메이드·바니걸 등)은 자동으로 숨겨집니다.</div>
+      </section>
+
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">GUIDE</span> 📖 가이드 · 실전 팁</span>
+        </div>
+        <details class="idea-details">
+          <summary>① 외모 · 의상 묘사 4단계</summary>
+          <ol class="idea-guide-list" style="margin-top:6px;">
+            <li><b>외모</b> — 머리(길이·컷 → 가르마·앞머리 → 색 톤) → 눈(눈매·눈동자·메이크업) → 피부·골격·체형 → 시그니처 1~2개</li>
+            <li><b>의상</b> — 종류+실루엣 → 재질(가죽·레이스·시스루·니트) → 노출·디테일 → 스타킹·신발</li>
+            <li><b>색</b> — 메인 1개만. 투톤·그라데이션은 끝색이 번지는 게 목적일 때만.</li>
+            <li><b>재질</b> — 1~2개까지. 레이스+메쉬+시스루를 겹치면 옷 경계가 사라져요.</li>
+          </ol>
+        </details>
+        <details class="idea-details">
+          <summary>② 마스터 템플릿 원칙 — 고정 화풍과 분리</summary>
+          <ol class="idea-guide-list" style="margin-top:6px;">
+            <li><b>화풍은 캐릭터 칸에 쓰지 않기</b> — 선화·채색·광택·손/눈 디테일은 마스터 고정 프롬프트에 이미 있어요. 캐릭터·의상 칸에는 순수 외모·의상 태그만.</li>
+            <li><b>순서 고정</b> — 인물 수 → 헤어(색+스타일+길이+sidelocks+앞머리) → 눈(눈매·색·화장) → 피부·체형. 이 순서로 쉼표로 끊어 적어야 컷마다 머리가 안 바뀌어요.</li>
+            <li><b>헤어 일관성 공식</b> — <code>dark blue hair, long hair, wavy hair, parted bangs, swept bangs, sidelocks</code>처럼 색·길이·질감·옆머리·앞머리를 한 묶음으로 고정.</li>
+            <li><b>체형 함정</b> — 슬렌더일 때 네거티브에 <code>wide hips</code>까지 넣으면 1자 몸매가 돼요. 대신 포지티브에 <code>feminine figure</code>로 균형을 잡으세요.</li>
+            <li><b>신발</b> — 신발을 신는 컷은 <code>detailed feet</code>를 넣지 마세요. 맨발이 강제로 따라붙어요.</li>
+            <li><b>홍조</b> — <code>light blush</code>를 쓰고 네거티브에 <code>blush stickers</code>.</li>
+            <li><b>가중치</b> — 잘 안 먹는 약한 특징만 <code>(태그:1.1~1.2)</code>. 1.3 이상은 얼굴·손이 깨지기 쉬워요.</li>
+          </ol>
+        </details>
+        <details class="idea-details">
+          <summary>③ 실전 팁 — 색 오염 · 광택 · Prompt Helper</summary>
+          <ul class="idea-guide-list" style="margin-top:6px; padding-left:16px;">
+            <li><b>색 오염</b> — <code>brown hair</code>와 <code>brown eyes</code>는 따로. 뿔·날개·눈썹은 <code>black horns</code>, <code>black eyebrows</code>처럼 색을 붙여 고정. 그래도 번지면 네거티브에 <code>multicolored hair, gradient hair, colored hair tips</code>.</li>
+            <li><b>광택</b> — <code>shiny hair</code>는 그림체를 번지게 해요. 필요 없으면 네거티브에 <code>shiny hair, hair shine</code>.</li>
+            <li><b>가중치</b> — <code>(red eyes:1.2)</code>처럼 1.1~1.3만. 네거티브도 <code>(bad anatomy:1.2)</code>처럼 똑같이.</li>
+            <li><b>문장 금지</b> — <code>with one hand</code> 같은 문장은 약해요. <code>holding penis, one hand</code>처럼 쉼표 태그로.</li>
+            <li><b>Prompt Helper</b> — 켜면 태그를 사전 기반으로 자동 보정·확장, 끄면 적은 그대로. 태그가 정확하면 OFF가 덜 흔들리고, 문장처럼 적었으면 ON이 유리해요.</li>
+            <li><b>압축</b> — 외모 10~15개, 의상 6~10개. 넘치면 뒤쪽 디테일(점·피어싱·주름)부터 사라져요.</li>
+          </ul>
+        </details>
+      </section>
+    </div>
+
     <div id="mainCensorView" style="display:none;">
       <section class="card">
         <div class="sec-head">
@@ -866,6 +1066,10 @@
         </div>
         <input type="file" id="censorFileInput" accept="image/*" style="display:none;">
         <div id="censorControls" style="display:none;">
+          <div class="seg two" id="censorToolSeg" style="margin-bottom:8px;">
+            <button type="button" data-ctool="brush" class="active">🖌️ 브러시 (문지르기)</button>
+            <button type="button" data-ctool="lasso">✂️ 올가미 (한 바퀴)</button>
+          </div>
           <div class="chips" id="censorModeChips" style="margin-bottom:8px;">
             <button type="button" class="chip active" data-cmode="mist">☁️ 하얀 김</button>
             <button type="button" class="chip" data-cmode="solid">⬜ 흰색 가리기</button>
@@ -873,7 +1077,7 @@
             <button type="button" class="chip" data-cmode="erase">🩹 지우개</button>
           </div>
           <div id="censorSizeRow" style="display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:12px;">
-            <span style="font-weight:600; color:var(--muted); white-space:nowrap;">브러시 크기</span>
+            <span style="font-weight:600; color:var(--muted); white-space:nowrap;">크기</span>
             <input type="range" id="censorSizeRange" min="2" max="18" value="7" style="flex:1;">
             <span id="censorSizeVal" style="font-weight:700; min-width:34px; text-align:right;">7%</span>
           </div>
@@ -941,6 +1145,7 @@
     <button type="button" class="work-item active" data-view="studio" style="margin:0;"><span>🎨 프롬프트 조합기</span></button>
     <button type="button" class="work-item" data-view="censor" style="margin:0;"><span>🤍 하얀 김 · 모자이크 검열기</span></button>
     <button type="button" class="work-item" data-view="backup" style="margin:0;"><span>💾 데이터 백업 · 불러오기</span></button>
+    <button type="button" class="work-item" data-view="idea" style="margin:0;"><span>🎨 캐릭터 커마</span></button>
   </div>
   <div style="border-top:1px solid var(--border); padding-top:12px;">
     <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">📚 작품 · 캐릭터 폴더</div>
@@ -956,6 +1161,21 @@
         <button type="button" class="mini-btn primary" id="saveNewWorkBtn">만들고 캐릭터 추가</button>
       </div>
     </div>
+  </div>
+  <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px;">
+    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">✨ Gemini 번역기 (무료)</div>
+    <div style="display:flex; gap:6px; margin-bottom:6px; min-width:0;">
+      <input id="geminiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza... API 키 붙여넣기" style="flex:1; min-width:0; font-size:12px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+      <button type="button" class="mini-btn primary" id="geminiKeySaveBtn">저장</button>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button type="button" class="mini-btn" id="geminiKeyDeleteBtn">키 삭제</button>
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="font-size:11.5px; color:var(--accent); font-weight:700; text-decoration:none;">무료 키 발급 ↗</a>
+    </div>
+    <div id="geminiKeyStatus" class="hint" style="margin-top:6px;">키를 저장하면 변환할 때 Gemini가 먼저 쓰이고, 실패하면 내장 사전으로 자동 전환돼요.</div>
+  </div>
+  <div style="border-top:1px solid var(--border); padding-top:12px; margin-top:12px; display:flex; justify-content:flex-end;">
+    <button type="button" id="safeModeBtn" class="mini-btn" style="font-size:16px; padding:6px 10px; opacity:0.65;" title="19금 묘사 숨기기">🛡️</button>
   </div>
 </aside>
 
@@ -1045,10 +1265,15 @@ const ACTIONS = {
     { id: "lotus", name: "대면좌위", base: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
     { id: "prone_bone", name: "프론본", base: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
     { id: "standing_wall", name: "벽 밀치기 입위", scene: "indoors, wall, standing", neg: "on bed", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
-    { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" }
+    { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
+    { id: "bent_over_desk", name: "책상·테이블 위 엎드려 후배위", base: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "standing_leg_up", name: "한쪽 다리 들고 서서 삽입", base: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "reverse_sitting", name: "배면좌위", base: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, orgasm, ecstasy, head back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "car_backseat_sex", name: "차 뒷좌석 카섹스", base: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, orgasm, ecstasy, arched back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "piledriver", name: "파일드라이버", base: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
   ],
   genital: [
-    { id: "fellatio", name: "펠라치오", base: "oral, fellatio, kneeling, leaning forward, sucking, penis in mouth, holding penis, looking up, eyes closed, half-closed eyes, heavy blush, pov, from above, close-up, saliva, sweat", climax: "oral, fellatio, kneeling, leaning forward, penis in mouth, holding penis, looking up, pov, from above, close-up, ecstasy, half-closed eyes, heavy blush, saliva, saliva string, drooling, tongue out, ejaculation, cum in mouth, cum on face, cum string, splashing, overflowing, heart" },
+    { id: "fellatio", name: "펠라치오", base: "oral, fellatio, kneeling, leaning forward, sucking, penis in mouth, holding penis, one hand, looking up, eyes closed, half-closed eyes, heavy blush, pov, from above, close-up, saliva, sweat", climax: "oral, fellatio, kneeling, leaning forward, penis in mouth, holding penis, one hand, looking up, pov, from above, close-up, ecstasy, half-closed eyes, heavy blush, saliva, saliva string, drooling, tongue out, ejaculation, cum in mouth, cum on face, cum string, splashing, overflowing, heart" },
     { id: "paizuri", name: "파이즈리", base: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, blush, half-closed eyes, sweat, glistening skin", climax: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum between breasts, cum on breasts, cum string, heart, splashing, overflowing" },
     { id: "facesitting", name: "페이스시팅", base: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, heavy blush, averted gaze, parted lips, sweat", climax: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, wet, heart" },
     { id: "cunnilingus", name: "커닐링구스", base: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, mouth open, tongue out, heavy blush, arched back, sweat, pov", climax: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, pov, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, arched back, female ejaculation, pussy juice, wet, heart" },
@@ -1069,15 +1294,16 @@ const ACTIONS = {
     { id: "licking_testicles", name: "불알 핥기", base: "licking testicles, testicles, oral, tongue out, saliva, crouching, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "licking testicles, testicles, oral, tongue out, drooling, saliva, saliva string, crouching, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, sweat, heart" },
     { id: "paizuri_licking", name: "파이즈리 + 귀두 핥기", base: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, saliva, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, drooling, saliva, saliva string, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, facial, sweat, heart" },
     { id: "handjob_licking", name: "핸드잡 + 귀두 핥기", base: "handjob, licking penis, licking glans, oral, tongue out, saliva, holding penis, gripping penis, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "handjob, licking penis, licking glans, oral, tongue out, drooling, saliva, saliva string, holding penis, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on hands, facial, ejaculation, sweat, heart" },
-    { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips, sweat", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, cum overflow, cum drip, sweat, heart" },
-    { id: "spread_anus", name: "애널 벌리기", solo: true, base: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back, heavy blush, parted lips, sweat", climax: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back over shoulder, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, cum in ass, cum overflow, cum drip, sweat, heart" },
+    { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips, sweat", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, sweat, heart" },
+    { id: "spread_anus", name: "애널 벌리기", solo: true, base: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back, heavy blush, parted lips, sweat", climax: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back over shoulder, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, sweat, heart" },
     { id: "anal_fingering", name: "애널 핑거링", base: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back, heavy blush, parted lips, open mouth, sweat", climax: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, heart" },
     { id: "staring_at_penis", name: "성기 바라보기", base: "looking at penis, penis, pov, penis in foreground, looking down, close-up" },
-    { id: "lying_spread_show", name: "누워서 다리 잡고 보여주기", solo: true, base: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, looking at viewer, heavy blush, parted lips, sweat", climax: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, orgasm, ecstasy, trembling, pussy juice, female ejaculation, cum overflow, heavy blush, open mouth, tongue out, sweat, heart" },
+    { id: "lying_spread_show", name: "누워서 다리 잡고 보여주기", solo: true, base: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, looking at viewer, heavy blush, parted lips, sweat", climax: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, orgasm, ecstasy, trembling, pussy juice, female ejaculation, heavy blush, open mouth, tongue out, sweat, heart" },
     { id: "peeing_dog", name: "개처럼 다리 들어 오줌 싸기", solo: true, base: "peeing, urination, on all fours, leg up, lifting one leg, dog pose, puddle, pussy, humiliating, looking back, heavy blush, sweat" },
     { id: "peeing_squat", name: "쪼그려 앉아 오줌 싸기", solo: true, base: "peeing, urination, squatting, legs apart, spread legs, puddle, pussy, looking at viewer, heavy blush, parted lips, sweat" },
     { id: "cum_in_mouth", name: "입 안 사정 · 삼키기", base: "oral, fellatio, cum in mouth, ejaculation in mouth, kneeling, open mouth, tongue out, cum, saliva, heavy blush, looking up, sweat", climax: "oral, cum in mouth, swallowing cum, gokkun, throat bulge, cum on tongue, cum drip from mouth, kneeling, half-closed eyes, heavy blush, tears in eyes, sweat, heart" },
-    { id: "rubbing_panties", name: "팬티 위로 문지르기", base: "groping, hand over panties, rubbing pussy through panties, clothed, panties, damp panties, pussy juice, heavy blush, parted lips, open mouth, sweat", climax: "groping, hand over panties, rubbing pussy through panties, clothed, panties, wet panties, soaked panties, orgasm, ecstasy, knees together, trembling, heavy blush, open mouth, tongue out, sweat, heart" }
+    { id: "rubbing_panties", name: "팬티 위로 문지르기", base: "groping, hand over panties, rubbing pussy through panties, clothed, panties, damp panties, pussy juice, heavy blush, parted lips, open mouth, sweat", climax: "groping, hand over panties, rubbing pussy through panties, clothed, panties, wet panties, soaked panties, orgasm, ecstasy, knees together, trembling, heavy blush, open mouth, tongue out, sweat, heart" },
+    { id: "under_table_fellatio", name: "책상 밑 펠라", base: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, sucking, penis in mouth, looking up, pov, from above, heavy blush, saliva, wet, sweat", climax: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, deepthroat, cum in mouth, cum on face, facial, swallowing, pov, from above, heavy blush, eyes rolled up, tears, drooling, saliva, cum string, sweat, heart" },
   ],
   touch: [
     { id: "kiss", name: "가벼운 키스", neg: "tongue, french kiss, saliva, open mouth", base: "kiss, peck, lips touching, closed mouth, eyes closed, gentle, hand on cheek, holding face, close-up, from side, upper body, blush" },
@@ -1307,6 +1533,7 @@ const OUTFITS = [
 loadCustomAndEdits();
 
 let state = {
+  safeMode: localStorage.getItem("pixai_safeMode") === "1",
   charIds: (() => {
     try {
       const arr = JSON.parse(localStorage.getItem("pixai_charIds") || "null");
@@ -1321,11 +1548,11 @@ let state = {
   charId: localStorage.getItem("pixai_charId") || "charlotte",
   workId: localStorage.getItem("pixai_workId") || "bluebeard",
   outfitId: localStorage.getItem("pixai_outfitId") || "default",
-  outfitMode: localStorage.getItem("pixai_outfitMode") || "exposed",
-  cat: localStorage.getItem("pixai_cat") || "sex",
-  actionId: localStorage.getItem("pixai_actionId") || "missionary",
+  outfitMode: localStorage.getItem("pixai_outfitMode") || "normal",
+  cat: localStorage.getItem("pixai_cat") || "pose",
+  actionId: localStorage.getItem("pixai_actionId") || "standing",
   multiAction: localStorage.getItem("pixai_multiAction") === "1",
-  actionIds: (() => { try { const a = JSON.parse(localStorage.getItem("pixai_actionIds") || "[]"); return a.length ? a : [localStorage.getItem("pixai_actionId") || "missionary"]; } catch(e) { return [localStorage.getItem("pixai_actionId") || "missionary"]; } })(),
+  actionIds: (() => { try { const a = JSON.parse(localStorage.getItem("pixai_actionIds") || "[]"); return a.length ? a : [localStorage.getItem("pixai_actionId") || "standing"]; } catch(e) { return [localStorage.getItem("pixai_actionId") || "standing"]; } })(),
   intensity: localStorage.getItem("pixai_intensity") || "base",
   exprId: localStorage.getItem("pixai_exprId") || "auto",
   bgId: localStorage.getItem("pixai_bgId") || "black",
@@ -1334,6 +1561,7 @@ let state = {
   pov: localStorage.getItem("pixai_pov") === "1",
   headBack: localStorage.getItem("pixai_headBack") === "1",
   maleType: localStorage.getItem("pixai_maleType") || "normal",
+  maleBlack: localStorage.getItem("pixai_maleBlack") === "1",
   blackBg: localStorage.getItem("pixai_blackBg") === "1",
   threesome: localStorage.getItem("pixai_threesome") === "1",
   threesomeMode: localStorage.getItem("pixai_threesomeMode") || "ffm",
@@ -1375,7 +1603,8 @@ const EFFECT_OPTS = [
   { id: "peeping_door", name: "🚪 문틈 훔쳐보기", tags: "peeping, voyeur, peeking through doorway, ajar door, doorframe in foreground, partially obscured, pov, spying" },
   { id: "handcuffs", name: "⛓️ 수갑 · 구속", tags: "handcuffs, bound wrists, wrists tied, restrained" },
   { id: "ball_gag", name: "🔴 볼개그 (재갈)", tags: "ball gag, gag, drooling, saliva, restrained" },
-  { id: "rope_bondage", name: "🪢 밧줄 묶기 (시바리)", tags: "shibari, kinbaku, rope, tied up, bondage, breast bondage, restrained" }
+  { id: "rope_bondage", name: "🪢 밧줄 묶기 (시바리)", tags: "shibari, kinbaku, rope, tied up, bondage, breast bondage, restrained" },
+  { id: "no_two_tone", name: "🎨 머리색 투톤 방지", tags: "", negTags: "two-tone hair, multicolored hair, gradient hair, streaked hair, colored inner hair, colored hair tips, split-color hair" }
 ];
 
 const LIGHTINGS = [
@@ -1417,6 +1646,19 @@ const CAMERA_ANGLES = [
 // 동작 선택으로 자동 켜진 쓰리썸은 다른 동작을 고를 때 함께 돌려놓는다.
 let threesomeAuto = false;
 
+// 엘리(의붓 여동생) 기본값 마이그레이션은 1회만, 사용자가 직접 수정한 뒤에는 다시 덮어쓰지 않는다
+const ELLI_MIGRATED_KEY = "pixai_elli_v2_migrated";
+function elliMigrationAllowed() {
+  try {
+    if (localStorage.getItem(ELLI_MIGRATED_KEY) === "1") return false;
+    if (localStorage.getItem("pixai_char_edited_stepsister") === "1") return false;
+  } catch (e) { return false; }
+  return true;
+}
+function markElliMigrated() {
+  try { localStorage.setItem(ELLI_MIGRATED_KEY, "1"); } catch (e) {}
+}
+
 function getSavedCharData(id) {
   const raw = localStorage.getItem("pixai_char_" + id);
   if (raw) {
@@ -1432,19 +1674,23 @@ function getSavedCharData(id) {
           .replace("black choker with orange diamond jewel", "black choker with orange diamond-shaped jewel");
         localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
       }
-      if (id === "stepsister" && parsed.outfit && ((parsed.outfit.includes("red ribbon") && !parsed.outfit.includes("lace choker")) || parsed.outfit.includes("red neck ribbon"))) {
-        parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
-        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
-      }
-      if (id === "stepsister" && parsed.bg && (parsed.bg.includes("brick wall") || parsed.bg.includes("medieval castle"))) {
-        parsed.bg = "bedroom, indoors";
-        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
-      }
-      if (id === "stepsister" && parsed.appearance && !parsed.appearance.includes("yellowish green eyes")) {
-        parsed.appearance = "20yo, young adult woman, pretty, noble lady, brown hair, medium hair, slightly wavy hair, hair curving inward, hairclip, x hair ornament, bang, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, small breasts";
-        parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
-        parsed.bg = "dim lighting, dark shadow, dark stone brick wall background, medieval castle stone wall, weathered dark bricks";
-        localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+      if (id === "stepsister" && elliMigrationAllowed()) {
+        // 1회성 마이그레이션: 구 기본값을 최신 기본값으로 한 번만 교체
+        try {
+          if (parsed.outfit && ((parsed.outfit.includes("red ribbon") && !parsed.outfit.includes("lace choker")) || parsed.outfit.includes("red neck ribbon"))) {
+            parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
+          }
+          if (parsed.bg && (parsed.bg.includes("brick wall") || parsed.bg.includes("medieval castle"))) {
+            parsed.bg = "bedroom, indoors";
+          }
+          if (parsed.appearance && !parsed.appearance.includes("yellowish green eyes")) {
+            parsed.appearance = "20yo, young adult woman, pretty, noble lady, brown hair, medium hair, slightly wavy hair, hair curving inward, hairclip, x hair ornament, bang, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, small breasts";
+            parsed.outfit = "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels";
+            parsed.bg = "dim lighting, dark shadow, dark stone brick wall background, medieval castle stone wall, weathered dark bricks";
+          }
+          localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+        } catch (e) {}
+        markElliMigrated();
       }
       if (id === "charlotte" && parsed.appearance && parsed.appearance.includes("white skin")) {
         parsed.appearance = parsed.appearance
@@ -1472,6 +1718,8 @@ function saveCharData() {
     bg: prev.bg || "bedroom, indoors"
   };
   localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
+  // 사용자가 직접 수정한 캐릭터는 기본값 마이그레이션이 덮어쓰지 않도록 표시
+  try { localStorage.setItem("pixai_char_edited_" + id, "1"); } catch (e) {}
   if (id.startsWith("custom_char_")) {
     try {
       const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
@@ -1531,21 +1779,7 @@ function renderCharChips() {
     const selected = state.charIds.includes(id);
     b.className = "chip" + (selected ? " active" : "");
     b.textContent = CHARS[id].name;
-    b.onclick = () => {
-      if (state.charIds.includes(id)) {
-        if (state.charIds.length > 1) {
-          state.charIds = state.charIds.filter(x => x !== id);
-        }
-      } else {
-        state.charIds = [...state.charIds, id];
-      }
-      state.charId = state.charIds[0];
-      localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
-      localStorage.setItem("pixai_charId", state.charId);
-      loadCharFields();
-      renderCharChips();
-      buildPrompt();
-    };
+    b.onclick = () => toggleCharSelection(id);
     el.appendChild(b);
   });
   const addBtn = document.createElement("button");
@@ -1556,6 +1790,27 @@ function renderCharChips() {
     box.style.display = (box.style.display === "none") ? "block" : "none";
   };
   el.appendChild(addBtn);
+}
+
+function toggleCharSelection(id) {
+  if (!CHARS[id]) return;
+  // 수정 모드에서 다른 캐릭터 칩을 누를 때: 지금 입력한 내용을 먼저 저장해 유실을 막는다
+  if (isEditMode) {
+    try { saveCharData(); } catch (e) {}
+  }
+  if (state.charIds.includes(id)) {
+    if (state.charIds.length > 1) {
+      state.charIds = state.charIds.filter(x => x !== id);
+    }
+  } else {
+    state.charIds = [...state.charIds, id];
+  }
+  state.charId = state.charIds[0];
+  localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+  localStorage.setItem("pixai_charId", state.charId);
+  loadCharFields();
+  renderCharChips();
+  buildPrompt();
 }
 
 function renderOutfitSeg() {
@@ -1578,12 +1833,74 @@ function findActionById(id) {
   return null;
 }
 
+// 카테고리별 마지막으로 고른 액션을 기억한다(탭을 오가도 첫 액션으로 되돌아가지 않도록)
+function getCatActionMemo() {
+  try {
+    const m = JSON.parse(localStorage.getItem("pixai_catAction") || "{}");
+    return (m && typeof m === "object" && !Array.isArray(m)) ? m : {};
+  } catch (e) { return {}; }
+}
+function rememberCatAction(cat, id) {
+  if (!cat || !id) return;
+  try {
+    const m = getCatActionMemo();
+    m[cat] = id;
+    localStorage.setItem("pixai_catAction", JSON.stringify(m));
+  } catch (e) {}
+}
+
+// 수정 모드에서 액션을 바꾸기 전에 입력 중인 값을 잃지 않도록 임시 보관·반영한다
+let actionDraft = null;
+function captureActionDraft(cur) {
+  actionDraft = cur ? { id: cur.id, name: cur.name || "", base: cur.base || "", climax: cur.climax || "", scene: cur.scene || "" } : null;
+}
+function commitActionEditDraft() {
+  if (!isEditMode || !actionDraft) return false;
+  const curAct = findActionById(actionDraft.id);
+  if (!curAct) return false;
+  const read = (id, fallback) => {
+    const el = document.getElementById(id);
+    return (el && typeof el.value === "string") ? el.value.trim() : fallback;
+  };
+  const name = read("editActionName", actionDraft.name);
+  const base = read("editActionBase", actionDraft.base);
+  const climax = read("editActionClimax", actionDraft.climax);
+  const scene = read("editActionScene", actionDraft.scene);
+  if (name === actionDraft.name && base === actionDraft.base && climax === actionDraft.climax && scene === actionDraft.scene) return false;
+  curAct.name = name || curAct.name;
+  curAct.base = base || curAct.base;
+  if (climax) curAct.climax = climax; else delete curAct.climax;
+  if (scene) curAct.scene = scene; else delete curAct.scene;
+  try {
+    if (curAct.custom) {
+      const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+      if (ca[state.cat]) {
+        const idx = ca[state.cat].findIndex(x => x.id === curAct.id);
+        if (idx >= 0) { ca[state.cat][idx] = { ...curAct }; localStorage.setItem("pixai_custom_actions", JSON.stringify(ca)); }
+      }
+    } else {
+      const ae = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
+      ae[curAct.id] = { name: curAct.name, base: curAct.base, climax: curAct.climax || "", scene: curAct.scene || "" };
+      localStorage.setItem("pixai_action_edits", JSON.stringify(ae));
+    }
+  } catch (e) {}
+  captureActionDraft(curAct);
+  return true;
+}
+
 function getCurrentAction() {
   const list = ACTIONS[state.cat] || ACTIONS.sex;
   return list.find(a => a.id === state.actionId) || list[0];
 }
 
+const SAFE_HIDDEN_OUTFITS = new Set(["bunny", "reverse_bunny", "office", "maid"]);
+const SAFE_HIDDEN_ACTIONS = new Set(["show_bra", "show_panties", "condom_in_mouth", "showering", "bathing", "pillow_talk", "crawling_dog", "dog_ear_pose"]);
+const SAFE_HIDDEN_EXPRS = new Set(["seductive_oral", "ecstasy", "ahegao", "chin_up_tongue", "aroused", "enduring"]);
+const SAFE_EFFECT_IDS = new Set(["sweat", "blush", "phone", "recording", "double_v", "selfie", "mirror_selfie", "wedding_ring", "no_two_tone"]);
+
 function renderActionSection() {
+  // 수정 중인 액션 입력값은 다시 그리기 전에 먼저 반영한다(탭·칩·단계 버튼을 눌러도 유실 없음)
+  if (isEditMode) commitActionEditDraft();
   const maToggle = document.getElementById("multiActionToggle");
   if (maToggle) {
     maToggle.checked = !!state.multiAction;
@@ -1606,18 +1923,21 @@ function renderActionSection() {
     if (CAT_LABELS[c]) btn.textContent = `${CAT_LABELS[c]} (${ACTIONS[c].length})`;
     btn.classList.toggle("active", c === state.cat);
     btn.onclick = () => {
+      if (isEditMode) commitActionEditDraft();
       state.cat = c;
       localStorage.setItem("pixai_cat", state.cat);
       const listForCat = (c === "threesome")
         ? ACTIONS.threesome.filter(item => state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf)
         : ACTIONS[state.cat];
-      const first = listForCat[0] || ACTIONS[state.cat][0];
+      const memo = getCatActionMemo();
+      const first = listForCat.find(item => item.id === memo[c]) || listForCat[0] || ACTIONS[state.cat][0];
       if (!state.multiAction) {
         state.actionId = first.id;
         state.actionIds = [first.id];
         localStorage.setItem("pixai_actionId", state.actionId);
         localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
       }
+      rememberCatAction(c, listForCat.some(item => item.id === state.actionId) ? state.actionId : first.id);
       document.getElementById("addActionBox").style.display = "none";
       renderActionSection();
       buildPrompt();
@@ -1630,6 +1950,7 @@ function renderActionSection() {
     document.querySelectorAll("#threesomeModeSeg button").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.val === state.threesomeMode);
       btn.onclick = () => {
+        if (isEditMode) commitActionEditDraft();
         state.threesomeMode = btn.dataset.val;
         localStorage.setItem("pixai_threesomeMode", state.threesomeMode);
         const filtered = ACTIONS.threesome.filter(item => state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf);
@@ -1647,6 +1968,9 @@ function renderActionSection() {
   if (state.cat === "threesome") {
     list = ACTIONS.threesome.filter(item => (state.threesomeMode === "mmf" ? !!item.mmf : !item.mmf) || item.custom);
   }
+  if (state.safeMode) {
+    list = list.filter(item => !SAFE_HIDDEN_ACTIONS.has(item.id));
+  }
   const cur = list.find(x => x.id === state.actionId) || list[0] || getCurrentAction();
   state.actionId = cur.id;
 
@@ -1658,6 +1982,7 @@ function renderActionSection() {
     b.className = "chip" + (state.cat === "sex" || state.cat === "genital" ? " hot" : "") + (item.male ? " male" : "") + (isActActive ? " active" : "");
     b.textContent = item.name;
     b.onclick = () => {
+      if (isEditMode) commitActionEditDraft();
       if (state.multiAction) {
         if (state.actionIds.includes(item.id)) {
           if (state.actionIds.length > 1) {
@@ -1673,6 +1998,7 @@ function renderActionSection() {
       }
       localStorage.setItem("pixai_actionId", state.actionId);
       localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      rememberCatAction(state.cat, state.actionId);
       if (state.cat === "yuri") {
         if (item.male && !state.threesome) {
           state.threesome = true;
@@ -1715,8 +2041,10 @@ function renderActionSection() {
     document.getElementById("editActionClimax").value = cur.climax || "";
     document.getElementById("editActionScene").value = cur.scene || "";
     document.getElementById("deleteActionBtn").style.display = cur.custom ? "inline-block" : "none";
+    captureActionDraft(cur);
   } else {
     actEditBox.style.display = "none";
+    actionDraft = null;
   }
 
   document.getElementById("domControlWrap").style.display = (state.cat === "dominant") ? "block" : "none";
@@ -1759,7 +2087,7 @@ function renderActionSection() {
 function renderExprChips() {
   const el = document.getElementById("exprChips");
   el.innerHTML = "";
-  EXPRS.forEach(e => {
+  EXPRS.filter(e => !state.safeMode || !SAFE_HIDDEN_EXPRS.has(e.id)).forEach(e => {
     const b = document.createElement("button");
     b.className = "chip" + (state.exprId === e.id ? " active" : "");
     b.textContent = e.name;
@@ -1861,7 +2189,7 @@ function renderCameraChips() {
   const eEl = document.getElementById("effectChips");
   if (eEl) {
     eEl.innerHTML = "";
-    EFFECT_OPTS.forEach(item => {
+    EFFECT_OPTS.filter(item => !state.safeMode || SAFE_EFFECT_IDS.has(item.id)).forEach(item => {
       const active = state.effects.includes(item.id);
       const b = document.createElement("button");
       b.className = "chip" + (active ? " active" : "");
@@ -1887,7 +2215,7 @@ function renderOutfitChips() {
   el.innerHTML = "";
   const curOutfit = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
   state.outfitId = curOutfit.id;
-  OUTFITS.forEach(oItem => {
+  OUTFITS.filter(oItem => !state.safeMode || !SAFE_HIDDEN_OUTFITS.has(oItem.id)).forEach(oItem => {
     const b = document.createElement("button");
     b.className = "chip" + (state.outfitId === oItem.id ? " active" : "");
     b.textContent = oItem.name;
@@ -1998,22 +2326,75 @@ function renderDomControls() {
     `${labelMap[state.domActor]} (주체) → ${labelMap[state.subActor]} (대상) 구도로 자동 정렬됩니다.`;
 }
 
+// 삽입·사정 주체(남성)가 없는 상황인지: 솔로·백합·여성끼리 도미넌트
+function stageNoMale(a) {
+  const st = (typeof state !== "undefined" && state) ? state : {};
+  const cat = st.cat || "";
+  if (a && a.mmf) return false;
+  if (cat === "threesome") return false;
+  if (cat === "yuri") return true;
+  if (cat === "dominant") return !(st.domActor === "male" || st.subActor === "male");
+  if (a && (a.solo || (String(a.id).startsWith("yuri_") && !a.male))) return true;
+  return false;
+}
+
+// 액션의 성격(삽입 여부·부위)을 카테고리가 아니라 실제 태그로 판정한다.
+// 도미넌트·일반 애무처럼 삽입이 없는 액션에 질내사정/삽입 전 태그가 붙던 문제의 근본 수정.
+function actionTokenSet(a) {
+  const set = new Set();
+  (((a && a.base) || "") + "," + ((a && a.climax) || "")).split(",").forEach(t => {
+    const v = t.trim().toLowerCase();
+    if (v) set.add(v);
+  });
+  return set;
+}
+function actionKindOf(a) {
+  const toks = actionTokenSet(a);
+  const has = (...names) => names.some(n => toks.has(n));
+  const isInsertion = has("penetration", "deep penetration", "vaginal", "sex", "anal penetration", "double penetration");
+  const isAnal = has("anal", "anal penetration", "anal sex");
+  return {
+    insertion: isInsertion,
+    anal: isInsertion && isAnal,
+    oral: has("fellatio", "oral", "blowjob", "deepthroat", "irrumatio", "cum in mouth"),
+    paizuri: has("paizuri", "titfuck"),
+    footjob: has("footjob", "penis between feet"),
+    hand: has("handjob", "holding penis", "stroking penis") && !has("paizuri", "titfuck"),
+    sumata: has("intercrural", "sumata", "thigh sex"),
+    grinding: has("grinding", "penis on pussy", "rubbing penis on pussy"),
+    fingering: has("fingering", "fingers inside", "touching pussy", "hand over panties", "rubbing pussy through panties"),
+    dominant: !!((typeof state !== "undefined" && state) && state.cat === "dominant")
+  };
+}
+
 function formatActionByStage(a, stage) {
   const fixedOutcomeIds = new Set(["facial", "cum_on_breasts", "pull_out_cum", "cum_in_mouth", "peeing_dog", "peeing_squat"]);
   if (stage === "base" || !a.climax || fixedOutcomeIds.has(a.id)) return a.base || "";
-  const isAnal = a.id.includes("anal") || (a.base || "").includes("anal penetration");
-  const isOral = (a.base || "").includes("fellatio") || (a.base || "").includes("oral");
-  const isPaizuri = a.id.includes("paizuri") || (a.base || "").includes("paizuri");
-  const isHand = a.id.includes("handjob") || a.id.includes("footjob") || (a.base || "").includes("handjob");
-  const isSumata = a.id === "sumata";
+  const kind = actionKindOf(a);
+  const isAnal = kind.anal;
+  const isOral = kind.oral;
+  const isPaizuri = kind.paizuri;
+  const isFootjob = kind.footjob;
+  const isHand = kind.hand;
+  const isSumata = kind.sumata || a.id === "sumata";
+  const isGrinding = kind.grinding;
+  const isFingering = kind.fingering;
+  const insertion = kind.insertion;
+  const noMale = stageNoMale(a);
 
   if (stage === "before") {
-    const stripBefore = new Set(["penetration", "deep penetration", "anal penetration", "cum in pussy", "cum in ass", "cum overflow", "cum string", "cum drip", "sex"]);
+    const stripBefore = new Set(["penetration", "deep penetration", "anal penetration", "cum in pussy", "cum in ass", "cum overflow", "cum string", "cum drip", "cum on pussy", "sex", "vaginal", "anal"]);
     const cleaned = (a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripBefore.has(t));
-    if (a.solo || (a.id.startsWith("yuri_") && !a.male)) return [...cleaned, "teasing, anticipation"].join(", ");
+    if (noMale) return [...cleaned, "teasing, anticipation"].join(", ");
     if (isOral) return [...cleaned, "about to lick, teasing, penis near face, anticipation"].join(", ");
-    if (isAnal) return [...cleaned, "imminent penetration, penis near anus, teasing, anticipation"].join(", ");
-    return [...cleaned, "imminent penetration, penis near pussy, teasing, anticipation"].join(", ");
+    if (isHand || isPaizuri || isSumata) return [...cleaned, "teasing, anticipation, penis out, holding penis"].join(", ");
+    if (isFootjob) return [...cleaned, "teasing, anticipation, penis out"].join(", ");
+    if (insertion && isAnal) return [...cleaned, "imminent penetration, penis near anus, teasing, anticipation"].join(", ");
+    if (insertion) return [...cleaned, "imminent penetration, penis near pussy, teasing, anticipation"].join(", ");
+    if (isGrinding) return [...cleaned, "teasing, anticipation, penis out, penis near pussy"].join(", ");
+    if (isFingering) return [...cleaned, "teasing, anticipation, fingers near pussy"].join(", ");
+    if (kind.dominant) return [...cleaned, "teasing, anticipation, dominant, heavy blush"].join(", ");
+    return [...cleaned, "teasing, anticipation, heavy blush"].join(", ");
   }
   if (stage === "climax") {
     const stripCum = new Set(["ejaculation", "cum", "cum overflow", "cum string", "cum on breasts", "cum on face", "cum on hair", "cum on hands", "cum on foot", "cum on sole", "cum in mouth"]);
@@ -2021,23 +2402,84 @@ function formatActionByStage(a, stage) {
     return [...cleaned, "orgasm", "ecstasy", "trembling", "arched back"].join(", ");
   }
   if (stage === "male_cum") {
-    if (a.solo || (a.id.startsWith("yuri_") && !a.male)) return a.climax || a.base || "";
+    if (noMale) return a.climax || a.base || "";
     const basePart = (a.climax || a.base || "");
     if (isOral) return [basePart, "ejaculation, cum, cum in mouth, cum on face, cum on tongue, heavy blush, panting"].filter(Boolean).join(", ");
     if (isPaizuri) return [basePart, "ejaculation, cum, cum on breasts, cum on chest, cum overflow, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isFootjob) return [basePart, "ejaculation, cum, cum on feet, cum on soles, cum on toes, heavy blush, panting"].filter(Boolean).join(", ");
     if (isHand) return [basePart, "ejaculation, cum, cum on hands, cum on body, heavy blush, panting"].filter(Boolean).join(", ");
     if (isSumata) return [basePart, "ejaculation, cum, cum on thighs, cum on pussy, heavy blush, panting"].filter(Boolean).join(", ");
     if (isAnal) return [basePart, "ejaculation, cum, cum in ass, cum overflow, cum string, pulsing penis, heavy blush, panting"].filter(Boolean).join(", ");
-    return [basePart, "ejaculation, cum, cum in pussy, cum overflow, cum string, pulsing penis, heavy blush, panting"].filter(Boolean).join(", ");
+    if (insertion) return [basePart, "ejaculation, cum, cum in pussy, cum overflow, cum string, pulsing penis, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isGrinding) return [basePart, "ejaculation, cum, cum on pussy, cum drip, heavy blush, panting"].filter(Boolean).join(", ");
+    if (isFingering) return [basePart, "ejaculation, cum, cum on hand, cum on fingers, heavy blush, panting"].filter(Boolean).join(", ");
+    return [basePart, "ejaculation, cum, heavy blush, panting, trembling"].filter(Boolean).join(", ");
   }
   if (stage === "after") {
-    const stripAfter = new Set(["penetration", "deep penetration", "anal penetration", "sex", "vaginal"]);
+    const stripAfter = new Set(["penetration", "deep penetration", "anal penetration", "sex", "vaginal", "anal"]);
     const cleaned = (a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripAfter.has(t));
+    // 남성이 없는 솔로·백합: 남성 사정(질내사정·빼기) 태그 없이 여성 사후 태그만
+    if (noMale) {
+      if (insertion) return [...cleaned, "after sex, afterglow, panting, exhausted, pussy juice, sweat"].join(", ");
+      if (a.solo) return [...cleaned, "afterglow, panting, exhausted, pussy juice, sweat, disheveled clothes"].join(", ");
+      return [...cleaned, "afterglow, panting, exhausted, sweat, disheveled clothes"].join(", ");
+    }
     if (isAnal) return [...cleaned, "after sex, pull out, cum drip, cum in ass, cum overflow, gaping anus, panting, exhausted, afterglow"].join(", ");
     if (isOral) return [...cleaned, "after sex, cum on face, cum in mouth, messy, panting, afterglow"].join(", ");
-    return [...cleaned, "after sex, pull out, cum drip, cum in pussy, cum overflow, gaping, panting, exhausted, afterglow"].join(", ");
+    if (isHand) return [...cleaned, "after sex, cum on hands, cum drip, messy, panting, exhausted, afterglow"].join(", ");
+    if (isPaizuri) return [...cleaned, "after sex, cum on breasts, cum drip, messy, panting, exhausted, afterglow"].join(", ");
+    if (isSumata) return [...cleaned, "after sex, cum on thighs, cum drip, messy, panting, exhausted, afterglow"].join(", ");
+    if (isFootjob) return [...cleaned, "after sex, cum on feet, cum on soles, cum drip, messy, panting, exhausted, afterglow"].join(", ");
+    if (insertion) return [...cleaned, "after sex, pull out, cum drip, cum in pussy, cum overflow, gaping, panting, exhausted, afterglow"].join(", ");
+    if (isGrinding) return [...cleaned, "after sex, cum on pussy, cum drip, messy, panting, exhausted, afterglow"].join(", ");
+    // 비삽입 애무(뒤에서 만지기·핑거링 등)는 사정·삽입 태그 없이 여운만
+    if (isFingering) return [...cleaned, "afterglow, panting, exhausted, pussy juice, sweat, disheveled clothes"].join(", ");
+    if (kind.dominant) return [...cleaned, "afterglow, panting, sweat, disheveled clothes, trembling"].join(", ");
+    return [...cleaned, "afterglow, panting, exhausted, sweat, disheveled clothes"].join(", ");
   }
   return a.base || "";
+}
+
+// 인원 태그: 실제로 선택된 캐릭터 수를 반영한다(1명만 골랐는데 2girls로 굳던 문제 수정)
+function personTagFor(o) {
+  const n = Math.max(1, o && o.charCount || 1);
+  if (o && o.isMmf) return "2boys, 1girl, threesome, mmf threesome";
+  const cat = (o && o.cat) || "";
+  if (cat === "threesome") {
+    if (n <= 1) return "1boy, 1girl, heterosexual";
+    return "1boy, " + n + "girls, threesome" + (n === 2 ? ", ffm threesome" : "");
+  }
+  if (cat === "dominant") {
+    return (o && o.domYuri) ? "2girls, yuri, lesbian, female dominant, femdom" : "1boy, 1girl, heterosexual";
+  }
+  if (cat === "yuri") {
+    if (n >= 2) return n + "girls, yuri, lesbian";
+    return (o && o.isSolo) ? "1girl, solo" : "1girl, yuri";
+  }
+  if (n >= 2) return n + "girls, yuri, lesbian";
+  return (o && o.isSolo) ? "1girl, solo" : "1boy, 1girl, heterosexual";
+}
+
+// 19금 필터 ON: 프롬프트 조립 단계에서도 성인·남성·노출 태그가 새지 않게 마지막으로 거른다
+const SAFE_PROMPT_STRIP = new Set([
+  "penis", "pussy", "anus", "anal", "sex", "vaginal", "penetration", "deep penetration", "nipple", "nipples", "areola",
+  "semen", "ejaculation", "facial", "creampie", "cum in pussy", "cum overflow", "cum drip", "cum string", "cum on breasts",
+  "cum on face", "cum in mouth", "cum on body", "cum on hands", "cum on feet", "cum on soles", "cum on thighs", "cum on pussy",
+  "spread pussy", "spreading pussy", "pussy juice", "dildo", "sex toy", "vibrator", "fuck", "fucking", "bare breasts",
+  "breasts out", "topless", "nude", "naked", "no bra", "no panties", "underboob", "sideboob", "handjob", "fellatio",
+  "paizuri", "cunnilingus", "masturbation", "bondage", "bdsm", "1boy", "2boys", "male", "faceless male", "muscular male",
+  "male hand", "male on top", "heterosexual", "cock", "dick"
+]);
+function stripSafeModeLeaks(text) {
+  if (!state.safeMode || !text) return text;
+  return String(text).split(",").map(t => t.trim()).filter(t => {
+    if (!t) return false;
+    const k = t.replace(/^\(+|\)+$/g, "").split(":")[0].trim().toLowerCase();
+    if (!k) return false;
+    if (SAFE_PROMPT_STRIP.has(k)) return false;
+    if (/^(cum|penis|pussy|cock|dick)(\s|$)/.test(k)) return false;
+    return true;
+  }).join(", ");
 }
 
 function buildPrompt() {
@@ -2058,20 +2500,7 @@ function buildPrompt() {
   const isMmf = isTsCat ? (state.threesomeMode === "mmf" || selectedActions.some(a => !!a.mmf)) : selectedActions.some(a => !!a.mmf);
   const hasMale = isMmf ? true : (isDomCat ? (domMale || subMale) : (isTsCat ? true : (isYuriCat ? false : !isSolo)));
 
-  let personTag = "";
-  if (isMmf) {
-    personTag = "2boys, 1girl, threesome, mmf threesome";
-  } else if (isTsCat) {
-    const gCount = Math.max(2, state.charIds.length);
-    personTag = "1boy, " + gCount + "girls, threesome" + (gCount === 2 ? ", ffm threesome" : "");
-  } else if (isDomCat) {
-    personTag = domYuri ? "2girls, yuri, lesbian, female dominant, femdom" : "1boy, 1girl, heterosexual";
-  } else if (isMultiChar || isYuriCat) {
-    const gCount = Math.max(2, state.charIds.length);
-    personTag = gCount + "girls, yuri, lesbian";
-  } else {
-    personTag = isSolo ? "1girl, solo" : "1boy, 1girl, heterosexual";
-  }
+  const personTag = personTagFor({ cat: state.cat, charCount: state.charIds.length, isMmf: isMmf, domYuri: domYuri, isSolo: isSolo });
   document.getElementById("personBadge").textContent = personTag;
 
   let appearance = "";
@@ -2096,8 +2525,10 @@ function buildPrompt() {
     appearance = state.charIds.map(id => getSavedCharData(id).appearance).filter(Boolean).join(", and ");
     outfitRaw = state.charIds.map(id => getSavedCharData(id).outfit).filter(Boolean).join(", ");
   } else if (isYuriCat || (isTsCat && !isMmf)) {
-    appearance = "mature woman with dark blue long hair, orange eyes, huge breasts, and young woman with brown medium hair, yellowish green eyes, small breasts";
-    outfitRaw = document.getElementById("charOutfit").value.trim();
+    // 1명만 선택된 백합·쓰리썸: 샬럿+엘리를 하드코딩하지 않고, 고른 캐릭터의 외모·의상을 그대로 쓴다
+    const soloD = getSavedCharData(state.charIds[0]);
+    appearance = document.getElementById("charAppearance").value.trim() || soloD.appearance || "";
+    outfitRaw = document.getElementById("charOutfit").value.trim() || soloD.outfit || "";
   } else {
     appearance = document.getElementById("charAppearance").value.trim();
     outfitRaw = document.getElementById("charOutfit").value.trim();
@@ -2140,7 +2571,8 @@ function buildPrompt() {
     outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
     negExtra.push("bra, panties, underwear");
   } else if (state.outfitMode === "exposed") {
-    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, bottomless, no panties, panties pulled down, disheveled clothes, sweat";
+    // 'no panties'(팬티 없음)와 'panties pulled down'(팬티 내림)이 동시에 나오면 모순이다 → 팬티를 내린 상태로 통일
+    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes, sweat";
   } else {
     outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
     negExtra.push("clothes, dressed, underwear, panties, bra");
@@ -2182,13 +2614,19 @@ function buildPrompt() {
   if (curAction.id === "cunnilingus" && state.headBack) {
     actionTag += ", head back, arched neck, chin up, tongue out, saliva, from below, foreshortening";
   }
-  if (hasMale) {
+  if (hasMale && !state.safeMode) {
     if (state.maleType === "alpha") {
       actionTag += ", faceless male, muscular male, tall male, broad shoulders, huge penis, thick penis";
-      negExtra.push("small penis, skinny male");
+      negExtra.push("small penis, skinny male, fat man");
     } else if (state.maleType === "beta") {
       actionTag += ", faceless male, skinny male, short male, slender male, small penis";
-      negExtra.push("huge penis, large penis, muscular male");
+      negExtra.push("huge penis, large penis, muscular male, fat man");
+    } else if (state.maleType === "fat") {
+      actionTag += ", faceless male, fat, fat man, obese, overweight, ugly bastard";
+      negExtra.push("muscular male, skinny male, slender male");
+    }
+    if (state.maleBlack) {
+      actionTag += ", dark-skinned male, black penis";
     }
   }
 
@@ -2227,14 +2665,23 @@ function buildPrompt() {
   }
   const gazeObj = GAZES.find(g => g.id === state.gazeId) || GAZES[0];
   if (gazeObj.id !== "auto") {
-    const GAZE_OVERRIDE = new Set([
+    // 감은 눈(수면·실신 포즈, 감은 눈 표정)은 시선 강제와 충돌해도 지우지 않는다.
+    const EYE_CLOSED_RE = /(^|,\s*)(eyes closed|closed eyes)(\s*,|$)/;
+    const closedEyes = EYE_CLOSED_RE.test(exprObj.tags || "") || EYE_CLOSED_RE.test(actionTag);
+    const GAZE_DIRECTION = new Set([
       "looking at viewer", "looking away", "averted gaze", "looking to the side",
       "looking at another", "looking back", "looking back over shoulder",
-      "looking down", "looking up", "looking up at viewer", "eye contact", "eyes closed"
+      "looking down", "looking up", "looking up at viewer", "eye contact"
     ]);
-    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !GAZE_OVERRIDE.has(t)).join(", ");
-    exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !GAZE_OVERRIDE.has(t)).join(", ");
-    exprTags = [exprTags, gazeObj.tags].filter(Boolean).join(", ");
+    actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !GAZE_DIRECTION.has(t)).join(", ");
+    exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !GAZE_DIRECTION.has(t)).join(", ");
+    // 눈꺼풀 상태와 모순되는 시선 방향 태그는 강제 시선에서도 제외하고 감은 눈은 그대로 남긴다
+    let gazeTags = gazeObj.tags;
+    if (closedEyes) {
+      gazeTags = String(gazeTags || "").split(",").map(t => t.trim()).filter(t => t && !GAZE_DIRECTION.has(t)).join(", ");
+      if (!EYE_CLOSED_RE.test(exprTags)) exprTags = [exprTags, "eyes closed"].filter(Boolean).join(", ");
+    }
+    exprTags = [exprTags, gazeTags].filter(Boolean).join(", ");
   }
   const lightObj = LIGHTINGS.find(l => l.id === state.lightingId) || LIGHTINGS[0];
   if (lightObj.tags) {
@@ -2273,10 +2720,9 @@ function buildPrompt() {
     ]);
     actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !HAND_CONFLICT.has(t)).join(", ");
   }
-  const effectPart = EFFECT_OPTS
-    .filter(item => state.effects.includes(item.id))
-    .map(item => item.tags)
-    .join(", ");
+  const activeEffects = EFFECT_OPTS.filter(item => state.effects.includes(item.id));
+  const effectPart = activeEffects.map(item => item.tags).filter(Boolean).join(", ");
+  activeEffects.forEach(item => { if (item.negTags) negExtra.push(item.negTags); });
 
   // 중요도 순서대로 조립:
   // 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
@@ -2308,24 +2754,47 @@ function buildPrompt() {
     return out.join(", ");
   }
 
-  document.getElementById("posOut").value = dedupeTagList(parts);
+  const outText = dedupeTagList(parts);
+  document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(outText) : outText;
+  if (state.safeMode) negExtra.push("nsfw, nude, nipples, pussy, penis, sex");
   document.getElementById("negOut").value = dedupeTagList([BASE_NEG, ...negExtra]);
 }
 
 function selectAndCopy(targetId, btn) {
   const box = document.getElementById(targetId);
-  box.focus();
-  box.select();
-  box.setSelectionRange(0, box.value.length);
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch(e) {}
-  const orig = btn.textContent;
-  btn.classList.add("copied");
-  btn.textContent = ok ? "✅ 복사 완료!" : "✨ 전체 선택됨 (복사 누르기)";
-  setTimeout(() => {
-    btn.classList.remove("copied");
-    btn.textContent = orig;
-  }, 1500);
+  if (!box) return;
+  const orig = btn ? btn.textContent : "";
+  const flash = ok => {
+    if (!btn) return;
+    btn.classList.add("copied");
+    btn.textContent = ok ? "✅ 복사 완료!" : "✨ 전체 선택됨 (복사 누르기)";
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.textContent = orig;
+    }, 1500);
+  };
+  // 폴백: 예전 방식(선택 + execCommand)
+  const fallback = () => {
+    let ok = false;
+    try {
+      box.focus();
+      box.select();
+      box.setSelectionRange(0, box.value.length);
+      ok = document.execCommand("copy");
+    } catch(e) {}
+    flash(!!ok);
+  };
+  // 1순위: clipboard API (보안 컨텍스트·권한이 없으면 폴백)
+  const nav = (typeof navigator !== "undefined") ? navigator : null;
+  if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+    let p;
+    try { p = nav.clipboard.writeText(box.value); } catch(e) { p = null; }
+    if (p && typeof p.then === "function") {
+      p.then(() => flash(true)).catch(() => fallback());
+      return;
+    }
+  }
+  fallback();
 }
 
 ["posOut", "negOut"].forEach(id => {
@@ -2712,8 +3181,159 @@ function renderMaleTypeSeg() {
       buildPrompt();
     };
   });
+  const blackEl = document.getElementById("optMaleBlack");
+  if (blackEl) {
+    blackEl.checked = !!state.maleBlack;
+    blackEl.onchange = () => {
+      state.maleBlack = blackEl.checked;
+      localStorage.setItem("pixai_maleBlack", state.maleBlack ? "1" : "0");
+      buildPrompt();
+    };
+  }
 }
 
+const PRE_SAFE_KEY = "pixai_preSafe";
+function readPreSafe() {
+  try { const p = JSON.parse(localStorage.getItem(PRE_SAFE_KEY) || "null"); return (p && typeof p === "object") ? p : null; } catch (e) { return null; }
+}
+function writePreSafe(obj) {
+  try { localStorage.setItem(PRE_SAFE_KEY, JSON.stringify(obj)); } catch (e) {}
+}
+function clearPreSafe() {
+  try { localStorage.removeItem(PRE_SAFE_KEY); } catch (e) {}
+}
+// 🛡️ 켜기 직전의 선택을 백업해 두고, 필터를 다시 끌 때 그대로 되돌린다
+function snapshotPreSafe() {
+  return {
+    outfitId: state.outfitId,
+    outfitMode: state.outfitMode,
+    cat: state.cat,
+    actionId: state.actionId,
+    actionIds: Array.isArray(state.actionIds) ? state.actionIds.slice() : [],
+    exprId: state.exprId,
+    effects: Array.isArray(state.effects) ? state.effects.slice() : [],
+    maleType: state.maleType,
+    maleBlack: !!state.maleBlack,
+    intensity: state.intensity
+  };
+}
+function restorePreSafe() {
+  const p = readPreSafe();
+  if (!p) return false;
+  ["outfitId", "outfitMode", "cat", "actionId", "exprId", "maleType", "intensity"].forEach(k => {
+    if (typeof p[k] === "string" && p[k]) {
+      state[k] = p[k];
+      localStorage.setItem("pixai_" + k, p[k]);
+    }
+  });
+  if (Array.isArray(p.actionIds) && p.actionIds.length) {
+    state.actionIds = p.actionIds.slice();
+    localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+  }
+  if (Array.isArray(p.effects)) {
+    state.effects = p.effects.slice();
+    localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+  }
+  if (typeof p.maleBlack === "boolean") {
+    state.maleBlack = p.maleBlack;
+    localStorage.setItem("pixai_maleBlack", state.maleBlack ? "1" : "0");
+  }
+  clearPreSafe();
+  return true;
+}
+
+function applySafeModeUI() {
+  const on = !!state.safeMode;
+  if (on) {
+    if (!readPreSafe()) writePreSafe(snapshotPreSafe());
+  } else if (readPreSafe()) {
+    restorePreSafe();
+  }
+  const badge = document.getElementById("safeModeBadge");
+  if (badge) badge.style.display = on ? "inline-block" : "none";
+  const sec5Title = document.getElementById("actionSecTitleText");
+  if (sec5Title) sec5Title.textContent = on ? "동작 · 포즈" : "동작 · 체위 · 애무";
+  const btn = document.getElementById("safeModeBtn");
+  if (btn) {
+    btn.style.opacity = on ? "1" : "0.55";
+    btn.style.borderColor = on ? "#4ade80" : "";
+    btn.style.background = on ? "rgba(34,197,94,0.16)" : "";
+  }
+
+  document.querySelectorAll("#outfitSeg button").forEach(b => {
+    const isHot = b.dataset.val !== "normal";
+    b.style.display = (on && isHot) ? "none" : "";
+  });
+  if (on && state.outfitMode !== "normal") {
+    state.outfitMode = "normal";
+    localStorage.setItem("pixai_outfitMode", "normal");
+  }
+  if (on && SAFE_HIDDEN_OUTFITS.has(state.outfitId)) {
+    state.outfitId = "default";
+    localStorage.setItem("pixai_outfitId", "default");
+  }
+
+  const intSeg = document.getElementById("intensitySeg");
+  if (intSeg) intSeg.style.display = on ? "none" : "grid";
+  const maleRow = document.getElementById("maleTypeRow");
+  if (maleRow) maleRow.style.display = on ? "none" : "flex";
+  if (on && state.intensity !== "base") {
+    state.intensity = "base";
+    localStorage.setItem("pixai_intensity", "base");
+  }
+
+  document.querySelectorAll("#actionCatTabs .tab-btn").forEach(b => {
+    const safeCat = b.dataset.cat === "pose";
+    b.style.display = (on && !safeCat) ? "none" : "";
+  });
+  if (on && state.cat !== "pose") {
+    state.cat = "pose";
+    state.actionId = "standing";
+    state.actionIds = ["standing"];
+    localStorage.setItem("pixai_cat", "pose");
+    localStorage.setItem("pixai_actionId", "standing");
+    localStorage.setItem("pixai_actionIds", JSON.stringify(["standing"]));
+  }
+
+  if (on) {
+    if (SAFE_HIDDEN_ACTIONS.has(state.actionId)) {
+      state.actionId = "standing";
+      localStorage.setItem("pixai_actionId", "standing");
+    }
+    if (Array.isArray(state.actionIds)) {
+      state.actionIds = state.actionIds.filter(id => !SAFE_HIDDEN_ACTIONS.has(id));
+      if (!state.actionIds.length) state.actionIds = ["standing"];
+      localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+    }
+  }
+  if (on && SAFE_HIDDEN_EXPRS.has(state.exprId)) {
+    state.exprId = "auto";
+    localStorage.setItem("pixai_exprId", "auto");
+  }
+  if (on) {
+    state.effects = state.effects.filter(x => SAFE_EFFECT_IDS.has(x));
+    localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+  }
+  if (window.__cstReady && typeof cstOnSafeModeChange === "function") cstOnSafeModeChange();
+}
+
+const safeModeBtnEl = document.getElementById("safeModeBtn");
+if (safeModeBtnEl) {
+  safeModeBtnEl.onclick = () => {
+    state.safeMode = !state.safeMode;
+    localStorage.setItem("pixai_safeMode", state.safeMode ? "1" : "0");
+    applySafeModeUI();
+    renderOutfitChips();
+    renderOutfitSeg();
+    renderActionSection();
+    renderMaleTypeSeg();
+    renderCameraChips();
+    renderExprChips();
+    buildPrompt();
+  };
+}
+
+applySafeModeUI();
 loadCharFields();
 renderCharChips();
 renderOutfitChips();
@@ -2729,7 +3349,7 @@ function collectBackupData() {
   const data = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    if (k && k.startsWith("pixai_")) {
+    if (k && k.startsWith("pixai_") && k !== GEMINI_KEY_STORAGE) {
       data[k] = localStorage.getItem(k);
     }
   }
@@ -2750,6 +3370,167 @@ function showBackupStatus(msg, isErr) {
   setTimeout(() => { el.style.display = "none"; }, 3500);
 }
 
+// 🛡️ 백업 불러오기 검증: 알 수 없는 키·잘못된 타입이 앱 상태를 망가뜨리지 않게 막는다
+const BACKUP_ENUM_KEYS = {
+  pixai_cat: ["pose", "sex", "genital", "touch", "dominant", "yuri", "threesome"],
+  pixai_outfitMode: ["normal", "underwear", "wet_underwear", "wet_no_underwear", "exposed", "nude"],
+  pixai_intensity: ["base", "before", "climax", "male_cum", "after"],
+  pixai_maleType: ["normal", "alpha", "beta", "fat"]
+};
+const BACKUP_STRING_KEYS = new Set([
+  "pixai_actionId", "pixai_outfitId", "pixai_exprId", "pixai_bgId", "pixai_gazeId", "pixai_shotSize",
+  "pixai_cameraAngle", "pixai_lightingId", "pixai_threesomeMode", "pixai_domActor", "pixai_subActor",
+  "pixai_workId", "pixai_charId"
+]);
+const BACKUP_FLAG_KEYS = new Set(["pixai_multiAction", "pixai_pov", "pixai_headBack", "pixai_maleBlack", "pixai_blackBg", "pixai_threesome", "pixai_safeMode", "pixai_elli_v2_migrated"]);
+const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_effects"]);
+const BACKUP_ARRAY_KEYS = new Set(["pixai_custom_exprs", "pixai_custom_bgs", "pixai_custom_outfits", "pixai_custom_works"]);
+const BACKUP_BANNED_IDS = new Set(["__proto__", "constructor", "prototype"]);
+
+function backupIsPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+function backupParseMaybe(v) {
+  if (typeof v === "string") { try { return JSON.parse(v); } catch (e) { return undefined; } }
+  return v;
+}
+function backupStrFields(obj, fields) {
+  if (!backupIsPlainObject(obj)) return null;
+  const out = {};
+  fields.forEach(f => { if (typeof obj[f] === "string") out[f] = obj[f]; });
+  return Object.keys(out).length ? out : null;
+}
+function backupStrMap(obj) {
+  if (!backupIsPlainObject(obj)) return null;
+  const out = {};
+  Object.keys(obj).forEach(k => {
+    if (BACKUP_BANNED_IDS.has(k)) return;
+    if (typeof obj[k] === "string") out[k] = obj[k];
+  });
+  return Object.keys(out).length ? out : null;
+}
+function backupStrList(v) {
+  if (!Array.isArray(v)) return null;
+  const out = v.filter(x => typeof x === "string" && x.trim()).map(x => x.trim());
+  return out.length ? out : null;
+}
+// 유효한 항목만 골라 정규화된 localStorage 문자열 맵으로 돌려준다
+function sanitizeBackupStorage(storageObj) {
+  const out = {};
+  const skipped = [];
+  Object.keys(storageObj).forEach(k => {
+    const raw = storageObj[k];
+    let value = null;
+    if (k === GEMINI_KEY_STORAGE) { skipped.push(k); return; }
+    if (BACKUP_ENUM_KEYS[k]) {
+      if (typeof raw === "string" && BACKUP_ENUM_KEYS[k].includes(raw)) value = raw;
+    } else if (BACKUP_STRING_KEYS.has(k)) {
+      if (typeof raw === "string" && raw.trim()) value = raw.trim();
+    } else if (BACKUP_FLAG_KEYS.has(k)) {
+      if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
+    } else if (BACKUP_LIST_KEYS.has(k)) {
+      const arr = backupParseMaybe(raw);
+      if (Array.isArray(arr)) {
+        const clean = arr.filter(x => typeof x === "string" && x.trim()).map(x => x.trim());
+        if (clean.length) value = JSON.stringify(clean);
+      }
+    } else if (BACKUP_ARRAY_KEYS.has(k)) {
+      const arr = backupParseMaybe(raw);
+      if (Array.isArray(arr)) {
+        const clean = arr.filter(item => backupIsPlainObject(item) && typeof item.id === "string" && item.id.trim());
+        if (clean.length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_action_edits" || k === "pixai_expr_edits" || k === "pixai_bg_edits" || k === "pixai_outfit_edits") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const fields = { pixai_action_edits: ["name", "base", "climax", "scene"], pixai_expr_edits: ["name", "tags"], pixai_bg_edits: ["name", "tags", "neg"], pixai_outfit_edits: ["name", "tags"] }[k];
+        const clean = {};
+        Object.keys(obj).forEach(id => {
+          if (BACKUP_BANNED_IDS.has(id)) return;
+          const item = backupStrFields(obj[id], fields);
+          if (item) clean[id] = item;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_custom_actions") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        Object.keys(obj).forEach(cat => {
+          if (!BACKUP_ENUM_KEYS.pixai_cat.includes(cat) || !Array.isArray(obj[cat])) return;
+          const items = [];
+          obj[cat].forEach(it => {
+            if (!backupIsPlainObject(it) || typeof it.id !== "string" || !it.id.trim()) return;
+            const item = backupStrFields(it, ["name", "base", "climax", "scene"]);
+            if (item) { item.id = it.id; items.push(item); }
+          });
+          if (items.length) clean[cat] = items;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_custom_chars") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        Object.keys(obj).forEach(id => {
+          if (BACKUP_BANNED_IDS.has(id)) return;
+          const item = backupStrFields(obj[id], ["name", "appearance", "outfit", "bg", "workId"]);
+          if (item) clean[id] = item;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_cst") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        const w = backupStrMap(obj.w); if (w) clean.w = w;
+        const tw = backupStrMap(obj.tw); if (tw) clean.tw = tw;
+        if (backupIsPlainObject(obj.extra)) {
+          const ex = {};
+          ["look", "outfit"].forEach(kind => { const l = backupStrList(obj.extra[kind]); if (l) ex[kind] = l; });
+          if (Object.keys(ex).length) clean.extra = ex;
+        }
+        if (backupIsPlainObject(obj.sel)) {
+          const sel = {};
+          ["look", "outfit"].forEach(kind => {
+            if (!backupIsPlainObject(obj.sel[kind])) return;
+            const slots = {};
+            Object.keys(obj.sel[kind]).forEach(slot => {
+              if (BACKUP_BANNED_IDS.has(slot)) return;
+              const l = backupStrList(obj.sel[kind][slot]);
+              if (l) slots[slot] = l;
+            });
+            if (Object.keys(slots).length) sel[kind] = slots;
+          });
+          if (Object.keys(sel).length) clean.sel = sel;
+        }
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_preSafe") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) value = JSON.stringify(obj);
+    } else if (k === "pixai_catAction") {
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        Object.keys(obj).forEach(cat => { if (BACKUP_ENUM_KEYS.pixai_cat.includes(cat) && typeof obj[cat] === "string") clean[cat] = obj[cat]; });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (/^pixai_char_edited_[A-Za-z0-9_\-]+$/.test(k)) {
+      if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
+    } else if (/^pixai_char_[A-Za-z0-9_\-]+$/.test(k)) {
+      const obj = backupParseMaybe(raw);
+      const data = backupStrFields(obj, ["name", "appearance", "outfit", "bg", "workId"]);
+      if (data) value = JSON.stringify(data);
+    } else if (k.startsWith("pixai_")) {
+      // 검증 규칙이 없는 새 키는 잘못된 값이 들어오지 않도록 건너뜀
+      skipped.push(k);
+      return;
+    }
+    if (value === null || value === undefined) skipped.push(k);
+    else out[k] = value;
+  });
+  return { storage: out, skipped: skipped };
+}
+
 function restoreBackupJson(rawText) {
   let parsed;
   try {
@@ -2761,21 +3542,26 @@ function restoreBackupJson(rawText) {
   const storageObj = parsed && parsed.storage && typeof parsed.storage === "object"
     ? parsed.storage
     : (parsed && typeof parsed === "object" ? parsed : null);
-  if (!storageObj) {
+  if (!storageObj || typeof storageObj !== "object") {
     showBackupStatus("❌ 백업 데이터를 찾을 수 없어요.", true);
     return;
   }
-  const keys = Object.keys(storageObj).filter(k => k.startsWith("pixai_"));
+  const clean = sanitizeBackupStorage(storageObj);
+  const keys = Object.keys(clean.storage);
   if (!keys.length) {
-    showBackupStatus("❌ 복원할 PixAI 설정 항목이 없어요.", true);
+    showBackupStatus("❌ 복원할 PixAI 설정 항목이 없어요. (형식 확인 필요)", true);
     return;
   }
+  let applied = 0;
   keys.forEach(k => {
-    const v = storageObj[k];
-    localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v));
+    try {
+      localStorage.setItem(k, clean.storage[k]);
+      applied++;
+    } catch (e) {}
   });
-  showBackupStatus(`✅ ${keys.length}개 항목을 복원했어요! 새로고침합니다.`, false);
-  setTimeout(() => { location.reload(); }, 600);
+  const skipNote = clean.skipped.length ? ` · 형식이 맞지 않는 ${clean.skipped.length}개 항목은 건너뜀` : "";
+  showBackupStatus(`✅ ${applied}개 항목을 복원했어요!${skipNote} 새로고침합니다.`, false);
+  setTimeout(() => { location.reload(); }, 900);
 }
 
 document.getElementById("exportFileBtn").onclick = () => {
@@ -2875,6 +3661,8 @@ function renderWorkDrawer() {
       row.appendChild(del);
     }
     row.onclick = () => {
+      // 수정 모드에서 작품을 바꾸면 캐릭터도 바뀌므로, 먼저 저장해 입력 유실을 막는다
+      if (isEditMode) { try { saveCharData(); } catch (e) {} }
       state.workId = w.id;
       localStorage.setItem("pixai_workId", w.id);
       const firstId = Object.keys(CHARS).find(cid => (CHARS[cid].workId || "bluebeard") === w.id);
@@ -2938,52 +3726,60 @@ document.getElementById("saveNewWorkBtn").onclick = () => {
 
 // ===== 한글 자연어 -> 단부루 태그 변환기 =====
 const KO_APP_DICT = [
-  // 성별 · 연령 · 분위기
+  // 성별 · 연령 · 분위기 · 인상
   ["성숙한 여성", "mature female, 1girl"], ["성숙한 여자", "mature female, 1girl"], ["성인 여성", "mature female, 1girl"],
   ["젊은 여성", "young woman, 1girl"], ["미소녀", "1girl, cute"], ["여자아이", "1girl"], ["여성", "1girl"], ["여자", "1girl"],
-  ["남성", "1boy"], ["남자", "1boy"], ["근육질 남자", "1boy, muscular male"], ["동안", "baby face"], ["성숙한 인상", "mature"],
+  ["남성", "1boy"], ["남자", "1boy"], ["근육질 남자", "1boy, muscular male"],
+  ["동안", "baby face"], ["성숙한 인상", "mature"], ["차도녀", "cool beauty, mature"], ["냉미녀", "cool, sharp gaze"],
+  ["청순한", "innocent, pure"], ["도도한", "proud, cool"], ["섹시한", "sexy, alluring"], ["요염한", "seductive"], ["귀여운", "cute"],
   // 머리 길이 · 스타일
   ["허리까지 오는 긴 머리", "very long hair"], ["매우 긴 머리", "very long hair"], ["초장발", "very long hair"],
+  ["긴 생머리", "long hair, straight hair"], ["긴생머리", "long hair, straight hair"],
+  ["짧은 생머리", "short hair, straight hair"], ["긴 웨이브", "long hair, wavy hair"],
   ["긴 머리", "long hair"], ["장발", "long hair"], ["중단발", "medium hair"], ["어깨 길이 머리", "medium hair"],
+  ["칼단발", "blunt bob, short hair"], ["보브컷", "bob cut, short hair"],
   ["단발머리", "short hair"], ["단발", "short hair"], ["숏컷", "very short hair"], ["짧은 머리", "short hair"],
   ["트윈테일", "twintails"], ["양갈래", "twintails"], ["포니테일", "ponytail"], ["사이드 포니테일", "side ponytail"],
   ["땋은 머리", "braid"], ["양갈래 땋은 머리", "twin braids"], ["올림머리", "hair bun"], ["만두머리", "double bun"],
   ["생머리", "straight hair"], ["직모", "straight hair"], ["웨이브 머리", "wavy hair"], ["웨이브", "wavy hair"],
   ["곱슬머리", "curly hair"], ["곱슬", "curly hair"], ["뻗친 머리", "messy hair"], ["흐트러진 머리", "messy hair"],
-  ["앞머리 없음", "no bangs, forehead"], ["시스루 뱅", "blunt bangs"], ["앞머리", "bangs"], ["더듬이 머리", "ahoge"],
+  ["앞머리 없음", "no bangs, forehead"], ["시스루 뱅", "see-through bangs"], ["사이드 뱅", "swept bangs"], ["앞머리", "bangs"], ["더듬이 머리", "ahoge"],
   ["옆머리", "sidelocks"], ["히메컷", "hime cut"], ["울프컷", "wolf cut"], ["레이어드 컷", "layered hair"],
   // 머리 색
   ["검은 긴 머리", "black hair, long hair"], ["긴 흑발", "long hair, black hair"], ["흑발", "black hair"], ["검은 머리", "black hair"], ["검정 머리", "black hair"],
-  ["긴 은발", "long hair, silver hair"], ["은발", "silver hair"], ["백발", "white hair"], ["하얀 머리", "white hair"], ["흰 머리", "white hair"],
+  ["긴 은발", "long hair, silver hair"], ["은발", "silver hair"], ["백금발", "platinum blonde hair"], ["백발", "white hair"], ["하얀 머리", "white hair"], ["흰 머리", "white hair"],
   ["긴 금발", "long hair, blonde hair"], ["금발", "blonde hair"], ["노란 머리", "blonde hair"],
   ["긴 갈발", "long hair, brown hair"], ["갈발", "brown hair"], ["갈색 머리", "brown hair"], ["밤색 머리", "brown hair"], ["연갈색 머리", "light brown hair"],
-  ["붉은 머리", "red hair"], ["빨간 머리", "red hair"], ["적발", "red hair"],
-  ["파란 머리", "blue hair"], ["청발", "blue hair"], ["남색 머리", "dark blue hair"], ["진한 파란 머리", "dark blue hair"], ["하늘색 머리", "light blue hair"],
-  ["분홍 머리", "pink hair"], ["핑크 머리", "pink hair"], ["분홍색 머리", "pink hair"],
-  ["보라색 머리", "purple hair"], ["보라 머리", "purple hair"], ["자주색 머리", "purple hair"],
+  ["붉은 머리", "red hair"], ["빨간 머리", "red hair"], ["적발", "red hair"], ["와인색 머리", "burgundy hair"],
+  ["남색 머리", "dark blue hair"], ["진한 파란 머리", "dark blue hair"], ["파란 머리", "blue hair"], ["청발", "blue hair"], ["하늘색 머리", "light blue hair"], ["청록색 머리", "teal hair"],
+  ["연분홍 머리", "light pink hair"], ["분홍 머리", "pink hair"], ["핑크 머리", "pink hair"], ["분홍색 머리", "pink hair"],
+  ["보라색 머리", "purple hair"], ["보라 머리", "purple hair"], ["자주색 머리", "purple hair"], ["연보라 머리", "lavender hair"],
   ["초록색 머리", "green hair"], ["초록 머리", "green hair"], ["녹발", "green hair"],
-  ["주황색 머리", "orange hair"], ["주황 머리", "orange hair"], ["회색 머리", "grey hair"],
+  ["주황색 머리", "orange hair"], ["주황 머리", "orange hair"], ["회색 머리", "grey hair"], ["애쉬 그레이", "ash grey hair"],
   ["투톤 헤어", "two-tone hair"], ["투톤 머리", "two-tone hair"], ["투톤", "two-tone hair"], ["그라데이션 머리", "gradient hair"], ["브릿지", "streaked hair"],
-  // 눈 색 · 눈매 · 안경
+  // 눈 색 · 눈매 · 입술 · 안경
   ["빨간 눈", "red eyes"], ["적안", "red eyes"], ["붉은 눈", "red eyes"],
-  ["파란 눈", "blue eyes"], ["청안", "blue eyes"], ["푸른 눈", "blue eyes"], ["하늘색 눈", "light blue eyes"],
+  ["남색 눈", "dark blue eyes"], ["짙은 파란 눈", "dark blue eyes"], ["네이비 눈", "dark blue eyes"], ["짙은 청안", "dark blue eyes"],
+  ["파란 눈", "blue eyes"], ["청안", "blue eyes"], ["벽안", "blue eyes"], ["푸른 눈", "blue eyes"], ["하늘색 눈", "light blue eyes"], ["청록색 눈", "aqua eyes"], ["민트색 눈", "aqua eyes"],
   ["초록 눈", "green eyes"], ["녹안", "green eyes"], ["연두색 눈", "yellowish green eyes"], ["에메랄드 눈", "green eyes"],
-  ["노란 눈", "yellow eyes"], ["금안", "yellow eyes"], ["황금빛 눈", "golden eyes"],
+  ["노란 눈", "yellow eyes"], ["금안", "golden eyes"], ["황금빛 눈", "golden eyes"], ["호박색 눈", "amber eyes"],
   ["주황색 눈", "orange eyes"], ["주황 눈", "orange eyes"],
   ["보라색 눈", "purple eyes"], ["보라 눈", "purple eyes"], ["자안", "purple eyes"],
-  ["검은 눈", "black eyes"], ["흑안", "black eyes"], ["갈색 눈", "brown eyes"], ["분홍 눈", "pink eyes"],
-  ["오드아이", "heterochromia"], ["처진 눈", "tareme"], ["고양이 눈", "tsurime"], ["날카로운 눈매", "tsurime"], ["무표정한 눈", "jitome"],
+  ["검은 눈", "black eyes"], ["흑안", "black eyes"], ["갈색 눈", "brown eyes"], ["분홍 눈", "pink eyes"], ["회색 눈", "grey eyes"], ["은안", "silver eyes"],
+  ["오드아이", "heterochromia"], ["삼백안", "sanpaku"],
+  ["처진 눈", "tareme"], ["강아지상", "tareme, cute"], ["고양이 눈", "tsurime"], ["고양이상", "tsurime, cat-like"], ["여우상", "tsurime, fox-like"], ["날카로운 눈매", "tsurime"], ["무표정한 눈", "jitome"],
+  ["긴 속눈썹", "long eyelashes"], ["짙은 눈썹", "thick eyebrows"], ["붉은 입술", "red lips"], ["도톰한 입술", "full lips"],
   ["동그란 안경", "round eyewear, glasses"], ["선글라스", "sunglasses"], ["반테 안경", "semi-rimless eyewear"], ["뿔테 안경", "black-framed eyewear"], ["안경", "glasses"],
   // 체형 · 가슴 · 피부 · 신체 특징
   ["초거유", "gigantic breasts"], ["폭유", "huge breasts"], ["왕가슴", "huge breasts"],
-  ["거유", "large breasts"], ["큰 가슴", "large breasts"], ["글래머", "curvy, large breasts, wide hips"], ["육덕", "plump, thick thighs, wide hips"],
+  ["거유", "large breasts"], ["큰 가슴", "large breasts"], ["볼륨감", "curvy, large breasts"], ["글래머러스", "curvy, large breasts, wide hips"], ["글래머", "curvy, large breasts, wide hips"], ["육덕", "plump, thick thighs, wide hips"],
   ["보통 가슴", "medium breasts"], ["평범한 가슴", "medium breasts"],
   ["작은 가슴", "small breasts"], ["빈유", "small breasts"], ["절벽", "flat chest"],
   ["슬렌더", "slender"], ["마른 체형", "slim"], ["날씬한", "slender"], ["탄탄한 몸매", "toned, athletic"], ["근육질", "muscular"], ["복근", "abs"],
-  ["꿀벅지", "thick thighs"], ["굵은 허벅지", "thick thighs"], ["넓은 골반", "wide hips"], ["잘록한 허리", "narrow waist"],
+  ["꿀벅지", "thick thighs"], ["굵은 허벅지", "thick thighs"], ["넓은 골반", "wide hips"], ["잘록한 허리", "narrow waist"], ["긴 다리", "long legs"],
   ["키 큰", "tall"], ["장신", "tall"], ["아담한", "petite"], ["키 작은", "petite"],
-  ["하얀 피부", "pale skin"], ["창백한 피부", "pale skin"], ["태닝 피부", "tanned skin"], ["구릿빛 피부", "dark skin"], ["갈색 피부", "dark skin"],
-  ["눈 밑 점", "mole under eye"], ["입가 점", "mole under mouth"], ["가슴 점", "mole on breast"], ["점", "mole"],
+  ["백옥 피부", "pale skin"], ["하얀 피부", "pale skin"], ["창백한 피부", "pale skin"], ["태닝 피부", "tanned skin"], ["구릿빛 피부", "dark skin"], ["갈색 피부", "dark skin"],
+  ["눈 밑 점", "mole under eye"], ["눈물점", "mole under eye"], ["입가 점", "mole under mouth"], ["가슴 점", "mole on breast"], ["점", "mole"],
   ["주근깨", "freckles"], ["흉터", "scar"], ["문신", "tattoo"], ["타투", "tattoo"],
   ["고양이 귀", "cat ears, animal ears"], ["여우 귀", "fox ears, animal ears"], ["강아지 귀", "dog ears, animal ears"], ["토끼 귀", "rabbit ears"],
   ["뾰족귀", "pointy ears"], ["엘프 귀", "pointy ears"], ["악마 뿔", "demon horns"], ["뿔", "horns"], ["날개", "wings"], ["천사 날개", "angel wings"], ["악마 날개", "demon wings"], ["꼬리", "tail"]
@@ -2992,16 +3788,17 @@ const KO_APP_DICT = [
 const KO_OUTFIT_DICT = [
   // 상의 · 아우터
   ["흰 셔츠", "white shirt"], ["하얀 셔츠", "white shirt"], ["검은 셔츠", "black shirt"], ["와이셔츠", "dress shirt"], ["셔츠", "shirt"],
-  ["흰 블라우스", "white blouse"], ["블라우스", "blouse"], ["반팔 티셔츠", "t-shirt"], ["티셔츠", "t-shirt"],
-  ["후드티", "hoodie"], ["후드", "hoodie"], ["맨투맨", "sweatshirt"], ["니트", "sweater"], ["스웨터", "sweater"], ["터틀넥", "turtleneck"],
-  ["가디건", "cardigan"], ["가죽 자켓", "leather jacket"], ["청자켓", "denim jacket"], ["자켓", "jacket"], ["블레이저", "blazer"], ["코트", "coat"], ["트렌치코트", "trench coat"],
+  ["시스루 블라우스", "see-through blouse"], ["흰 블라우스", "white blouse"], ["블라우스", "blouse"], ["반팔 티셔츠", "t-shirt"], ["티셔츠", "t-shirt"],
+  ["오버핏 후드", "oversized hoodie"], ["후드티", "hoodie"], ["후드", "hoodie"], ["맨투맨", "sweatshirt"], ["니트", "sweater"], ["스웨터", "sweater"], ["목폴라", "turtleneck"], ["터틀넥", "turtleneck"],
+  ["가디건", "cardigan"], ["트위드 자켓", "tweed jacket"], ["가죽 자켓", "leather jacket"], ["청자켓", "denim jacket"], ["자켓", "jacket"], ["블레이저", "blazer"], ["롱코트", "long coat"], ["코트", "coat"], ["트렌치코트", "trench coat"],
+  ["타이트한", "tight"], ["오버핏", "oversized"], ["가죽", "leather"], ["레이스", "lace"], ["시스루", "see-through"], ["H라인 치마", "pencil skirt"],
   ["오프숄더 드레스", "off-shoulder dress"], ["오프숄더", "off shoulder"], ["크롭탑", "crop top"], ["민소매", "sleeveless"], ["나시", "tank top"], ["탱크톱", "tank top"], ["캐미솔", "camisole"], ["튜브톱", "tube top"],
   // 하의 · 원피스 · 세트
-  ["미니스커트", "miniskirt"], ["짧은 치마", "miniskirt"], ["주름치마", "pleated skirt"], ["플리츠 스커트", "pleated skirt"],
+  ["초미니스커트", "microskirt"], ["미니스커트", "miniskirt"], ["짧은 치마", "miniskirt"], ["주름치마", "pleated skirt"], ["플리츠 스커트", "pleated skirt"],
   ["롱스커트", "long skirt"], ["긴 치마", "long skirt"], ["연필 치마", "pencil skirt"], ["H라인 스커트", "pencil skirt"], ["치마", "skirt"], ["스커트", "skirt"],
-  ["청바지", "jeans, denim"], ["반바지", "shorts"], ["핫팬츠", "short shorts"], ["돌핀팬츠", "dolphin shorts"], ["슬랙스", "slacks"], ["정장 바지", "dress pants"], ["바지", "pants"],
+  ["청바지", "jeans, denim"], ["반바지", "shorts"], ["핫팬츠", "short shorts"], ["돌핀팬츠", "dolphin shorts"], ["슬랙스", "slacks"], ["정장 바지", "dress pants"], ["가죽 바지", "leather pants"], ["바지", "pants"],
   ["트레이닝복", "tracksuit"], ["추리닝", "tracksuit"], ["레깅스", "leggings"], ["요가복", "yoga pants, sports bra"],
-  ["흰 원피스", "white dress"], ["검은 원피스", "black dress"], ["원피스", "dress"], ["드레스", "dress"], ["이브닝 드레스", "evening dress"], ["미니드레스", "mini dress"],
+  ["니트 원피스", "sweater dress"], ["슬립 드레스", "slip dress"], ["흰 원피스", "white dress"], ["검은 원피스", "black dress"], ["원피스", "dress"], ["드레스", "dress"], ["이브닝 드레스", "evening dress"], ["미니드레스", "mini dress"],
   // 코스튬 · 특수 의상
   ["세라복", "serafuku, school uniform"], ["교복", "school uniform"], ["체육복", "gym uniform, buruma"], ["부루마", "buruma"],
   ["검은 정장", "black suit"], ["정장", "business suit"], ["오피스룩", "office lady, pencil skirt, blouse"], ["수트", "suit"],
@@ -3017,7 +3814,9 @@ const KO_OUTFIT_DICT = [
   ["잠옷", "pajamas"], ["파자마", "pajamas"], ["목욕 가운", "bathrobe"], ["바스타올", "towel, bath towel"], ["수건", "towel"], ["앞치마", "apron"],
   // 양말 · 스타킹 · 신발 · 장신구
   ["망사 스타킹", "fishnets"], ["검은 스타킹", "black pantyhose"], ["살색 스타킹", "pantyhose"], ["스타킹", "pantyhose"],
-  ["오버니삭스", "thighhighs"], ["니삭스", "kneehighs"], ["검은 니삭스", "black thighhighs"], ["흰 니삭스", "white thighhighs"],
+  ["오버니삭스", "thighhighs"], ["오버 니삭스", "thighhighs"], ["사이하이 삭스", "thighhighs"], ["사이하이", "thighhighs"],
+  // 단부루 태그: 니삭스는 thighhighs가 아니라 'kneehighs'(무릎까지 오는 양말), 색은 'black socks'/'white socks'로
+  ["니삭스", "kneehighs"], ["검은 니삭스", "black socks, kneehighs"], ["흰 니삭스", "white socks, kneehighs"],
   ["흰 양말", "white socks"], ["검은 양말", "black socks"], ["양말", "socks"],
   ["하이힐", "high heels"], ["롱부츠", "knee boots"], ["부츠", "boots"], ["운동화", "sneakers"], ["스니커즈", "sneakers"], ["로퍼", "loafers"], ["구두", "shoes"], ["맨발", "barefoot"],
   ["가죽 초커", "leather choker"], ["레이스 초커", "lace choker"], ["초커", "choker"], ["목걸이", "necklace"], ["귀걸이", "earrings"],
@@ -3025,34 +3824,119 @@ const KO_OUTFIT_DICT = [
   ["넥타이", "necktie"], ["나비넥타이", "bowtie"], ["장갑", "gloves"], ["팔찌", "bracelet"], ["벨트", "belt"]
 ];
 
+function escapeKoRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeKoText(raw, protect) {
+  let s = (raw || "").trim();
+  // 영문 태그 보존을 위해 치환 전 분리
+  const engMatches = s.match(/[A-Za-z0-9_\-:()]+(?:\s+[A-Za-z0-9_\-:()]+)*/g) || [];
+  let ko = s
+    .replace(/[A-Za-z0-9_\-:()]+/g, " ")
+    .replace(/눈동자|눈빛|안구/g, "눈")
+    .replace(/머리카락|헤어스타일|헤어/g, "머리")
+    .replace(/색깔|색상|컬러/g, "색")
+    .replace(/(은|는|이|가|을|를|의|에|로|으로|와|과|랑|이랑|하고|하며|이고)(?=\s|$|,|\.)/g, (m, p, offset, whole) => {
+      // 사전 단어의 끝글자가 조사처럼 보여도 잘라내지 않는다(예: 사이하이 → 사이하)
+      if (protect && protect.size) {
+        let i = offset;
+        while (i > 0 && /[가-힣]/.test(whole[i - 1])) i--;
+        const word = whole.slice(i, offset + m.length).replace(/\s+/g, "");
+        if (protect.has(word)) return m;
+      }
+      return " ";
+    })
+    .replace(/(가진|있는|입은|입고|걸친|신은|쓴|낀|끼고|같은|듯한|느낌|매우|아주|조금|살짝|정말|완전|엄청)(?=\s|$|,|\.)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return { ko, engMatches };
+}
+
+// 부정 표현("안경 없음", "뿔 빼고", "꼬리 안 함")은 긍정 태그로 바꾸지 않는다.
+// 사전에 부정이 들어간 키(예: "앞머리 없음" → no bangs)는 그대로 매칭되도록 예외로 둔다.
+function maskNegatedKo(text, keys) {
+  const NEG_ONLY = /(?:없(?:음|는|이|다|습니다)?|빼고|빼서|제외|안\s*함|안함|안\s*해|안\s*하고|안\s*씀)/;
+  const PART = "(?:\\s*(?:이|가|은|는|을|를|도))?";
+  const NEG = "\\s*(?:없(?:음|는|이|다|습니다)?|빼고|빼서|제외(?:하고|한|해|함)?|안\\s*함|안함|안\\s*해|안\\s*하고|안\\s*씀)";
+  const allow = new Set(keys.filter(k => NEG_ONLY.test(k)).map(k => k.replace(/\s+/g, "")));
+  let s = text;
+  keys.forEach(k => {
+    const kc = k.replace(/\s+/g, "");
+    if (!kc) return;
+    const re = new RegExp(escapeKoRegExp(k) + PART + NEG, "g");
+    s = s.replace(re, m => {
+      const rest = m.slice(k.length).replace(/\s+/g, "").replace(/^(?:이|가|은|는|을|를|도)/, "");
+      return allow.has(kc + rest) ? m : " ".repeat(m.length);
+    });
+  });
+  return s;
+}
+
 function convertKoToDanbooru(text, mode) {
   const dict = mode === "app" ? [...KO_APP_DICT, ...KO_OUTFIT_DICT] : [...KO_OUTFIT_DICT, ...KO_APP_DICT];
-  // 긴 키워드부터 매칭하도록 길이 내림차순 정렬
   const sorted = [...dict].sort((a, b) => b[0].length - a[0].length);
-  let remaining = " " + (text || "").trim() + " ";
-  const matched = [];
-  // 영어 태그는 그대로 보존하기 위해 추출
-  const engMatches = remaining.match(/[A-Za-z0-9_\-:()]+(?:\s+[A-Za-z0-9_\-:()]+)*/g) || [];
-  sorted.forEach(([ko, en]) => {
-    if (remaining.includes(ko)) {
-      en.split(",").forEach(t => {
-        const clean = t.trim();
-        if (clean) matched.push(clean);
-      });
-      remaining = remaining.split(ko).join(" ");
+  // 사전 단어의 앞부분도 보호한다("검은 니삭스"의 '은'이 조사로 잘리지 않게)
+  const protect = new Set();
+  sorted.forEach(d => {
+    const kc = d[0].replace(/\s+/g, "");
+    for (let i = 1; i <= kc.length; i++) protect.add(kc.slice(0, i));
+  });
+  const { ko, engMatches } = normalizeKoText(text, protect);
+
+  let work = " " + maskNegatedKo(ko, sorted.map(d => d[0])) + " ";
+  const hits = []; // { pos, tags }
+
+  // 1차: 띄어쓰기 유지 상태로 매칭 (1글자 키워드는 단어 경계만 허용해 오매칭 방지)
+  sorted.forEach(([k, en]) => {
+    const isSingle = k.replace(/\s+/g, "").length <= 1;
+    const pat = isSingle
+      ? new RegExp(`(?<![가-힣])${escapeKoRegExp(k)}(?![가-힣])`, "g")
+      : new RegExp(escapeKoRegExp(k), "g");
+    let m;
+    while ((m = pat.exec(work)) !== null) {
+      hits.push({ pos: m.index, tags: en });
+      work = work.slice(0, m.index) + " ".repeat(m[0].length) + work.slice(m.index + m[0].length);
+      pat.lastIndex = m.index + m[0].length;
     }
   });
-  // 영어 부분 추가
+
+  // 2차: 남은 한글 조각에서 공백 없이 붙어 쓴 복합어(예: "남색눈", "긴생머리") 매칭
+  const chunks = work.split(/[,.\n]+/).map(c => c.trim()).filter(Boolean);
+  chunks.forEach(chunk => {
+    const basePos = ko.indexOf(chunk.trim());
+    let compact = chunk.replace(/\s+/g, "");
+    sorted.forEach(([k, en]) => {
+      const kComp = k.replace(/\s+/g, "");
+      if (kComp.length <= 1) return; // 1글자는 공백 무시 매칭 금지
+      const idx = compact.indexOf(kComp);
+      if (idx !== -1) {
+        hits.push({ pos: (basePos >= 0 ? basePos : 9999) + idx, tags: en });
+        compact = compact.slice(0, idx) + " ".repeat(kComp.length) + compact.slice(idx + kComp.length);
+      }
+    });
+  });
+
+  // 원래 문장 순서대로 정렬 후 중복 제거
+  hits.sort((a, b) => a.pos - b.pos);
+  const matched = [];
+  hits.forEach(h => {
+    h.tags.split(",").forEach(t => {
+      const clean = t.trim();
+      if (clean) matched.push(clean);
+    });
+  });
   engMatches.forEach(em => {
     const clean = em.trim();
     if (clean) matched.push(clean);
   });
-  // 남은 미매칭 한글 정리 (조사/구두점 제거)
-  const leftoverKo = remaining
-    .replace(/[A-Za-z0-9_\-:(),.!?\n\r]/g, " ")
-    .replace(/\b(은|는|이|가|을|를|의|에|로|으로|와|과|랑|이랑|하고|입은|입고|쓴|끼고|낀|있는|가진|같은|느낌|매우|아주|조금|살짝)\b/g, " ")
+
+  // 남은 미매칭 한글 정리
+  const leftoverKo = work
+    .replace(/[,.\n!?]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
   const deduped = [];
   const seen = new Set();
   matched.forEach(t => {
@@ -3062,68 +3946,1111 @@ function convertKoToDanbooru(text, mode) {
   return { result: deduped.join(", "), leftover: leftoverKo };
 }
 
-function applyKoConvert(inputEl, targetEl, mode, statusEl, saveAfter) {
-  const raw = inputEl.value.trim();
-  if (!raw) return;
-  const { result, leftover } = convertKoToDanbooru(raw, mode);
-  if (!result) {
-    if (statusEl) {
-      statusEl.style.display = "block";
-      statusEl.textContent = "매칭된 단어를 찾지 못했어요. 예: 긴 흑발, 빨간 눈, 흰 셔츠, 미니스커트";
+// ===== ✨ Gemini API 번역기 (무료 키, localStorage 저장) =====
+const GEMINI_KEY_STORAGE = "pixai_geminiKey";
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/";
+
+function getGeminiKey() {
+  try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; }
+}
+
+function maskGeminiKey(key) {
+  if (!key) return "";
+  if (key.length <= 10) return "••••";
+  return key.slice(0, 4) + "…" + key.slice(-4);
+}
+
+function setKoStatus(statusEl, msg, isErr) {
+  if (!statusEl) return;
+  statusEl.style.display = msg ? "block" : "none";
+  statusEl.style.color = isErr ? "#dc2626" : "";
+  statusEl.textContent = msg || "";
+}
+
+function setGeminiKeyStatus(msg, isErr) {
+  const el = document.getElementById("geminiKeyStatus");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = isErr ? "#dc2626" : "";
+}
+
+function refreshGeminiKeyUI() {
+  const key = getGeminiKey();
+  const input = document.getElementById("geminiKeyInput");
+  const delBtn = document.getElementById("geminiKeyDeleteBtn");
+  if (input && document.activeElement !== input) input.value = key ? maskGeminiKey(key) : "";
+  if (delBtn) delBtn.disabled = !key;
+  if (!key) {
+    setGeminiKeyStatus("키를 저장하면 변환할 때 Gemini가 먼저 쓰이고, 실패하면 내장 사전으로 자동 전환돼요.", false);
+  } else {
+    setGeminiKeyStatus("✅ Gemini 사용 중 (" + maskGeminiKey(key) + "). 실패하면 내장 사전으로 자동 전환돼요.", false);
+  }
+}
+
+function geminiInstruction(mode) {
+  return [
+    "너는 애니메이션 이미지 생성용 Danbooru 태그 번역기다.",
+    "사용자가 준 한국어 " + (mode === "outfit" ? "의상" : "외모·체형") + " 묘사를 Danbooru 영문 태그로 바꿔라.",
+    "출력 규칙:",
+    "- 영문 태그만 쉼표(, )로 구분해 한 줄로 출력한다.",
+    "- 설명문, 인사말, 마크다운, 번호, 불릿, 코드블록, 따옴표를 쓰지 않는다.",
+    "- 입력에 있는 요소만 태그로 바꾸고 없는 내용을 지어내지 않는다.",
+    "- 인원수·성별 태그(1girl, 1boy 등)는 넣지 않는다. 앱이 따로 붙인다.",
+    "- 태그는 소문자 영문으로 쓴다(예: long hair, single braid).",
+    "- 색·재질·무늬 수식어는 수식받는 태그에 붙여 한 태그로 쓴다(예: white pleated skirt, red floral print).",
+    "강조(가중치) 규칙:",
+    "- 입력에서 (강조), 중요, 꼭, 반드시, 제일, 필수, 포인트 처럼 강조 의도가 붙은 부분은 그 부분을 이루는 태그에만 (tag:1.2)를 붙인다.",
+    "- 매우/엄청/무조건/진짜 처럼 한 단계 더 강한 강조면 (tag:1.3).",
+    "- 강조 의도가 없는 태그에는 가중치를 붙이지 않는다(괄호 없이 태그만).",
+    "- 여러 태그를 (a, b:1.2)처럼 묶지 말고, 강조하는 태그 하나하나를 (tag:1.2) 형태로 따로 쓴다.",
+    "- 예: 「빨간색(강조) 플리츠 미니스커트」 → (red pleated skirt:1.2)",
+    "- 예: 「금발 중요, 왼쪽 눈 아래 점 꼭」 → (blonde hair:1.2), (mole under eye:1.2)",
+    "- 예: 「검은 레이스 원피스, 레이스는 매우 강조」 → black dress, (lace:1.3)",
+    "입력: "
+  ].join("\n");
+}
+
+// 모델이 코드블록·설명을 섞어 보내도 태그만 남긴다
+function cleanGeminiTags(text) {
+  let t = String(text || "")
+    .replace(/```[a-zA-Z]*/g, " ")
+    .replace(/```/g, " ")
+    .replace(/^[^\n:]{0,60}(tags?|danbooru tags?)\s*[:：]/i, " ");
+  const parts = t.split(/[,\n]/);
+  const out = [];
+  const seen = new Set();
+  parts.forEach(raw => {
+    // 가중치 괄호 (tag:1.2) 는 그대로 살리고, 목록 머리 번호·불릿만 떼어낸다
+    let p = raw.replace(/^[\s\-•*]+/, "").replace(/^\d+[.)]\s*/, "").replace(/^[\s\-•*]+/, "").replace(/[`"']+$/, "").replace(/\.+$/, "").trim();
+    if (!p) return;
+    if (/[가-힣]/.test(p)) return;                       // 한글이 남은 조각은 버림
+    if (/^(here|these|the|tags|output|sure|ok)[\s:]/i.test(p)) return;
+    if (!/^[A-Za-z0-9 _\-:'().]+$/.test(p)) return;      // 태그로 볼 수 없는 문자 제외
+    if ((p.match(/\(/g) || []).length !== (p.match(/\)/g) || []).length) return;  // 괄호 짝 깨진 조각 제외
+    const key = p.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(p);
+  });
+  return out.join(", ");
+}
+
+function geminiErrorText(status, bodyText) {
+  if (status === 400 || status === 403) return "키가 올바르지 않거나 권한이 없어요 (" + status + ")";
+  if (status === 404) return "모델을 찾지 못했어요 (" + status + ")";
+  if (status === 429) return "무료 한도를 넘었어요 (" + status + ")";
+  const short = String(bodyText || "").replace(/\s+/g, " ").slice(0, 110);
+  return "Gemini 오류 " + status + (short ? " " + short : "");
+}
+
+async function geminiTranslateKo(raw, mode) {
+  const key = getGeminiKey();
+  if (!key) throw new Error("API 키 없음");
+  const baseText = geminiInstruction(mode) + raw;
+  let lastErr = null;
+  for (const model of GEMINI_MODELS) {
+    try {
+      // 2.5-flash는 기본 '생각' 토큰이 출력 한도를 먹어 빈 응답이 나기 쉬워서 끈다
+      const genCfg = { temperature: 0.15, topP: 0.9, maxOutputTokens: 800 };
+      if (model.indexOf("gemini-2.5") === 0) genCfg.thinkingConfig = { thinkingBudget: 0 };
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: baseText }] }],
+        generationConfig: genCfg
+      };
+      const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent?key=" + encodeURIComponent(key), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const bodyText = await res.text().catch(() => "");
+        const err = new Error(geminiErrorText(res.status, bodyText));
+        // 키 문제일 때만 다음 모델 시도를 중단한다(그 외 400은 모델 옵션 문제일 수 있음)
+        err.fatal = (res.status === 401 || res.status === 403 || (res.status === 400 && /api.?key/i.test(bodyText)));
+        throw err;
+      }
+      const data = await res.json();
+      const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
+      if (blockReason) throw new Error("안전 필터 차단(" + blockReason + ")");
+      const cand = data && data.candidates && data.candidates[0];
+      const parts = (cand && cand.content && cand.content.parts) || [];
+      const text = parts.map(p => (p && p.text) || "").join(" ").trim();
+      if (!text) throw new Error("빈 응답");
+      const tags = cleanGeminiTags(text);
+      if (!tags) throw new Error("태그 형식이 아니에요");
+      return { tags: tags, model: model };
+    } catch (e) {
+      lastErr = e;
+      if (e && e.fatal) break;   // 키 문제면 다음 모델도 실패하므로 즉시 중단
     }
-    return;
   }
-  if (targetEl) {
-    targetEl.value = result;
-  }
+  throw lastErr || new Error("Gemini 호출 실패");
+}
+
+function applyKoResult(inputEl, targetEl, result, saveAfter) {
+  if (targetEl) targetEl.value = result;
   if (saveAfter && typeof saveCharData === "function" && state.charIds.length === 1) {
     saveCharData();
     buildPrompt();
   }
-  if (statusEl) {
-    statusEl.style.display = "block";
-    statusEl.textContent = "변환 완료: " + result + (leftover ? "  (미매칭: " + leftover + ")" : "");
+}
+
+async function applyKoConvert(inputEl, targetEl, mode, statusEl, saveAfter) {
+  if (!inputEl) return;
+  const raw = (inputEl.value || "").trim();
+  if (!raw) { setKoStatus(statusEl, "한글 묘사를 먼저 적어 주세요.", true); return; }
+  if (inputEl.dataset && inputEl.dataset.koBusy === "1") return;
+  if (inputEl.dataset) inputEl.dataset.koBusy = "1";
+
+  const key = getGeminiKey();
+  const fallback = (reason) => {
+    const { result, leftover } = convertKoToDanbooru(raw, mode);
+    if (!result) {
+      setKoStatus(statusEl, (reason ? reason + " · " : "") + "매칭된 단어를 찾지 못했어요. 예: 긴 흑발, 빨간 눈, 흰 셔츠, 미니스커트", true);
+      return;
+    }
+    applyKoResult(inputEl, targetEl, result, saveAfter);
+    setKoStatus(statusEl, (reason ? "⚠️ " + reason + " → " : "") + "내장 사전 변환: " + result + (leftover ? "  (미매칭: " + leftover + ")" : ""), !!reason);
+  };
+
+  try {
+    if (!key) { fallback(""); return; }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { fallback("오프라인"); return; }
+    setKoStatus(statusEl, "✨ Gemini로 단부루 태그를 만드는 중…", false);
+    try {
+      const res = await geminiTranslateKo(raw, mode);
+      applyKoResult(inputEl, targetEl, res.tags, saveAfter);
+      setKoStatus(statusEl, "✨ Gemini(" + res.model + ") 변환: " + res.tags, false);
+    } catch (e) {
+      const msg = (e && e.message) ? e.message : "호출 실패";
+      fallback("Gemini 실패: " + msg);
+    }
+  } finally {
+    if (inputEl.dataset) inputEl.dataset.koBusy = "0";
   }
 }
 
-document.getElementById("koAppConvertBtn").onclick = () => {
-  const isSingle = state.charIds.length === 1;
-  applyKoConvert(
-    document.getElementById("koAppInput"),
-    isSingle ? document.getElementById("charAppearance") : null,
-    "app",
-    document.getElementById("koConvertStatus"),
-    isSingle
-  );
+(function initGeminiKeyUI() {
+  const input = document.getElementById("geminiKeyInput");
+  const saveBtn = document.getElementById("geminiKeySaveBtn");
+  const delBtn = document.getElementById("geminiKeyDeleteBtn");
+  if (saveBtn && input) {
+    saveBtn.onclick = () => {
+      const typed = (input.value || "").trim().replace(/[\s•…]/g, "");
+      const prev = getGeminiKey();
+      if (!typed) {
+        setGeminiKeyStatus("키를 입력해 주세요. (발급: aistudio.google.com/apikey)", true);
+        return;
+      }
+      const keyToSave = typed === maskGeminiKey(prev).replace(/[\s•…]/g, "") ? prev : typed;
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, keyToSave);
+      } catch (e) {
+        setGeminiKeyStatus("브라우저 저장 공간에 키를 저장하지 못했어요.", true);
+        return;
+      }
+      refreshGeminiKeyUI();
+    };
+  }
+  if (delBtn) {
+    delBtn.onclick = () => {
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+      if (input) input.value = "";
+      refreshGeminiKeyUI();
+    };
+  }
+  if (input) {
+    input.addEventListener("focus", () => { if (getGeminiKey()) input.value = ""; });
+    input.addEventListener("blur", () => refreshGeminiKeyUI());
+  }
+  refreshGeminiKeyUI();
+})();
+
+// 본문 캐릭터 카드의 한글 변환 박스는 커마 화면으로 옮겨서 제거했다 — 남은 모달/의상 패널용 바인딩만 연결한다
+const koModalStatus = () => document.getElementById("newCharKoStatus");
+const bindKoConvert = (btnId, inputId, targetId, mode, statusId, onEnter) => {
+  const btn = document.getElementById(btnId);
+  const input = document.getElementById(inputId);
+  if (!btn) return;
+  btn.onclick = () => {
+    applyKoConvert(document.getElementById(inputId), document.getElementById(targetId), mode, document.getElementById(statusId));
+  };
+  if (onEnter !== false && input) {
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); btn.click(); }
+    });
+  }
 };
-document.getElementById("koOutfitConvertBtn").onclick = () => {
-  const isSingle = state.charIds.length === 1;
-  applyKoConvert(
-    document.getElementById("koOutfitInput"),
-    isSingle ? document.getElementById("charOutfit") : null,
-    "outfit",
-    document.getElementById("koConvertStatus"),
-    isSingle
-  );
+bindKoConvert("newCharAppKoBtn", "newCharAppKo", "newCharApp", "app", "newCharKoStatus");
+bindKoConvert("newCharOutfitKoBtn", "newCharOutfitKo", "newCharOutfit", "outfit", "newCharKoStatus");
+bindKoConvert("newOutfitKoBtn", "newOutfitKo", "newOutfitTags", "outfit", "newOutfitKoStatus");
+bindKoConvert("editOutfitKoBtn", "editOutfitKo", "editOutfitTags", "outfit", "editOutfitKoStatus");
+
+// ===== 💡 묘사 도우미 (접이식 키워드 칩) =====
+const KO_HELPER_DATA = {
+  app: {
+    guide: "머리(길이·색·앞머리) → 눈(눈매·눈동자·화장) → 피부·체형 → 시그니처 1~2개",
+    chips: ["긴 생머리", "단발", "백발", "애쉬 그레이", "금발", "시스루 뱅", "날카로운 눈매", "처진 눈", "적안", "남색 눈", "눈 밑 점", "하얀 피부", "슬렌더", "글래머", "잘록한 허리", "안경", "초커"]
+  },
+  outfit: {
+    guide: "종류+핏 → 재질 → 노출·디테일 → 스타킹·신발 (색은 메인 1~2개만)",
+    chips: ["타이트한", "오버핏", "크롭탑", "블라우스", "미니스커트", "H라인 치마", "니트", "가죽", "레이스", "시스루", "오프숄더", "검은 스타킹", "망사 스타킹", "니삭스", "하이힐", "롱부츠", "맨발"]
+  }
 };
-document.getElementById("koAppInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); document.getElementById("koAppConvertBtn").click(); }
-});
-document.getElementById("koOutfitInput").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); document.getElementById("koOutfitConvertBtn").click(); }
-});
-document.getElementById("newCharAppKoBtn").onclick = () => {
-  applyKoConvert(document.getElementById("newCharAppKo"), document.getElementById("newCharApp"), "app");
+
+function mountKoHelpers() {
+  document.querySelectorAll(".ko-helper").forEach(box => {
+    const kind = box.dataset.kind === "outfit" ? "outfit" : "app";
+    const data = KO_HELPER_DATA[kind];
+    const target = document.getElementById(box.dataset.target || "");
+    box.innerHTML = "";
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "ko-helper-toggle";
+    toggle.textContent = "💡 도우미";
+    const body = document.createElement("div");
+    body.className = "ko-helper-body";
+    body.style.display = "none";
+    const guide = document.createElement("div");
+    guide.className = "ko-helper-guide";
+    guide.textContent = data.guide;
+    const chips = document.createElement("div");
+    chips.className = "ko-helper-chips";
+    data.chips.forEach(word => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "ko-helper-chip";
+      chip.textContent = word;
+      chip.onclick = () => {
+        if (!target) return;
+        const cur = (target.value || "").trim();
+        target.value = cur ? cur.replace(/[,\s]+$/, "") + ", " + word : word;
+        try { target.focus(); target.setSelectionRange(target.value.length, target.value.length); } catch (e) {}
+      };
+      chips.appendChild(chip);
+    });
+    body.appendChild(guide);
+    body.appendChild(chips);
+    toggle.onclick = () => {
+      const open = body.style.display === "none";
+      body.style.display = open ? "block" : "none";
+      box.classList.toggle("open", open);
+      toggle.textContent = open ? "💡 도우미 닫기" : "💡 도우미";
+    };
+    box.appendChild(toggle);
+    box.appendChild(body);
+  });
+}
+mountKoHelpers();
+
+
+// ===== 🎨 캐릭터 커마 (19슬롯 + 칸별 가중치) =====
+const CST_LOOK = [
+  { key: "age", title: "1. 연령 · 인상", multi: false, note: "인원 태그는 캐릭터 칸에 한 번만. 여러 명이면 2girls로 따로.", items: ["1girl", "young woman", "mature female", "milf", "cute", "cool beauty"] },
+  { key: "skin", title: "2. 피부 톤 · 질감", multi: false, note: "톤은 하나로 고정. glossy skin·sweat은 조명·상황과 함께 쓸 때만.", items: ["pale skin", "fair skin", "tanned skin", "dark skin", "freckles", "glossy skin", "sweat"] },
+  { key: "hairColor", title: "3. 머리 색", multi: false, note: "색은 하나만. 두 개면 머리끝·눈썹까지 섞여요.", items: ["black hair", "white hair", "ash grey hair", "silver hair", "blonde hair", "platinum blonde hair", "brown hair", "light brown hair", "dark blue hair", "blue hair", "red hair", "pink hair", "purple hair", "two-tone hair", "gradient hair"] },
+  { key: "hairLength", title: "4. 머리 길이", multi: false, note: "길이는 하나만. 컷과 같이 고르면 머리 형태가 고정돼요.", items: ["very short hair", "short hair", "medium hair", "long hair", "very long hair"] },
+  { key: "hairStyle", title: "5. 머리 컷 · 스타일", multi: true, note: "질감(straight/wavy/curly) 하나 + 묶은 머리 하나까지. 많이 넣으면 형태가 뭉개져요.", items: ["straight hair", "wavy hair", "curly hair", "asymmetrical bob", "wolf cut", "hime cut", "layered hair", "messy hair", "ponytail", "high ponytail", "twintails", "hair bun", "braid"] },
+  { key: "bangs", title: "6. 앞머리 · 옆머리 · 디테일", multi: true, note: "가르마·넘긴 머리·귀 뒤는 한두 개만. 여러 개면 이마 경계가 흐려져요.", items: ["blunt bangs", "swept bangs", "parted bangs", "no bangs", "sidelocks", "ahoge"] },
+  { key: "eyeColor", title: "7. 눈동자 색", multi: false, note: "오드아이는 색 두 개가 확실히 갈릴 때만.", items: ["red eyes", "blue eyes", "dark blue eyes", "light blue eyes", "green eyes", "yellow eyes", "golden eyes", "purple eyes", "black eyes", "brown eyes", "grey eyes", "heterochromia"] },
+  { key: "eyeShape", title: "8. 눈 크기 · 눈매", multi: true, note: "츠리메·타레메·지토메는 하나만. 두 개를 넣으면 눈매가 서로 잡아먹어요.", items: ["large eyes", "tsurime", "tareme", "jitome", "sanpaku", "half-closed eyes", "narrowed eyes"] },
+  { key: "eyeMakeup", title: "9. 눈 화장 · 속눈썹", multi: true, note: "아이라인·섀도는 1~2개. 다 넣으면 눈이 검게 뭉쳐요.", items: ["long eyelashes", "thick eyebrows", "eyeliner", "red eyeshadow", "dark eyeshadow", "bags under eyes"] },
+  { key: "facePoint", title: "10. 입술 · 얼굴 포인트", multi: true, note: "점·피어싱은 위치를 정확히. 액세서리는 2~3개까지.", items: ["red lips", "lipstick", "glossy lips", "parted lips", "mole under eye", "mole under mouth", "glasses", "round eyewear", "semi-rimless eyewear", "demon horns", "cat ears", "fox ears", "pointy ears"] },
+  { key: "body", title: "11. 전체 체형 · 골격", multi: true, note: "슬렌더일 때 feminine figure로 균형. 허리·골반·다리는 2~3개까지.", items: ["slender", "feminine figure", "curvy", "hourglass figure", "plump", "tall", "petite", "narrow waist", "wide hips", "thick thighs", "long legs", "abs"] },
+  { key: "breasts", title: "12. 가슴 크기 · 형태", multi: true, note: "크기는 하나만. natural breasts는 과장을 줄일 때.", items: ["flat chest", "small breasts", "medium breasts", "large breasts", "huge breasts", "gigantic breasts", "natural breasts", "mole on breast"] }
+];
+
+const CST_OUTFIT = [
+  { key: "top", title: "1. 상의", multi: false, note: "메인 상의 하나. 원피스와 같이 고르면 옷이 겹쳐 보여요.", items: ["shirt", "dress shirt", "blouse", "t-shirt", "crop top", "sweater", "turtleneck", "hoodie", "tank top", "camisole", "bra"] },
+  { key: "bottom", title: "2. 하의", multi: false, note: "하의 하나. 원피스를 골랐다면 비워 두세요.", items: ["miniskirt", "microskirt", "pencil skirt", "pleated skirt", "long skirt", "shorts", "short shorts", "jeans", "slacks", "leggings", "panties", "thong"] },
+  { key: "dress", title: "3. 원피스 · 세트", multi: false, note: "원피스·코스튬은 하나만. 상의/하의와 중복되면 옷이 뒤엉켜요.", items: ["dress", "corset dress", "sweater dress", "slip dress", "evening dress", "office lady", "school uniform", "serafuku", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit"] },
+  { key: "outer", title: "4. 아우터", multi: false, note: "아우터 하나. open jacket은 안이 보이게 하고 싶을 때.", items: ["jacket", "leather jacket", "blazer", "cardigan", "coat", "trench coat", "fur coat", "open jacket"] },
+  { key: "fit", title: "5. 핏 · 재질 · 노출", multi: true, note: "핏·재질·노출 합쳐 2~3개까지. 오버핏+tight는 서로 상쇄돼요.", items: ["tight", "oversized", "see-through", "lace", "leather", "latex", "silk", "knitted", "off shoulder", "cleavage", "midriff", "slit", "zipper", "unzipped", "unbuttoned", "lace-up"] },
+  { key: "legwear", title: "6. 스타킹 · 양말", multi: true, note: "검스는 얇은 것/불투명/망사 중 하나만. 두 개면 짜임이 뭉개져요.", items: ["sheer black pantyhose", "black pantyhose", "pantyhose", "fishnets", "thighhighs", "black thighhighs", "white thighhighs", "kneehighs", "socks", "garter belt"] },
+  { key: "shoes", title: "7. 신발 · 장신구", multi: true, note: "신발 하나 + 장신구 1~2개. 맨발이면 신발은 비우세요.", items: ["high heels", "stiletto heels", "knee boots", "sneakers", "loafers", "barefoot", "choker", "leather choker", "necklace", "earrings", "belt", "gloves"] }
+];
+
+// 🛡️ 19금 필터 ON 시 숨길 성인 의상·속옷 태그
+const CST_SAFE_HIDDEN = new Set(["microskirt", "panties", "thong", "bra", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit", "garter belt", "cleavage"]);
+// 커마 '추가 태그'나 사진·Gemini 결과에 성인 태그가 섞여 들어와도 19금 필터에서는 출력하지 않는다
+const CST_ADULT_HIDDEN = new Set([
+  "penis", "pussy", "anus", "anal", "sex", "vaginal", "penetration", "nipple", "nipples", "areola",
+  "cum", "semen", "ejaculation", "facial", "creampie", "cum in pussy", "cum overflow", "cum drip", "cum string",
+  "cum on breasts", "cum on face", "cum in mouth", "cum on body", "cum on hands", "spread pussy", "spreading pussy",
+  "pussy juice", "dildo", "sex toy", "vibrator", "fuck", "fucking", "bare breasts", "topless", "nude", "naked",
+  "no bra", "no panties", "underboob", "sideboob", "cock", "dick"
+]);
+function cstTagHidden(tag) {
+  if (!state || !state.safeMode) return false;
+  const key = String(tag || "").trim().toLowerCase();
+  if (!key) return false;
+  if (CST_SAFE_HIDDEN.has(key) || CST_ADULT_HIDDEN.has(key)) return true;
+  return /(^|\s)(penis|pussy|anus|anal|sex|vaginal|penetration|nipples?|areola|cum|cumshot|semen|ejaculation|dildo|nude|naked|cock|dick)(\s|$)/.test(key);
+}
+
+const CST_WARN_AT = { look: 16, outfit: 11 };
+let cstSel = { look: {}, outfit: {} };
+let cstW = {};                 // 칸(슬롯) 단위 가중치
+let cstTagW = {};              // 개별 태그 가중치 (키: 소문자 순수 태그명) — 칸 가중치보다 우선
+let cstExtra = { look: [], outfit: [] };   // 19칸에 없는 세부 태그(추가 태그)
+let cstOpen = {};
+let cstReady = false;
+
+function cstGroups(kind) { return kind === "look" ? CST_LOOK : CST_OUTFIT; }
+function cstEnsure(kind) {
+  cstSel[kind] = cstSel[kind] || {};
+  cstGroups(kind).forEach(slot => {
+    if (!cstSel[kind][slot.key]) cstSel[kind][slot.key] = new Set();
+    if (!cstW[slot.key]) cstW[slot.key] = "1.0";
+  });
+}
+function cstAllTags(kind) {
+  const out = new Set();
+  cstGroups(kind).forEach(slot => slot.items.forEach(t => out.add(t)));
+  return out;
+}
+function cstSave() {
+  try {
+    const data = { w: cstW, tw: cstTagW, extra: { look: cstExtra.look, outfit: cstExtra.outfit }, sel: { look: {}, outfit: {} } };
+    ["look", "outfit"].forEach(kind => {
+      Object.keys(cstSel[kind]).forEach(k => { data.sel[kind][k] = [...cstSel[kind][k]]; });
+    });
+    localStorage.setItem("pixai_cst", JSON.stringify(data));
+  } catch (e) {}
+}
+function cstLoad() {
+  try {
+    const data = JSON.parse(localStorage.getItem("pixai_cst") || "null");
+    if (!data) return;
+    if (data.w && typeof data.w === "object") {
+      Object.keys(data.w).forEach(k => { if (typeof data.w[k] === "string") cstW[k] = data.w[k]; });
+    }
+    if (data.tw && typeof data.tw === "object") {
+      Object.keys(data.tw).forEach(k => { if (typeof data.tw[k] === "string") cstTagW[String(k).toLowerCase()] = data.tw[k]; });
+    }
+    if (data.extra && typeof data.extra === "object") {
+      ["look", "outfit"].forEach(kind => {
+        const arr = Array.isArray(data.extra[kind]) ? data.extra[kind] : [];
+        cstExtra[kind] = arr.filter(t => typeof t === "string" && t.trim()).map(t => t.trim());
+      });
+    }
+    ["look", "outfit"].forEach(kind => {
+      const valid = cstAllTags(kind);
+      const src = (data.sel && data.sel[kind]) || {};
+      Object.keys(src).forEach(slotKey => {
+        const arr = Array.isArray(src[slotKey]) ? src[slotKey] : [];
+        const set = new Set(arr.filter(t => valid.has(t)));
+        if (!cstSel[kind][slotKey]) cstSel[kind][slotKey] = new Set();
+        cstSel[kind][slotKey] = set;
+      });
+    });
+  } catch (e) {}
+}
+
+function cstDrawSlot(kind, slot) {
+  const wrap = document.getElementById("cst-" + kind + "-" + slot.key);
+  if (!wrap) return;
+  const sel = cstSel[kind][slot.key] || new Set();
+  const open = !!cstOpen[slot.key];
+  wrap.innerHTML = "";
+
+  const head = document.createElement("div");
+  head.className = "cst-head";
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "cst-toggle";
+  const caret = document.createElement("span");
+  caret.className = "cst-caret";
+  caret.textContent = open ? "▼" : "▶";
+  toggle.appendChild(caret);
+  toggle.appendChild(document.createTextNode(slot.title));
+  if (slot.multi) {
+    const badge = document.createElement("span");
+    badge.className = "cst-multi";
+    badge.textContent = "복수";
+    toggle.appendChild(badge);
+  }
+  toggle.onclick = () => { cstOpen[slot.key] = !cstOpen[slot.key]; cstDrawSlot(kind, slot); };
+  head.appendChild(toggle);
+
+  const wseg = document.createElement("div");
+  wseg.className = "cst-wseg";
+  ["1.0", "1.1", "1.2", "1.3"].forEach(w => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = w;
+    b.className = (cstW[slot.key] || "1.0") === w ? "active" : "";
+    b.setAttribute("aria-label", slot.title + " 가중치 " + w);
+    b.onclick = () => {
+      cstW[slot.key] = w;
+      const set = cstSel[kind][slot.key] || new Set();
+      set.forEach(tg => { delete cstTagW[tg.toLowerCase()]; });
+      cstDrawSlot(kind, slot);
+      cstUpdateOutput();
+    };
+    wseg.appendChild(b);
+  });
+  head.appendChild(wseg);
+
+  const picked = document.createElement("div");
+  picked.className = "cst-picked" + (sel.size ? " on" : "");
+  picked.textContent = sel.size ? [...sel].join(", ") : "선택 없음";
+  head.appendChild(picked);
+  wrap.appendChild(head);
+
+  if (!open) return;
+
+  const body = document.createElement("div");
+  body.className = "cst-body";
+  if (slot.note) {
+    const note = document.createElement("div");
+    note.className = "cst-slot-note";
+    note.textContent = slot.note;
+    body.appendChild(note);
+  }
+  const chips = document.createElement("div");
+  chips.className = "chips cst-chips";
+  slot.items.forEach(tag => {
+    if (state.safeMode && CST_SAFE_HIDDEN.has(tag)) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (sel.has(tag) ? " active" : "");
+    b.textContent = tag;
+    b.onclick = () => {
+      if (!cstSel[kind][slot.key]) cstSel[kind][slot.key] = new Set();
+      const set = cstSel[kind][slot.key];
+      if (set.has(tag)) set.delete(tag);
+      else {
+        if (!slot.multi && set.size) set.clear();
+        set.add(tag);
+      }
+      delete cstTagW[tag.toLowerCase()];
+      cstDrawSlot(kind, slot);
+      cstUpdateOutput();
+    };
+    chips.appendChild(b);
+  });
+  body.appendChild(chips);
+  wrap.appendChild(body);
+}
+
+function cstBuildUI() {
+  const hosts = { look: document.getElementById("cstSlotsLook"), outfit: document.getElementById("cstSlotsOutfit") };
+  ["look", "outfit"].forEach(kind => {
+    const host = hosts[kind];
+    if (!host) return;
+    host.innerHTML = "";
+    cstGroups(kind).forEach(slot => {
+      const wrap = document.createElement("div");
+      wrap.className = "cst-slot";
+      wrap.id = "cst-" + kind + "-" + slot.key;
+      host.appendChild(wrap);
+      cstDrawSlot(kind, slot);
+    });
+  });
+}
+
+// 조립 우선순위: 중요한 부위가 앞으로. 가중치가 높은 칸은 전역에서 더 앞으로 끌어올린다.
+const CST_PRIORITY = {
+  look: ["age", "hairColor", "hairLength", "hairStyle", "eyeColor", "eyeShape", "facePoint", "breasts", "body", "bangs", "skin", "eyeMakeup"],
+  outfit: ["dress", "top", "bottom", "fit", "outer", "legwear", "shoes"]
 };
-document.getElementById("newCharOutfitKoBtn").onclick = () => {
-  applyKoConvert(document.getElementById("newCharOutfitKo"), document.getElementById("newCharOutfit"), "outfit");
-};
-document.getElementById("newOutfitKoBtn").onclick = () => {
-  applyKoConvert(document.getElementById("newOutfitKo"), document.getElementById("newOutfitTags"), "outfit");
-};
-document.getElementById("editOutfitKoBtn").onclick = () => {
-  applyKoConvert(document.getElementById("editOutfitKo"), document.getElementById("editOutfitTags"), "outfit");
-};
+
+function cstBuildTags(kind) {
+  const order = CST_PRIORITY[kind] || [];
+  const rows = [];
+  let idx = 0;
+  const rankOf = (w) => parseInt(String(w).replace(".", ""), 10) || 10;
+  cstGroups(kind).forEach(slot => {
+    const sel = cstSel[kind][slot.key];
+    if (!sel || !sel.size) return;
+    const slotW = cstW[slot.key] || "1.0";
+    const prio = order.indexOf(slot.key);
+    slot.items.forEach(tag => {
+      if (!sel.has(tag)) return;
+      if (cstTagHidden(tag)) return;
+      // 개별 태그 가중치가 있으면 그게 칸 가중치보다 우선
+      const w = cstTagW[tag.toLowerCase()] || slotW;
+      rows.push({ tag: tag, w: w, wRank: rankOf(w), prio: prio < 0 ? 99 : prio, pin: slot.key === "age" ? 0 : 1, extra: false, idx: idx++ });
+    });
+  });
+  // 19칸에 없는 세부 태그도 버리지 않고 추가 태그로 합친다
+  (cstExtra[kind] || []).forEach(tag => {
+    const key = String(tag).toLowerCase();
+    if (cstTagHidden(key)) return;
+    const inSlot = cstGroups(kind).some(slot => (cstSel[kind][slot.key] || new Set()).has(tag));
+    if (inSlot) return;
+    const w = cstTagW[key] || "1.0";
+    rows.push({ tag: tag, w: w, wRank: rankOf(w), prio: 90, pin: 1, extra: true, idx: idx++ });
+  });
+  // 인물 태그(age)는 항상 맨 앞 → 가중치 높은 순 → 부위 우선순위 → 선택 순서
+  rows.sort((a, b) => (a.pin - b.pin) || (b.wRank - a.wRank) || (a.prio - b.prio) || (a.idx - b.idx));
+  const parts = rows.map(r => (r.w === "1.0" ? r.tag : "(" + r.tag + ":" + r.w + ")"));
+  return { text: parts.join(", "), count: parts.length, rows: rows };
+}
+
+// 이 태그 하나에 실제로 적용될 가중치
+function cstTagWeightOf(kind, tag) {
+  const key = String(tag).toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(cstTagW, key)) return cstTagW[key];
+  const slot = cstGroups(kind).find(s => s.items.some(it => it.toLowerCase() === key));
+  return (slot && cstW[slot.key]) || "1.0";
+}
+
+// 결과 태그 칩 원터치 1.0 ↔ 1.2
+function cstToggleTagW(kind, tag) {
+  const key = String(tag).toLowerCase();
+  const cur = parseFloat(cstTagWeightOf(kind, tag)) || 1.0;
+  cstTagW[key] = cur >= 1.2 ? "1.0" : "1.2";
+  cstUpdateOutput();
+  cstStatus((cstTagW[key] === "1.2" ? "✨ 강조 " : "기본 ") + "'" + tag + "' → " + cstTagW[key] + (cstTagW[key] === "1.2" ? " · 다시 누르면 해제" : ""), false);
+}
+
+function cstRenderChips(kind, rows) {
+  const host = document.getElementById(kind === "look" ? "cstLookChips" : "cstOutfitChips");
+  if (!host) return;
+  host.innerHTML = "";
+  if (!rows || !rows.length) { host.style.display = "none"; return; }
+  host.style.display = "flex";
+  rows.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button";
+    const hot = (parseFloat(r.w) || 1) >= 1.2;
+    b.className = "cst-tagchip" + (hot ? " hot" : "") + (r.extra ? " extra" : "");
+    b.textContent = r.tag + (hot ? " :" + r.w : "");
+    b.title = hot ? "누르면 이 태그만 강조 해제(1.0)" : "누르면 이 태그만 강조(1.2)";
+    b.onclick = () => cstToggleTagW(kind, r.tag);
+    host.appendChild(b);
+  });
+}
+
+// Gemini/사전이 준 태그 문자열 → [{tag, w}] (가중치 괄호 보존)
+function cstParseTagList(text) {
+  return String(text || "").split(",").map(t => t.trim()).filter(Boolean).map(raw => {
+    const norm = (v) => {
+      const n = parseFloat(v);
+      if (!isFinite(n) || n <= 0) return "1.0";
+      return String(Math.round(n * 100) / 100);
+    };
+    const m = raw.match(/^\((.+?)(?::\s*([0-9.]+))?\s*\)$/);
+    if (m) return { tag: m[1].trim(), w: norm(m[2] || "1.2") };   // 숫자 없는 괄호는 강조로 본다
+    const n = raw.match(/^(.+?):\s*([0-9.]+)$/);
+    if (n) return { tag: n[1].replace(/^\(+|\)+$/g, "").trim(), w: norm(n[2]) };
+    return { tag: raw.replace(/^\(+|\)+$/g, "").trim(), w: "1.0" };
+  }).filter(x => x.tag && /[A-Za-z]/.test(x.tag));
+}
+
+// 태그 문자열을 19칸에 매칭하고, 남은 세부 태그는 추가 태그로 유지
+function cstApplyTagList(kind, text, defer) {
+  let matched = 0;
+  let extras = 0;
+  const unmatched = [];
+  const groups = cstGroups(kind);
+  if (!cstExtra[kind]) cstExtra[kind] = [];
+  const list = cstExtra[kind];
+  // 같은 태그가 여러 번 오면 가장 높은 가중치 하나만
+  const byKey = new Map();
+  cstParseTagList(text).forEach(it => {
+    const k = it.tag.toLowerCase();
+    const prev = byKey.get(k);
+    if (!prev || (parseFloat(it.w) || 1) > (parseFloat(prev.w) || 1)) byKey.set(k, it);
+  });
+  byKey.forEach(item => {
+    const key = item.tag.toLowerCase();
+    const wNum = parseFloat(item.w) || 1.0;
+    let hitSlot = null, hitTag = null;
+    for (const slot of groups) {
+      const it = slot.items.find(v => v.toLowerCase() === key);
+      if (it) { hitSlot = slot; hitTag = it; break; }
+    }
+    if (hitSlot) {
+      if (state.safeMode && CST_SAFE_HIDDEN.has(hitTag)) return;
+      if (!cstSel[kind][hitSlot.key]) cstSel[kind][hitSlot.key] = new Set();
+      const set = cstSel[kind][hitSlot.key];
+      if (!hitSlot.multi && set.size && !set.has(hitTag)) set.clear();
+      set.add(hitTag);
+      if (wNum > (parseFloat(cstW[hitSlot.key] || "1.0") || 1.0)) cstW[hitSlot.key] = item.w;
+      if (wNum !== 1.0) cstTagW[key] = item.w;
+      matched++;
+      return;
+    }
+    // 칸에 없는 세부 태그 → 추가 태그로 보존
+    if (!list.some(v => v.toLowerCase() === key)) list.push(item.tag);
+    if (wNum !== 1.0) cstTagW[key] = item.w;
+    unmatched.push(item.tag);
+    extras++;
+  });
+  if (!defer) {
+    cstBuildUI();
+    cstUpdateOutput();
+  }
+  return { matched: matched, extras: extras, unmatched: unmatched };
+}
+
+// 커마 화면: 한글 자연어 → Gemini → 19칸 자동 매칭 + 세부 태그 합치기
+async function cstKoRun(kind) {
+  const isLook = kind === "look";
+  const input = document.getElementById(isLook ? "cstKoAppInput" : "cstKoOutfitInput");
+  const status = document.getElementById(isLook ? "cstKoAppStatus" : "cstKoOutfitStatus");
+  if (!input) return;
+  const raw = (input.value || "").trim();
+  if (!raw) { setKoStatus(status, "한글 묘사를 먼저 적어 주세요.", true); return; }
+  if (input.dataset && input.dataset.koBusy === "1") return;
+  if (input.dataset) input.dataset.koBusy = "1";
+  const mode = isLook ? "app" : "outfit";
+  const apply = (tags, label, isErr) => {
+    const r = cstApplyTagList(kind, tags);
+    const parts = [];
+    if (r.matched) parts.push("칸 " + r.matched + "개 채움");
+    if (r.extras) parts.push("세부 태그 " + r.extras + "개 추가");
+    if (!parts.length) { setKoStatus(status, (label ? label + " · " : "") + "매칭되는 태그를 찾지 못했어요.", true); return; }
+    setKoStatus(status, (label ? label + " — " : "") + parts.join(" · "), !!isErr);
+  };
+  const fallback = (reason) => {
+    const { result, leftover } = convertKoToDanbooru(raw, mode);
+    if (!result) {
+      setKoStatus(status, (reason ? "⚠️ " + reason + " · " : "") + "매칭된 단어를 찾지 못했어요. 예: 금발, 긴 생머리, 적안, 미니스커트", true);
+      return;
+    }
+    apply(result, (reason ? "⚠️ " + reason + " → 내장 사전" : "내장 사전 변환") + (leftover ? " (미매칭: " + leftover + ")" : ""), !!reason);
+  };
+  try {
+    const key = getGeminiKey();
+    if (!key) { fallback(""); return; }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { fallback("오프라인"); return; }
+    setKoStatus(status, "✨ Gemini로 태그를 만드는 중…", false);
+    try {
+      const res = await geminiTranslateKo(raw, mode);
+      apply(res.tags, "✨ Gemini(" + res.model + ")", false);
+    } catch (e) {
+      fallback("Gemini 실패: " + ((e && e.message) ? e.message : "호출 실패"));
+    }
+  } finally {
+    if (input.dataset) input.dataset.koBusy = "0";
+  }
+}
+
+function cstSetText(id, val) {
+  const el = document.getElementById(id);
+  if (el && el.value !== val) el.value = val;
+}
+function cstStatus(msg, isErr) {
+  const el = document.getElementById("cstStatus");
+  if (!el) return;
+  el.style.display = msg ? "block" : "none";
+  el.style.color = isErr ? "#dc2626" : "var(--ok)";
+  el.textContent = msg || "";
+}
+
+function cstUpdateOutput() {
+  const look = cstBuildTags("look");
+  const outfit = cstBuildTags("outfit");
+  cstSetText("cstLookOut", look.text);
+  cstSetText("cstOutfitOut", outfit.text);
+  cstRenderChips("look", look.rows);
+  cstRenderChips("outfit", outfit.rows);
+  const lc = document.getElementById("cstLookCount");
+  const oc = document.getElementById("cstOutfitCount");
+  if (lc) { lc.textContent = look.count; lc.style.color = look.count >= CST_WARN_AT.look ? "#dc2626" : ""; }
+  if (oc) { oc.textContent = outfit.count; oc.style.color = outfit.count >= CST_WARN_AT.outfit ? "#dc2626" : ""; }
+  const warn = document.getElementById("cstWarn");
+  if (warn) {
+    const msg = [];
+    if (look.count >= CST_WARN_AT.look) msg.push("외모 " + look.count + "개");
+    if (outfit.count >= CST_WARN_AT.outfit) msg.push("의상 " + outfit.count + "개");
+    warn.style.display = msg.length ? "block" : "none";
+    warn.textContent = msg.length ? "⚠️ 태그가 많으면 뒤쪽 디테일이 뭉개지거나 색이 섞일 수 있어요. (" + msg.join(" · ") + ")" : "";
+  }
+  cstSave();
+}
+
+function cstRandomize() {
+  const pick = (arr, n) => {
+    const copy = arr.slice();
+    const out = [];
+    for (let i = 0; i < n && copy.length; i++) {
+      out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+    }
+    return out;
+  };
+  const plan = {
+    look: { age: 1, skin: 1, hairColor: 1, hairLength: 1, hairStyle: 2, bangs: 1, eyeColor: 1, eyeShape: 1, eyeMakeup: 1, facePoint: 2, body: 2, breasts: 1 },
+    outfit: { top: 1, bottom: 1, dress: 0, outer: 0, fit: 2, legwear: 1, shoes: 2 }
+  };
+  ["look", "outfit"].forEach(kind => {
+    const keys = Object.keys(cstSel[kind]);
+    keys.forEach(k => { cstSel[kind][k] = new Set(); });
+    cstExtra[kind] = [];
+    cstTagW = {};
+    cstGroups(kind).forEach(slot => { cstW[slot.key] = "1.0"; });
+    cstGroups(kind).forEach(slot => {
+      let n = plan[kind][slot.key] || 0;
+      if (!n) return;
+      let pool = slot.items.filter(t => !(state.safeMode && CST_SAFE_HIDDEN.has(t)));
+      if (!pool.length) return;
+      if (kind === "outfit" && (slot.key === "top" || slot.key === "bottom") && Math.random() < 0.25) {
+        // 가끔 원피스 세트로 대체
+        if (slot.key === "top" && Math.random() < 0.5) n = 0;
+      }
+      if (n) cstSel[kind][slot.key] = new Set(pick(pool, n));
+    });
+  });
+  // 원피스를 고른 경우 상의/하의 정리
+  const dressSel = cstSel.outfit.dress;
+  if (dressSel && dressSel.size) {
+    const dress = [...dressSel][0];
+    if (["dress", "corset dress", "sweater dress", "slip dress", "evening dress", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit", "school uniform", "serafuku", "office lady"].includes(dress)) {
+      if (Math.random() < 0.6) { cstSel.outfit.top = new Set(); cstSel.outfit.bottom = new Set(); }
+    }
+  }
+  cstBuildUI();
+  cstUpdateOutput();
+  cstStatus("🎲 랜덤 커마를 뽑았어요. 마음에 안 드는 칸은 눌러서 바꾸세요.", false);
+  const sum = document.getElementById("cstSummary");
+  if (sum && sum.scrollIntoView) sum.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function cstCopy(text, label) {
+  if (!text) { cstStatus("복사할 태그가 없어요. 칸을 먼저 골라 주세요.", true); return; }
+  const done = (ok) => cstStatus(ok ? "📋 " + label + " 태그를 복사했어요." : "복사가 막혔어요. 결과창을 길게 눌러 직접 복사해 주세요.", !ok);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(cstLegacyCopy(text)));
+  } else {
+    done(cstLegacyCopy(text));
+  }
+}
+
+function cstLegacyCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+function cstFillNewChar() {
+  const look = cstBuildTags("look");
+  const outfit = cstBuildTags("outfit");
+  if (!look.text && !outfit.text) { cstStatus("칸을 먼저 골라 주세요.", true); return; }
+  const app = document.getElementById("newCharApp");
+  const out = document.getElementById("newCharOutfit");
+  const appKo = document.getElementById("newCharAppKo");
+  const outKo = document.getElementById("newCharOutfitKo");
+  if (appKo) appKo.value = "";
+  if (outKo) outKo.value = "";
+  if (app) app.value = look.text;
+  if (out) out.value = outfit.text;
+  switchMainView("studio");
+  const box = document.getElementById("addCharBox");
+  if (box) box.style.display = "block";
+  closeWorkDrawer();
+  if (box && box.scrollIntoView) setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+
+// 🛡️ 19금 필터가 바뀌면 성인 의상 선택을 정리하고 칸을 다시 그린다
+function cstOnSafeModeChange() {
+  if (!cstReady) return;
+  ["look", "outfit"].forEach(kind => {
+    cstGroups(kind).forEach(slot => {
+      const set = cstSel[kind][slot.key];
+      if (!set) return;
+      [...set].forEach(t => { if (state.safeMode && CST_SAFE_HIDDEN.has(t)) set.delete(t); });
+    });
+  });
+  cstBuildUI();
+  cstUpdateOutput();
+}
+
+
+// ===== 📷 사진으로 외모·의상 태그 추출 (Gemini 비전) =====
+function photoStatus(id, msg, isErr) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = msg ? "block" : "none";
+  el.style.color = isErr ? "#dc2626" : "var(--ok)";
+  el.textContent = msg || "";
+}
+
+// 긴 변 1024px 이하 JPEG(0.85) base64로 축소
+function photoToBase64(file, canvasEl) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("이미지를 읽지 못했어요"));
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("이미지 형식을 열 수 없어요"));
+      img.onload = () => {
+        const MAX = 1024;
+        const w0 = img.naturalWidth || img.width;
+        const h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0) { reject(new Error("이미지 크기를 알 수 없어요")); return; }
+        const sc = Math.min(1, MAX / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * sc));
+        const h = Math.max(1, Math.round(h0 * sc));
+        const cvs = canvasEl || document.createElement("canvas");
+        cvs.width = w;
+        cvs.height = h;
+        const ctx = cvs.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          const dataUrl = cvs.toDataURL("image/jpeg", 0.85);
+          resolve({ data: dataUrl.split(",")[1] || "", mime: "image/jpeg", w: w, h: h });
+        } catch (e) {
+          reject(new Error("이미지를 변환하지 못했어요"));
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function photoInstruction() {
+  return [
+    "너는 애니메이션 캐릭터 이미지를 보고 Danbooru 태그를 뽑는 도구다.",
+    "첨부한 이미지 속 캐릭터(가장 큰 인물 1명)의 외모와 의상을 분석해라.",
+    "출력은 아래 JSON 하나만. 설명·마크다운·코드블록 금지.",
+    '{"appearance": "...", "outfit": "..."}',
+    "appearance: 인물 수(1girl 등), 머리 색·길이·컷·앞/옆머리, 눈동자 색·눈매·눈 화장, 피부·체형·시그니처 특징. 영어 태그 10~15개를 쉼표로.",
+    "outfit: 상의·하의·원피스, 재질·핏·노출·디테일, 스타킹·양말, 신발·장신구. 영어 태그 6~10개를 쉼표로.",
+    "- 태그는 소문자 영어 Danbooru 태그만. 한글·문장·설명 금지.",
+    "- 보이지 않는 것은 지어내지 마라. 배경·조명·화풍·손가락 디테일 태그는 넣지 마라.",
+    "- 색 단어는 꼭 필요한 곳에만(머리색 1개, 눈색 1개). 다른 부위 색이 머리색을 오염시키지 않게 주의.",
+    "- 아주 중요한 특징 1~2개만 (tag:1.1)~(tag:1.2) 가중치를 붙여도 된다.",
+    "- 노골적인 성기 노출 이미지면 분석하지 말고 {\"appearance\":\"\",\"outfit\":\"\"} 대신 {\"error\":\"blocked\"}만 출력."
+  ].join("\n");
+}
+
+function photoParseJson(text) {
+  let t = String(text || "").replace(/```[a-zA-Z]*/g, " ").replace(/```/g, " ").trim();
+  const i = t.indexOf("{");
+  const j = t.lastIndexOf("}");
+  if (i >= 0 && j > i) t = t.slice(i, j + 1);
+  try {
+    const obj = JSON.parse(t);
+    if (obj && typeof obj === "object") {
+      return {
+        appearance: typeof obj.appearance === "string" ? obj.appearance : "",
+        outfit: typeof obj.outfit === "string" ? obj.outfit : "",
+        error: obj.error ? String(obj.error) : ""
+      };
+    }
+  } catch (e) {}
+  return { appearance: "", outfit: "", error: "parse" };
+}
+
+async function photoExtractWithGemini(b64, mime, model) {
+  const key = getGeminiKey();
+  if (!key) throw new Error("no_key");
+  const genCfg = { temperature: 0.1, topP: 0.9, maxOutputTokens: 900 };
+  if (model.indexOf("gemini-2.5") === 0) genCfg.thinkingConfig = { thinkingBudget: 0 };
+  const payload = {
+    contents: [{
+      role: "user",
+      parts: [
+        { text: photoInstruction() },
+        { inline_data: { mime_type: mime || "image/jpeg", data: b64 } }
+      ]
+    }],
+    generationConfig: genCfg
+  };
+  const res = await fetch(GEMINI_ENDPOINT + model + ":generateContent?key=" + encodeURIComponent(key), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) {
+    const bodyText = await res.text().catch(() => "");
+    const err = new Error(geminiErrorText(res.status, bodyText));
+    err.fatal = (res.status === 401 || res.status === 403 || (res.status === 400 && /api.?key/i.test(bodyText)));
+    throw err;
+  }
+  const data = await res.json();
+  if (data && data.promptFeedback && data.promptFeedback.blockReason) {
+    const e = new Error("blocked");
+    e.blocked = true;
+    throw e;
+  }
+  const cand = data && data.candidates && data.candidates[0];
+  if (cand && cand.finishReason && cand.finishReason !== "STOP" && !(cand.content && cand.content.parts)) {
+    const e = new Error("blocked");
+    e.blocked = true;
+    throw e;
+  }
+  const parts = (cand && cand.content && cand.content.parts) || [];
+  const text = parts.map(p => (p && p.text) || "").join(" ").trim();
+  if (!text) throw new Error("empty");
+  return photoParseJson(text);
+}
+
+async function photoExtractRun(btn, input, canvas, statusId, mode) {
+  const key = getGeminiKey();
+  if (!key) {
+    photoStatus(statusId, "먼저 Gemini API 키를 등록해 주세요. ☰ 메뉴 → ✨ Gemini 번역기에서 무료 키를 붙여넣으면 돼요.", true);
+    openWorkDrawer();
+    const ki = document.getElementById("geminiKeyInput");
+    if (ki) setTimeout(() => { try { ki.focus(); } catch (e) {} }, 120);
+    return;
+  }
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "📷 분석 중…"; }
+  photoStatus(statusId, "사진을 줄여서 Gemini에 보내는 중…", false);
+  try {
+    const file = input.files && input.files[0];
+    if (!file) { photoStatus(statusId, "사진을 선택해 주세요.", true); return; }
+    photoStatus(statusId, "사진을 준비하는 중…", false);
+    const img = await photoToBase64(file, canvas);
+    let out = null, used = "";
+    let lastErr = null;
+    photoStatus(statusId, "✨ Gemini가 외모·의상을 읽는 중…", false);
+    for (const model of GEMINI_MODELS) {
+      try {
+        out = await photoExtractWithGemini(img.data, img.mime, model);
+        used = model;
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (e && (e.fatal || e.blocked)) break;
+      }
+    }
+    if (!out) {
+      if (lastErr && lastErr.blocked) {
+        photoStatus(statusId, "⛔ 안전 필터로 차단됐어요. 노골적인 노출 사진은 분석할 수 없어요. 다른 사진으로 시도해 주세요.", true);
+      } else if (lastErr && lastErr.message === "no_key") {
+        photoStatus(statusId, "먼저 Gemini API 키를 등록해 주세요.", true);
+      } else {
+        photoStatus(statusId, "네트워크·키 오류로 분석하지 못했어요: " + ((lastErr && lastErr.message) || "알 수 없는 오류"), true);
+      }
+      return;
+    }
+    if (out.error === "blocked") {
+      photoStatus(statusId, "⛔ 안전 필터로 차단됐어요. 노골적인 노출 사진은 분석할 수 없어요.", true);
+      return;
+    }
+    if (out.error === "parse") {
+      photoStatus(statusId, "Gemini 응답을 해석하지 못했어요. 다시 시도해 주세요.", true);
+      return;
+    }
+    if (!out.appearance && !out.outfit) {
+      photoStatus(statusId, "사진에서 외모·의상 태그를 찾지 못했어요. 얼굴과 옷이 잘 보이는 사진으로 시도해 보세요.", true);
+      return;
+    }
+    if (mode === "cst") {
+      const applied = cstApplyPhotoTags(out.appearance, out.outfit);
+      photoStatus(statusId, "✅ " + used + "로 추출 완료 — 칸 " + applied.matched + "개에 채웠어요."
+        + (applied.extras ? " (칸에 없는 세부 태그 " + applied.extras + "개는 결과에 함께 합쳤어요)" : ""), false);
+      if (applied.matched) {
+        const sum = document.getElementById("cstSummary");
+        if (sum && sum.scrollIntoView) setTimeout(() => sum.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+      }
+      return;
+    }
+    const appEl = document.getElementById("newCharApp");
+    const outEl = document.getElementById("newCharOutfit");
+    if (appEl) appEl.value = out.appearance;
+    if (outEl) outEl.value = out.outfit;
+    const box = document.getElementById("addCharBox");
+    if (box) box.style.display = "block";
+    photoStatus(statusId, "✅ " + used + " 추출 완료 — 외모 " + photoCountTags(out.appearance) + "개 · 의상 "
+      + photoCountTags(out.outfit) + "개를 채웠어요. 필요 없는 태그는 지워 주세요.", false);
+  } catch (e) {
+    photoStatus(statusId, "오류: " + ((e && e.message) || "알 수 없는 오류"), true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    if (input) input.value = "";
+  }
+}
+
+function photoCountTags(text) {
+  return String(text || "").split(",").map(t => t.trim()).filter(Boolean).length;
+}
+
+// 커마 화면: 추출 태그를 19칸에 맞춰 되돌려 넣기 (칸에 없는 세부 태그는 추가 태그로 보존)
+function cstApplyPhotoTags(appearanceText, outfitText) {
+  const a = cstApplyTagList("look", appearanceText, true);
+  const b = cstApplyTagList("outfit", outfitText, true);
+  cstBuildUI();
+  cstUpdateOutput();
+  return { matched: a.matched + b.matched, extras: a.extras + b.extras, unmatched: a.unmatched.concat(b.unmatched) };
+}
+
+(function initPhotoExtract() {
+  [
+    { btn: "photoExtractBtnModal", input: "photoExtractInputModal", canvas: "photoExtractCanvasModal", status: "photoExtractStatusModal", mode: "modal" },
+    { btn: "photoExtractBtnCst", input: "photoExtractInputCst", canvas: "photoExtractCanvasCst", status: "photoExtractStatusCst", mode: "cst" }
+  ].forEach(cfg => {
+    const btn = document.getElementById(cfg.btn);
+    const input = document.getElementById(cfg.input);
+    const canvas = document.getElementById(cfg.canvas);
+    if (!btn || !input) return;
+    btn.onclick = () => { input.value = ""; input.click(); };
+    input.onchange = () => {
+      if (!input.files || !input.files.length) return;
+      photoExtractRun(btn, input, canvas, cfg.status, cfg.mode);
+    };
+  });
+})();
+
+(function initCustomizer() {
+  if (!document.getElementById("cstSlotsLook")) return;
+  cstEnsure("look");
+  cstEnsure("outfit");
+  cstLoad();
+  cstEnsure("look");
+  cstEnsure("outfit");
+  cstBuildUI();
+  cstUpdateOutput();
+  cstReady = true;
+  window.__cstReady = true;
+
+  const rnd = document.getElementById("cstRandomBtn");
+  if (rnd) rnd.onclick = cstRandomize;
+  const clear = document.getElementById("cstClearBtn");
+  if (clear) clear.onclick = () => {
+    ["look", "outfit"].forEach(kind => {
+      cstGroups(kind).forEach(slot => { cstSel[kind][slot.key] = new Set(); });
+      cstExtra[kind] = [];
+      cstGroups(kind).forEach(slot => { cstW[slot.key] = "1.0"; });
+    });
+    cstTagW = {};
+    cstBuildUI();
+    cstUpdateOutput();
+    cstStatus("선택을 비웠어요.", false);
+  };
+  const copyLook = document.getElementById("cstCopyLookBtn");
+  if (copyLook) copyLook.onclick = () => cstCopy(cstBuildTags("look").text, "외모");
+  const copyOutfit = document.getElementById("cstCopyOutfitBtn");
+  if (copyOutfit) copyOutfit.onclick = () => cstCopy(cstBuildTags("outfit").text, "의상");
+  const fill = document.getElementById("cstFillBtn");
+  if (fill) fill.onclick = cstFillNewChar;
+  // 커마 화면 한글 → Gemini 변환
+  const koAppBtn = document.getElementById("cstKoAppBtn");
+  if (koAppBtn) koAppBtn.onclick = () => cstKoRun("look");
+  const koOutfitBtn = document.getElementById("cstKoOutfitBtn");
+  if (koOutfitBtn) koOutfitBtn.onclick = () => cstKoRun("outfit");
+  const koAppInput = document.getElementById("cstKoAppInput");
+  if (koAppInput) koAppInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); cstKoRun("look"); }
+  });
+  const koOutfitInput = document.getElementById("cstKoOutfitInput");
+  if (koOutfitInput) koOutfitInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); cstKoRun("outfit"); }
+  });
+})();
+
 
 // ===== 하얀 김 · 모자이크 검열기 =====
 (function initCensorTool() {
@@ -3139,7 +5066,9 @@ document.getElementById("editOutfitKoBtn").onclick = () => {
   const sizeVal = document.getElementById("censorSizeVal");
   const sizeRow = document.getElementById("censorSizeRow");
   const modeChips = document.getElementById("censorModeChips");
+  const toolSeg = document.getElementById("censorToolSeg");
 
+  let censorTool = "brush";
   let censorMode = "mist";
   let origImg = null;
   const origCanvas = document.createElement("canvas");
@@ -3147,6 +5076,18 @@ document.getElementById("editOutfitKoBtn").onclick = () => {
   let history = [];
   let isDrawing = false;
   let lastPt = null;
+  let lassoPts = [];
+  let lassoBase = null;
+
+  if (toolSeg) {
+    toolSeg.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        censorTool = btn.dataset.ctool || "brush";
+        toolSeg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+        if (sizeRow) sizeRow.style.display = censorTool === "brush" ? "flex" : "none";
+      };
+    });
+  }
 
   function updateBtns() {
     undoBtn.disabled = history.length <= 1;
@@ -3268,25 +5209,136 @@ document.getElementById("editOutfitKoBtn").onclick = () => {
     }
   }
 
+  function drawLassoPreview() {
+    if (!lassoBase || lassoPts.length < 2) return;
+    ctx.putImageData(lassoBase, 0, 0);
+    const lw = Math.max(2, Math.min(canvas.width, canvas.height) * 0.005);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(lassoPts[0].x, lassoPts[0].y);
+    for (let i = 1; i < lassoPts.length; i++) ctx.lineTo(lassoPts[i].x, lassoPts[i].y);
+    ctx.closePath();
+    ctx.setLineDash([lw * 3, lw * 2]);
+    ctx.lineWidth = lw * 1.4;
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.stroke();
+    ctx.lineWidth = lw;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function applyLassoFill() {
+    if (!lassoBase || lassoPts.length < 3) {
+      if (lassoBase) ctx.putImageData(lassoBase, 0, 0);
+      return false;
+    }
+    ctx.putImageData(lassoBase, 0, 0);
+    const baseDim = Math.min(canvas.width, canvas.height);
+
+    const tracePath = (c) => {
+      c.beginPath();
+      c.moveTo(lassoPts[0].x, lassoPts[0].y);
+      for (let i = 1; i < lassoPts.length; i++) c.lineTo(lassoPts[i].x, lassoPts[i].y);
+      c.closePath();
+    };
+
+    if (censorMode === "mist") {
+      const blurPx = Math.max(8, Math.round(baseDim * 0.025));
+      const tmp = document.createElement("canvas");
+      tmp.width = canvas.width;
+      tmp.height = canvas.height;
+      const tctx = tmp.getContext("2d");
+      tctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      tracePath(tctx);
+      tctx.fill();
+      ctx.save();
+      if ("filter" in ctx) {
+        ctx.filter = `blur(${blurPx}px)`;
+        ctx.drawImage(tmp, 0, 0);
+      } else {
+        ctx.drawImage(tmp, 0, 0);
+      }
+      ctx.restore();
+    } else if (censorMode === "solid") {
+      ctx.save();
+      tracePath(ctx);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+    } else if (censorMode === "erase") {
+      ctx.save();
+      tracePath(ctx);
+      ctx.clip();
+      ctx.drawImage(origCanvas, 0, 0);
+      ctx.restore();
+    } else if (censorMode === "mosaic") {
+      let minX = canvas.width, minY = canvas.height, maxX = 0, maxY = 0;
+      lassoPts.forEach(p => {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      });
+      const cell = Math.max(8, Math.round(baseDim * 0.022));
+      const x0 = Math.max(0, Math.floor(minX / cell) * cell);
+      const y0 = Math.max(0, Math.floor(minY / cell) * cell);
+      const x1 = Math.min(canvas.width, Math.ceil(maxX / cell) * cell);
+      const y1 = Math.min(canvas.height, Math.ceil(maxY / cell) * cell);
+      ctx.save();
+      tracePath(ctx);
+      ctx.clip();
+      for (let py = y0; py < y1; py += cell) {
+        for (let px = x0; px < x1; px += cell) {
+          const sx = Math.min(canvas.width - 1, Math.max(0, Math.floor(px + cell / 2)));
+          const sy = Math.min(canvas.height - 1, Math.max(0, Math.floor(py + cell / 2)));
+          const d = ctx.getImageData(sx, sy, 1, 1).data;
+          ctx.fillStyle = `rgb(${d[0]},${d[1]},${d[2]})`;
+          ctx.fillRect(px, py, cell, cell);
+        }
+      }
+      ctx.restore();
+    }
+    return true;
+  }
+
   function startDraw(e) {
     if (!origImg) return;
     e.preventDefault();
     isDrawing = true;
-    lastPt = getPt(e);
-    paintAt(lastPt.x, lastPt.y);
+    const pt = getPt(e);
+    if (censorTool === "lasso") {
+      lassoPts = [pt];
+      lassoBase = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    } else {
+      lastPt = pt;
+      paintAt(lastPt.x, lastPt.y);
+    }
   }
   function moveDraw(e) {
     if (!isDrawing) return;
     e.preventDefault();
     const pt = getPt(e);
-    paintLine(lastPt, pt);
-    lastPt = pt;
+    if (censorTool === "lasso") {
+      lassoPts.push(pt);
+      drawLassoPreview();
+    } else {
+      paintLine(lastPt, pt);
+      lastPt = pt;
+    }
   }
   function endDraw() {
     if (!isDrawing) return;
     isDrawing = false;
-    lastPt = null;
-    pushHistory();
+    if (censorTool === "lasso") {
+      const ok = applyLassoFill();
+      lassoPts = [];
+      lassoBase = null;
+      if (ok) pushHistory();
+    } else {
+      lastPt = null;
+      pushHistory();
+    }
   }
 
   canvas.addEventListener("mousedown", startDraw);
@@ -3490,6 +5542,12 @@ function switchMainView(view) {
   document.getElementById("mainStudioView").style.display = view === "studio" ? "block" : "none";
   document.getElementById("mainCensorView").style.display = view === "censor" ? "block" : "none";
   document.getElementById("mainBackupView").style.display = view === "backup" ? "block" : "none";
+  document.getElementById("mainIdeaView").style.display = view === "idea" ? "block" : "none";
+  // OUTPUT 자동 정렬 결과 카드는 조합기(studio)에서만 보인다
+  const outCol = document.getElementById("outputCol");
+  if (outCol) outCol.style.display = view === "studio" ? "" : "none";
+  const wrapEl = document.querySelector(".wrap");
+  if (wrapEl) wrapEl.classList.toggle("single", view !== "studio");
   document.getElementById("mobileBar").style.display = view === "studio" ? "" : "none";
   document.querySelectorAll("#workDrawer [data-view]").forEach(b => {
     b.classList.toggle("active", b.dataset.view === view);
@@ -3504,6 +5562,8 @@ document.querySelectorAll("#workDrawer [data-view]").forEach(btn => {
 });
 document.getElementById("backFromCensorBtn").onclick = () => switchMainView("studio");
 document.getElementById("backFromBackupBtn").onclick = () => switchMainView("studio");
+const backIdeaBtn = document.getElementById("backFromIdeaBtn");
+if (backIdeaBtn) backIdeaBtn.onclick = () => switchMainView("studio");
 </script>
 <script>
 if ("serviceWorker" in navigator) {
