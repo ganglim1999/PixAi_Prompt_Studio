@@ -3949,8 +3949,8 @@ function convertKoToDanbooru(text, mode) {
 
 // ===== ✨ Gemini API 번역기 (무료 키, localStorage 저장) =====
 const GEMINI_KEY_STORAGE = "pixai_geminiKey";
-const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
-const GEMINI_VISION_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
+const GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/";
 
 function getGeminiKey() {
@@ -4054,7 +4054,7 @@ async function geminiTranslateKo(raw, mode) {
   for (const model of GEMINI_MODELS) {
     try {
       // 2.5-flash는 기본 '생각' 토큰이 출력 한도를 먹어 빈 응답이 나기 쉬워서 끈다
-      const genCfg = { temperature: 0.15, topP: 0.9, maxOutputTokens: 800 };
+      const genCfg = { maxOutputTokens: 800 };
       if (model.indexOf("gemini-2.5") === 0) genCfg.thinkingConfig = { thinkingBudget: 0 };
       const payload = {
         contents: [{ role: "user", parts: [{ text: baseText }] }],
@@ -4886,7 +4886,7 @@ function photoParseJson(text) {
 async function photoExtractWithGemini(b64, mime, model) {
   const key = getGeminiKey();
   if (!key) throw new Error("no_key");
-  const genCfg = { temperature: 0.1, topP: 0.9, maxOutputTokens: 1600 };
+  const genCfg = { maxOutputTokens: 1600 };
   if (model.indexOf("gemini-2.5") === 0) genCfg.thinkingConfig = { thinkingBudget: 0 };
   const payload = {
     contents: [{
