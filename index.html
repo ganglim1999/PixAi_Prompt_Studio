@@ -298,13 +298,20 @@
     font-size: 11.5px;
     line-height: 1.5;
     word-break: break-word;
-    max-height: 210px;
-    overflow-y: auto;
+    min-height: 44px;
+    max-height: none;
+    overflow-y: hidden;
     color: var(--text);
   }
   .output-box.neg {
-    max-height: 110px;
     color: var(--muted);
+  }
+  /* v16: 프롬프트 textarea는 내용 높이만큼 자동으로 늘어나고 내부 스크롤이 없다 */
+  textarea.auto-grow {
+    resize: none;
+    max-height: none;
+    overflow-y: hidden;
+    min-height: 40px;
   }
   .btn-row {
     display: grid;
@@ -364,7 +371,8 @@
   .idea-guide-list { margin:0; padding-left:16px; font-size:12px; line-height:1.65; }
   .idea-guide-list li { margin:1px 0; word-break:keep-all; }
   .idea-guide-sub { font-size:11.5px; color:var(--muted); line-height:1.6; margin:6px 0 0; word-break:keep-all; }
-  .idea-summary { position:sticky; top:6px; z-index:5; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; box-shadow:var(--shadow); }
+  /* v16: sticky였던 결과 요약 박스가 모바일 화면을 덮어 커마 칸이 잘려 보이던 문제 → 일반 흐름으로 */
+  .idea-summary { position:static; top:auto; z-index:auto; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; box-shadow:var(--shadow); }
   .idea-count-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; font-weight:700; margin-bottom:6px; }
   .idea-count-row b { font-size:13px; }
   .idea-count-row .mini-btn { margin-left:auto; }
@@ -564,20 +572,34 @@
     margin-left: 6px;
   }
 
-  .cst-slot { border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-top:8px; overflow:hidden; min-width:0; }
-  .cst-head { display:flex; align-items:center; gap:6px; padding:7px 9px; flex-wrap:wrap; min-width:0; }
-  .cst-toggle { border:0; background:none; color:var(--text); font-family:inherit; font-size:12px; font-weight:800; padding:0; display:flex; align-items:center; gap:5px; cursor:pointer; min-width:0; text-align:left; }
+  /* v16: 도미넌트 주체/대상 버튼 — 현재 작품 캐릭터 수에 맞춰 동적 생성 */
+  .dom-actor-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .dom-actor-label { font-size:12px; font-weight:700; flex-shrink:0; }
+  .dom-actor-seg { display:flex; flex-wrap:wrap; gap:4px; justify-content:flex-end; width:auto; max-width:72%; margin-left:auto; }
+  .dom-actor-seg button { flex:0 1 auto; padding:5px 9px; font-size:12px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .cst-slot { border:1px solid var(--border); border-radius:14px; background:var(--surface-2); margin-top:10px; overflow:hidden; min-width:0; }
+  .cst-head { display:flex; align-items:center; gap:7px; padding:11px 12px; flex-wrap:wrap; min-width:0; }
+  .cst-toggle { border:0; background:none; color:var(--text); font-family:inherit; font-size:13px; font-weight:800; padding:0; display:flex; align-items:center; gap:5px; cursor:pointer; min-width:0; text-align:left; }
   .cst-caret { color:var(--accent); font-size:10px; }
   .cst-multi { font-size:9.5px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:1px 5px; }
   .cst-wseg { margin-left:auto; display:flex; gap:2px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:2px; flex-shrink:0; }
   .cst-wseg button { border:0; background:none; color:var(--muted); font-family:inherit; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px; cursor:pointer; }
   .cst-wseg button.active { background:var(--accent); color:#fff; }
-  .cst-picked { flex-basis:100%; font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
-  .cst-picked.on { color:var(--accent); font-weight:700; }
-  .cst-body { padding:0 9px 9px; min-width:0; }
-  .cst-slot-note { font-size:10.5px; color:var(--muted); line-height:1.5; margin:0 0 6px; word-break:keep-all; }
-  .cst-chips { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
-  .cst-chips .chip { font-size:10.5px; padding:3px 7px; }
+  /* v16: 선택 태그 요약 — 흐린 작은 글씨 대신 밝은 배지 칩으로 */
+  .cst-picked { flex-basis:100%; display:flex; flex-wrap:wrap; gap:4px; margin-top:2px; font-size:11.5px; font-weight:700; color:var(--muted); max-width:100%; }
+  .cst-picked:not(.on) { font-weight:600; }
+  .cst-pick { font-size:11.5px; font-weight:800; color:#fff; background:var(--accent); border-radius:999px; padding:3px 10px; line-height:1.4; word-break:break-word; max-width:100%; }
+  .cst-pick.custom { background:transparent; color:var(--accent); border:1px dashed var(--accent); padding:2px 9px; }
+  .cst-body { padding:0 12px 12px; min-width:0; }
+  .cst-slot-note { font-size:11px; color:var(--muted); line-height:1.55; margin:0 0 8px; word-break:keep-all; }
+  .cst-chips { display:flex; flex-wrap:wrap; gap:5px; min-width:0; }
+  .cst-chips .chip { font-size:11.5px; padding:6px 10px; }
+  .cst-chips .chip.custom { border-style:dashed; border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+  .cst-custom-label { font-size:10px; font-weight:800; color:var(--accent); border:1px dashed var(--accent); border-radius:999px; padding:2px 7px; align-self:center; }
+  @media (prefers-color-scheme: dark) {
+    .cst-pick { background:#b9a6ff; color:#17122b; }
+    .cst-pick.custom { background:transparent; color:var(--accent); }
+  }
   .cst-group-title { font-size:12.5px; font-weight:800; margin:14px 0 2px; }
   .idea-details { border-top:1px dashed var(--border); padding-top:8px; margin-top:8px; }
   .idea-details:first-of-type { border-top:0; padding-top:0; margin-top:0; }
@@ -594,8 +616,10 @@
   .cst-ko-tip { font-size:10.5px; color:var(--muted); line-height:1.55; margin-top:7px; word-break:keep-all; }
   .cst-ko-tip code { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:0 3px; }
   /* 커마 결과 태그 칩 (원터치 1.0 ↔ 1.2 강조) */
-  .cst-tagchips { display:none; flex-wrap:wrap; gap:4px; margin:0 0 5px; min-width:0; max-height:88px; overflow-y:auto; }
-  .cst-tagchip { border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:inherit; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px; cursor:pointer; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:transform 0.08s ease; }
+  /* v16: 칩 목록을 88px에서 자르지 않고 전부 펼친다 */
+  .cst-tagchips { display:none; flex-wrap:wrap; gap:5px; margin:0 0 6px; min-width:0; }
+  .cst-tagchip { border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:inherit; font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; cursor:pointer; max-width:100%; word-break:break-word; transition:transform 0.08s ease; }
+  .cst-tagchip.custom { border-style:dashed; border-color:var(--accent); }
   .cst-tagchip:active { transform:scale(0.96); }
   .cst-tagchip.extra { border-style:dashed; }
   .cst-tagchip.hot { border-color:#f5c531; background:rgba(245,197,49,0.16); color:#f5c531; }
@@ -603,6 +627,67 @@
   @media (min-width: 780px) {
     .wrap.single { grid-template-columns: 1fr; }
   }
+
+  /* ===== 🏠 홈 화면 (v15) ===== */
+  #homeView > section + section { margin-top:10px; }
+  .home-hello { font-size:11px; font-weight:800; color:var(--accent); letter-spacing:0.02em; }
+  .home-title { margin:2px 0 0; font-family:'Do Hyeon','Pretendard',sans-serif; font-size:20px; font-weight:400; }
+  .home-sub { margin:3px 0 0; font-size:11.5px; color:var(--muted); }
+  .home-stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin-top:10px; }
+  .home-stat { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:8px 9px; min-width:0; }
+  .home-stat-label { display:block; font-size:10px; color:var(--muted); font-weight:700; margin-bottom:2px; white-space:nowrap; }
+  .home-stat b { display:block; font-size:12.5px; font-weight:800; word-break:keep-all; line-height:1.35; }
+  .home-chars { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .home-char { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:3px 9px 3px 3px; max-width:100%; }
+  .home-char > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .home-char-thumb { width:24px; height:24px; border-radius:50%; object-fit:cover; flex-shrink:0; display:block; }
+  .home-char-thumb.placeholder { display:inline-flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:800; color:var(--accent); background:var(--accent-soft); border:1px solid var(--border); }
+  .home-menu { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  @media (min-width: 560px) { .home-menu { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  .home-card { display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; cursor:pointer; font-family:inherit; color:var(--text); min-width:0; transition:transform 0.1s ease, border-color 0.15s ease; }
+  .home-card:hover { border-color:var(--accent); }
+  .home-card:active { transform:scale(0.985); }
+  .home-card-icon { font-size:21px; line-height:1.2; }
+  .home-card-title { font-size:12.5px; font-weight:800; margin-top:3px; word-break:keep-all; }
+  .home-card-desc { font-size:10.5px; color:var(--muted); line-height:1.45; word-break:keep-all; }
+  .home-card-state { font-size:10px; font-weight:800; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:1px 7px; margin-top:5px; background:var(--surface); }
+  .home-card-state.ok { color:var(--ok); border-color:rgba(18,138,86,0.4); background:rgba(18,138,86,0.08); }
+  .chip-with-thumb { display:inline-flex; align-items:center; gap:6px; }
+  .chip-thumb { width:22px; height:22px; border-radius:50%; object-fit:cover; flex-shrink:0; border:1px solid var(--border); background:var(--surface); }
+  .chip.active .chip-thumb { border-color:rgba(255,255,255,0.55); }
+
+  /* ===== 🖼️ 캐릭터 갤러리 (v15) ===== */
+  .gallery-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+  .gallery-toolbar .mini-btn { flex-shrink:0; }
+  .gallery-card { border:1px solid var(--border); border-radius:14px; background:var(--surface); padding:10px; margin-bottom:10px; min-width:0; }
+  .gallery-card-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; min-width:0; }
+  .gallery-avatar { width:44px; height:44px; border-radius:14px; overflow:hidden; flex-shrink:0; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .gallery-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-avatar.empty { font-size:16px; font-weight:800; color:var(--accent); background:var(--accent-soft); }
+  .gallery-card-info { flex:1 1 auto; min-width:0; }
+  .gallery-card-name { font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gallery-card-meta { font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .gallery-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+  .gallery-thumb { position:relative; padding:0; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-2); aspect-ratio:3 / 4; cursor:pointer; }
+  .gallery-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .gallery-thumb .primary-pin { position:absolute; top:4px; left:4px; font-size:10px; font-weight:800; background:rgba(0,0,0,0.62); color:#ffd76a; border-radius:999px; padding:1px 6px; pointer-events:none; }
+  .gallery-thumb .thumb-del { position:absolute; top:3px; right:3px; width:22px; height:22px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,0.35); background:rgba(0,0,0,0.62); color:#fff; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .gallery-thumb .thumb-del:active { background:rgba(220,38,38,0.85); }
+  .gallery-empty { font-size:11.5px; color:var(--muted); background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:14px 12px; text-align:center; word-break:keep-all; }
+
+  /* ===== 크게 보기 모달 (라이트박스) ===== */
+  .lightbox { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.8); display:none; align-items:center; justify-content:center; padding:12px; }
+  .lightbox.open { display:flex; }
+  .lightbox-panel { width:min(96vw, 720px); max-height:92vh; overflow-y:auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+  .lightbox-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .lightbox-title { font-size:13.5px; font-weight:800; word-break:keep-all; }
+  .lightbox-date { font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .lightbox-imgwrap { display:flex; justify-content:center; background:#0b0b0f; border-radius:12px; overflow:hidden; }
+  .lightbox-imgwrap img { max-width:100%; max-height:60vh; object-fit:contain; display:block; }
+  .lightbox-badge { align-self:flex-start; font-size:11px; font-weight:800; color:#8a6800; background:rgba(255,196,0,0.16); border:1px solid rgba(255,196,0,0.5); border-radius:999px; padding:2px 9px; }
+  .lightbox-actions { display:flex; flex-wrap:wrap; gap:6px; }
+  .lightbox-actions .mini-btn { flex:1 1 40%; text-align:center; padding:9px 10px; }
+  a.mini-btn { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
 </style>
 <meta name="theme-color" content="#6d4aff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -613,7 +698,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-<div class="wrap">
+<div class="wrap single">
   <div class="col">
     <header>
       <div class="title-box">
@@ -621,11 +706,74 @@
         <p>순서 중요도 자동 정렬 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
-        <button id="editModeBtn" class="btn-edit-mode">✏️ 수정</button>
+        <button id="homeBackBtn" class="btn-edit-mode" style="display:none;" title="홈 화면으로">🏠 홈</button>
+        <button id="editModeBtn" class="btn-edit-mode" style="display:none;">✏️ 수정</button>
         <button id="drawerOpenBtn" class="btn-hamburger" title="작품 · 캐릭터 목록">☰</button>
       </div>
     </header>
-    <div id="mainStudioView">
+
+    <!-- 🏠 홈 화면 (v15) -->
+    <div id="homeView">
+      <section class="card">
+        <div class="home-hello">🏠 HOME</div>
+        <h2 class="home-title">PixAI 스튜디오</h2>
+        <p class="home-sub">오늘은 어디서 시작할까요? 아래 카드를 눌러 바로 이동하세요.</p>
+        <div class="home-stats">
+          <div class="home-stat"><span class="home-stat-label">현재 작품</span><b id="homeWorkName">—</b></div>
+          <div class="home-stat"><span class="home-stat-label">전체 캐릭터</span><b id="homeCharCount">0명</b></div>
+          <div class="home-stat"><span class="home-stat-label">갤러리 사진</span><b id="homePhotoCount">0장</b></div>
+        </div>
+        <div class="home-chars" id="homeCharStrip"></div>
+      </section>
+      <section class="card">
+        <div class="sec-head"><span class="sec-title"><span class="step-badge">MENU</span> 작업 화면</span></div>
+        <div class="home-menu" id="homeMenuMain">
+          <button type="button" class="home-card" data-home-view="studio">
+            <span class="home-card-icon">🎨</span>
+            <span class="home-card-title">프롬프트 조합기</span>
+            <span class="home-card-desc">현재 캐릭터·태그 조합</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="idea">
+            <span class="home-card-icon">🎨</span>
+            <span class="home-card-title">캐릭터 커마</span>
+            <span class="home-card-desc">19칸 세밀 커스터마이징 · 사진 추출 · 한글 변환</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="gallery">
+            <span class="home-card-icon">🖼️</span>
+            <span class="home-card-title">캐릭터 갤러리</span>
+            <span class="home-card-desc">캐릭터별 기준·참고 사진 앨범</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="censor">
+            <span class="home-card-icon">🤍</span>
+            <span class="home-card-title">하얀 김 · 모자이크 검열기</span>
+            <span class="home-card-desc">이미지 자동·수동 검열</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="backup">
+            <span class="home-card-icon">💾</span>
+            <span class="home-card-title">데이터 백업 · 불러오기</span>
+            <span class="home-card-desc">JSON 내보내기·복원</span>
+          </button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="sec-head"><span class="sec-title"><span class="step-badge">ADMIN</span> 관리 · 설정</span></div>
+        <div class="home-menu">
+          <button type="button" class="home-card" id="homeOpenWorkDrawerBtn">
+            <span class="home-card-icon">📚</span>
+            <span class="home-card-title">작품 · 캐릭터 폴더</span>
+            <span class="home-card-desc">작품과 캐릭터를 고르고 추가·삭제</span>
+          </button>
+          <button type="button" class="home-card" id="homeGeminiBtn">
+            <span class="home-card-icon">✨</span>
+            <span class="home-card-title">Gemini 번역기 (무료)</span>
+            <span class="home-card-desc">한글 → 태그 변환 · 사진 추출</span>
+            <span class="home-card-state" id="homeGeminiState">미등록</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <div id="mainStudioView" style="display:none;">
 
     <!-- 1. 캐릭터 선택 -->
     <section class="card">
@@ -683,7 +831,7 @@
       </div>
       <div class="field">
         <label>의상 태그 (알몸 선택 시 자동 제외)</label>
-        <input id="charOutfit" type="text" readonly>
+        <textarea id="charOutfit" rows="1" readonly></textarea>
       </div>
     </section>
 
@@ -870,21 +1018,13 @@
         <div class="field"><label>전용 배경 태그 (선택)</label><input id="editActionScene" type="text"></div>
       </div>
       <div id="domControlWrap" style="display:none; margin-top:10px; padding:10px; background:var(--surface2, #181a24); border-radius:10px; border:1px solid var(--border, #2a2d3d);">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-          <span style="font-size:12px; color:var(--accent, #a78bfa); font-weight:700;">주체 (하는 쪽)</span>
-          <div class="seg" id="domActorSeg" style="width:205px;">
-            <button data-val="male" style="padding:5px 6px; font-size:12px;">남자</button>
-            <button data-val="charlotte" style="padding:5px 6px; font-size:12px;">샬럿</button>
-            <button data-val="stepsister" style="padding:5px 6px; font-size:12px;">엘리</button>
-          </div>
+        <div class="dom-actor-row" style="margin-bottom:8px;">
+          <span class="dom-actor-label" style="color:var(--accent, #a78bfa);">주체 (하는 쪽)</span>
+          <div class="seg dom-actor-seg" id="domActorSeg"></div>
         </div>
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <span style="font-size:12px; color:var(--muted); font-weight:700;">대상 (당하는 쪽)</span>
-          <div class="seg" id="subActorSeg" style="width:205px;">
-            <button data-val="male" style="padding:5px 6px; font-size:12px;">남자</button>
-            <button data-val="charlotte" style="padding:5px 6px; font-size:12px;">샬럿</button>
-            <button data-val="stepsister" style="padding:5px 6px; font-size:12px;">엘리</button>
-          </div>
+        <div class="dom-actor-row">
+          <span class="dom-actor-label" style="color:var(--muted);">대상 (당하는 쪽)</span>
+          <div class="seg dom-actor-seg" id="subActorSeg"></div>
         </div>
         <div class="hint" id="domRoleHint" style="margin-top:6px;">주체(Dom)가 대상(Sub)을 지배·가학하는 구도로 자동 정렬됩니다.</div>
       </div>
@@ -927,7 +1067,7 @@
   </div>
 
   <!-- 결과 미리보기 & 순서 확인 -->
-  <div class="col sticky-col" id="outputCol">
+  <div class="col sticky-col" id="outputCol" style="display:none;">
     <section class="card">
       <div class="sec-head">
         <span class="sec-title"><span class="step-badge">OUTPUT</span> 자동 정렬 결과</span>
@@ -1107,6 +1247,7 @@
           <button type="button" class="mini-btn" id="backFromBackupBtn">← 조합기</button>
         </div>
         <div class="hint" style="margin-top:0; margin-bottom:10px;">직접 추가·수정한 캐릭터, 동작, 표정, 배경 및 현재 설정을 JSON으로 저장하거나 복원합니다.</div>
+        <div class="hint" id="backupScopeHint" style="margin-top:-4px; margin-bottom:10px;">📥 <b>파일 백업은 갤러리 사진까지 포함</b>(사진은 IndexedDB에 복원), 📋 <b>텍스트 복사는 설정만</b>(사진 제외)입니다. 삭제 기록·대표 이미지 지정도 함께 저장됩니다.</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button type="button" class="mini-btn primary" id="exportFileBtn" style="padding:10px 8px;">📥 파일로 백업</button>
           <button type="button" class="mini-btn" id="exportCopyBtn" style="padding:10px 8px;">📋 텍스트 복사</button>
@@ -1119,7 +1260,7 @@
             <span>📝 백업 JSON 붙여넣기</span>
             <button type="button" class="mini-btn" id="closeImportTextBtn">닫기</button>
           </div>
-          <textarea id="importTextArea" rows="4" placeholder='{"pixai_custom_chars": ...}' style="width:100%; font-size:11.5px;"></textarea>
+          <textarea id="importTextArea" rows="4" data-no-autogrow placeholder='{"pixai_custom_chars": ...}' style="width:100%; font-size:11.5px;"></textarea>
           <div style="margin-top:8px; display:flex; justify-content:flex-end;">
             <button type="button" class="mini-btn primary" id="applyImportTextBtn">복원 실행</button>
           </div>
@@ -1127,10 +1268,29 @@
         <div id="backupStatus" class="hint" style="margin-top:8px; color:var(--ok); font-weight:600; display:none;"></div>
       </section>
     </div>
+
+    <!-- 🖼️ 캐릭터 갤러리 (v15) -->
+    <div id="galleryView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">GALLERY</span> 🖼️ 캐릭터 갤러리</span>
+          <span class="hint" style="margin:0; white-space:nowrap;">IndexedDB 저장</span>
+        </div>
+        <div class="hint" style="margin-top:0; margin-bottom:8px;">캐릭터별 기준·참고 사진을 모아 두는 앨범입니다. 긴 변 1600px JPEG로 줄여 저장하고, 사진을 누르면 크게 보고 내려받거나 삭제할 수 있어요.</div>
+        <div class="gallery-toolbar">
+          <button type="button" class="mini-btn primary" id="galleryAddCharBtn">+ 캐릭터 추가</button>
+          <button type="button" class="mini-btn" id="galleryRefreshBtn">🔄 새로고침</button>
+          <span class="hint" id="galleryStatus" style="margin:0; display:none;"></span>
+        </div>
+        <div class="chips" id="galleryFilterChips" style="margin-bottom:10px;"></div>
+        <div id="gallerySections"></div>
+        <input type="file" id="galleryPhotoInput" accept="image/*" multiple style="display:none;">
+      </section>
+    </div>
   </div>
 </div>
 
-<div class="mobile-bar" id="mobileBar">
+<div class="mobile-bar" id="mobileBar" style="display:none;">
   <button class="btn btn-primary" id="copyPosMob">📋 긍정 프롬프트 복사</button>
   <button class="btn btn-secondary" id="copyNegMob">🚫 네거티브</button>
 </div>
@@ -1142,7 +1302,9 @@
     <button type="button" class="mini-btn" id="drawerCloseBtn">닫기 ✕</button>
   </div>
   <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-    <button type="button" class="work-item active" data-view="studio" style="margin:0;"><span>🎨 프롬프트 조합기</span></button>
+    <button type="button" class="work-item active" data-view="home" style="margin:0;"><span>🏠 홈 화면</span></button>
+    <button type="button" class="work-item" data-view="studio" style="margin:0;"><span>🎨 프롬프트 조합기</span></button>
+    <button type="button" class="work-item" data-view="gallery" style="margin:0;"><span>🖼️ 캐릭터 갤러리</span></button>
     <button type="button" class="work-item" data-view="censor" style="margin:0;"><span>🤍 하얀 김 · 모자이크 검열기</span></button>
     <button type="button" class="work-item" data-view="backup" style="margin:0;"><span>💾 데이터 백업 · 불러오기</span></button>
     <button type="button" class="work-item" data-view="idea" style="margin:0;"><span>🎨 캐릭터 커마</span></button>
@@ -1180,10 +1342,75 @@
   </div>
 </aside>
 
+<!-- 크게 보기 모달 (라이트박스) -->
+<div class="lightbox" id="galleryLightbox" aria-hidden="true" role="dialog" aria-label="갤러리 사진 크게 보기">
+  <div class="lightbox-panel">
+    <div class="lightbox-head">
+      <div style="min-width:0;">
+        <div class="lightbox-title" id="lbCharName">캐릭터</div>
+        <div class="lightbox-date" id="lbDate"></div>
+      </div>
+      <button type="button" class="mini-btn" id="lbCloseBtn">닫기 ✕</button>
+    </div>
+    <div class="lightbox-imgwrap"><img id="lbImage" alt=""></div>
+    <div class="lightbox-badge" id="lbPrimaryBadge" style="display:none;">⭐ 현재 기본 이미지</div>
+    <div class="lightbox-actions">
+      <a class="mini-btn primary" id="lbDownloadBtn" download>📥 저장(다운로드)</a>
+      <button type="button" class="mini-btn" id="lbSetPrimaryBtn">⭐ 기본 이미지로 설정</button>
+      <button type="button" class="mini-btn danger" id="lbDeleteBtn">🗑️ 삭제</button>
+      <button type="button" class="mini-btn" id="lbCloseBtn2">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const TRIGGERS = "high-res, gok.youguang, ratt74, masterpiece, best quality, amazing quality";
 const STYLE_TAIL = "clean anime lineart, thick crisp dark outlines, bold defined contours, delicate expressive linework, flat cel shading, hard-edged shadows, clean color blocking, minimal gradients, matte anime coloring, defined hair strands, short segmented colored highlights, restrained hair shine, clear facial features, polished 2D anime illustration, defined contours, smooth cel shading, smooth skin shading, glossy skin, dewy skin highlights, smooth hair shading, glossy hair, bright hair highlights, polished anime illustration, anime illustration, bold lineart, painterly shading, glossy body, beautiful detailed eyes, detailed pupils, detailed hands, detailed fingers";
 const BASE_NEG = "lowres, (bad quality, worst quality:1.2), bad lineart, bad anatomy, bad hands, extra digits, fewer digits, blurry eyes, ugly eyes, sketch, jpeg artifacts, ugly, poorly drawn, blurry, watermark, blush stickers";
+
+/* ===== v16: 프롬프트 박스 자동 높이 =====
+   textarea 높이를 내용(줄 수)에 맞춰 늘려 내부 스크롤 없이 한눈에 다 보이게 한다. */
+function autoGrowTextarea(el) {
+  if (!el) return;
+  if (String(el.tagName || "").toUpperCase() !== "TEXTAREA") return;
+  if (el.hasAttribute && el.hasAttribute("data-no-autogrow")) return;
+  try { el.classList.add("auto-grow"); } catch (e) {}
+  const prev = el.style ? el.style.height : "";
+  if (el.style) el.style.height = "auto";
+  const sh = el.scrollHeight;
+  if (typeof sh === "number" && isFinite(sh) && sh > 0) {
+    if (el.style) {
+      el.style.height = (sh + 2) + "px";
+      el.style.overflowY = "hidden";
+      el.style.maxHeight = "none";
+    }
+  } else if (el.style) {
+    // 숨겨진 화면(display:none)이거나 아직 측정 전이면 이전 높이를 유지한다
+    el.style.height = prev || "";
+  }
+}
+function autoGrowAll() {
+  try {
+    if (!document.querySelectorAll) return;
+    const list = document.querySelectorAll("textarea");
+    for (let i = 0; i < list.length; i++) autoGrowTextarea(list[i]);
+  } catch (e) {}
+}
+(function initAutoGrow() {
+  const handler = (e) => {
+    const t = e && e.target;
+    if (t && String(t.tagName || "").toUpperCase() === "TEXTAREA") autoGrowTextarea(t);
+  };
+  try {
+    document.addEventListener("input", handler, true);
+    document.addEventListener("change", handler, true);
+  } catch (e) {}
+  try {
+    window.addEventListener("resize", () => setTimeout(autoGrowAll, 60));
+    window.addEventListener("orientationchange", () => setTimeout(autoGrowAll, 120));
+    window.addEventListener("load", () => setTimeout(autoGrowAll, 0));
+  } catch (e) {}
+})();
 
 const WORKS = [
   { id: "bluebeard", name: "🏰 푸른수염의 성" }
@@ -1220,6 +1447,7 @@ const ACTIONS = {
   pose: [
     { id: "standing", name: "기본 스탠딩", solo: true, base: "straight-on, front view, facing viewer, upper body, standing, looking at viewer" },
     { id: "sitting", name: "앉아있는 포즈", solo: true, base: "sitting, looking at viewer, cowboy shot" },
+    { id: "crossed_legs_sitting", name: "다리 꼬고 앉기", solo: true, base: "sitting, crossed legs, looking at viewer, cowboy shot" },
     { id: "eating", name: "음식 먹기", solo: true, scene: "dining room, dining table, table, chair, indoors, plate, food on table, warm lighting", base: "eating, sitting at table, holding fork, food, plate, smile, looking at viewer, upper body" },
     { id: "cooking", name: "요리하기", solo: true, scene: "kitchen, kitchen counter, stove, cooking pot, indoors, warm lighting", base: "cooking, standing, apron, holding spoon, frying pan, looking back, smile, cowboy shot" },
     { id: "sleeping", name: "잠자기", solo: true, scene: "bedroom, on bed, bed, pillow, blanket, bedsheet, dim lighting, night, indoors", base: "sleeping, lying on bed, lying on side, eyes closed, peaceful, relaxed, blanket, pillow, upper body" },
@@ -1449,7 +1677,8 @@ const BGS = [
   { id: "alley", name: "골목길", tags: "alley, back alley, dark alley, brick wall, streetlight, dim lighting, night, outdoors", neg: "on bed, indoors" },
   { id: "wedding", name: "결혼식장", tags: "wedding venue, church interior, wedding aisle, floral arch, stained glass, pews, indoors", neg: "on bed, outdoors" },
   { id: "doorway", name: "문 앞 · 문 열기", tags: "open door, doorway, doorframe, standing in doorway, holding doorknob, entering room, indoors", neg: "on bed, outdoors" },
-  { id: "library", name: "도서관", tags: "library, bookshelves, books, wooden desk, reading room, indoors", neg: "on bed, outdoors" }
+  { id: "library", name: "도서관", tags: "library, bookshelves, books, wooden desk, reading room, indoors", neg: "on bed, outdoors" },
+  { id: "convenience_store", name: "편의점", tags: "convenience store, store shelves, fluorescent lighting, indoors, snacks, drinks", neg: "outdoors, bedroom, on bed" }
 ];
 
 // 저장된 커스텀 항목 및 수정 내역 불러오기
@@ -1516,6 +1745,55 @@ function loadCustomAndEdits() {
     OUTFITS.forEach(item => {
       if (outfitEdits[item.id]) Object.assign(item, outfitEdits[item.id]);
     });
+  } catch(e) {}
+  try {
+    const del = JSON.parse(localStorage.getItem("pixai_deleted_items") || "{}");
+    if (Array.isArray(del.works)) {
+      const filtered = WORKS.filter(w => !del.works.includes(w.id));
+      if (filtered.length >= 1) {
+        WORKS.length = 0;
+        filtered.forEach(w => WORKS.push(w));
+      }
+    }
+    if (Array.isArray(del.chars)) {
+      del.chars.forEach(id => {
+        const workId = (CHARS[id] && CHARS[id].workId) || "bluebeard";
+        const left = Object.keys(CHARS).filter(k => (CHARS[k].workId || "bluebeard") === workId && k !== id);
+        if (left.length >= 1) delete CHARS[id];
+      });
+    }
+    if (Array.isArray(del.actions)) {
+      Object.keys(ACTIONS).forEach(cat => {
+        const filtered = ACTIONS[cat].filter(a => !del.actions.includes(a.id));
+        if (filtered.length >= 1) ACTIONS[cat] = filtered;
+      });
+    }
+    if (Array.isArray(del.exprs)) {
+      const filtered = EXPRS.filter(e => e.id === "auto" || !del.exprs.includes(e.id));
+      EXPRS.length = 0;
+      filtered.forEach(e => EXPRS.push(e));
+    }
+    if (Array.isArray(del.bgs)) {
+      const filtered = BGS.filter(b => !del.bgs.includes(b.id));
+      if (filtered.length >= 1) {
+        BGS.length = 0;
+        filtered.forEach(b => BGS.push(b));
+      }
+    }
+    if (Array.isArray(del.outfits)) {
+      const filtered = OUTFITS.filter(o => o.id === "default" || !del.outfits.includes(o.id));
+      OUTFITS.length = 0;
+      filtered.forEach(o => OUTFITS.push(o));
+    }
+  } catch(e) {}
+}
+
+function markItemDeleted(kind, id) {
+  try {
+    const del = JSON.parse(localStorage.getItem("pixai_deleted_items") || "{}");
+    if (!Array.isArray(del[kind])) del[kind] = [];
+    if (!del[kind].includes(id)) del[kind].push(id);
+    localStorage.setItem("pixai_deleted_items", JSON.stringify(del));
   } catch(e) {}
 }
 
@@ -1743,7 +2021,9 @@ function loadCharFields() {
   if (canEdit) {
     nameWrap.style.display = "block";
     document.getElementById("charNameInput").value = CHARS[state.charIds[0]].name;
-    delCharBtn.style.display = state.charIds[0].startsWith("custom_char_") ? "inline-block" : "none";
+    const curW = (CHARS[state.charIds[0]].workId || "bluebeard");
+    const sameWorkCount = Object.keys(CHARS).filter(k => (CHARS[k].workId || "bluebeard") === curW).length;
+    delCharBtn.style.display = sameWorkCount > 1 ? "inline-block" : "none";
   } else {
     nameWrap.style.display = "none";
   }
@@ -1758,6 +2038,7 @@ function loadCharFields() {
     document.getElementById("charAppearance").value = data.appearance || "";
     document.getElementById("charOutfit").value = data.outfit || "";
   }
+  autoGrowAll();
 }
 
 function renderCharChips() {
@@ -1778,8 +2059,17 @@ function renderCharChips() {
   workCharIds.forEach(id => {
     const b = document.createElement("button");
     const selected = state.charIds.includes(id);
-    b.className = "chip" + (selected ? " active" : "");
-    b.textContent = CHARS[id].name;
+    const thumb = galleryThumbUrl(id);
+    b.className = "chip" + (thumb ? " chip-with-thumb" : "") + (selected ? " active" : "");
+    if (thumb) {
+      const im = document.createElement("img");
+      im.className = "chip-thumb";
+      im.src = thumb;
+      im.alt = "";
+      im.loading = "lazy";
+      b.appendChild(im);
+    }
+    b.appendChild(document.createTextNode(CHARS[id].name));
     b.onclick = () => toggleCharSelection(id);
     el.appendChild(b);
   });
@@ -2015,7 +2305,7 @@ function renderActionSection() {
       }
       if (state.cat === "dominant" && item.maleSubOnly) {
         state.subActor = "male";
-        if (state.domActor === "male") state.domActor = "charlotte";
+        if (state.domActor === "male") state.domActor = (domCharacterIds()[0] || "male");
         localStorage.setItem("pixai_subActor", state.subActor);
         localStorage.setItem("pixai_domActor", state.domActor);
       }
@@ -2041,7 +2331,7 @@ function renderActionSection() {
     document.getElementById("editActionBase").value = cur.base || "";
     document.getElementById("editActionClimax").value = cur.climax || "";
     document.getElementById("editActionScene").value = cur.scene || "";
-    document.getElementById("deleteActionBtn").style.display = cur.custom ? "inline-block" : "none";
+    document.getElementById("deleteActionBtn").style.display = (ACTIONS[state.cat] && ACTIONS[state.cat].length > 1) ? "inline-block" : "none";
     captureActionDraft(cur);
   } else {
     actEditBox.style.display = "none";
@@ -2083,6 +2373,7 @@ function renderActionSection() {
       sumWrap.style.display = "none";
     }
   }
+  autoGrowAll();
 }
 
 function renderExprChips() {
@@ -2116,10 +2407,11 @@ function renderExprChips() {
     document.getElementById("editExprName").value = curExpr.name || "";
     document.getElementById("editExprTags").value = curExpr.tags || "";
     document.getElementById("editExprNoSmile").checked = !!curExpr.noSmile;
-    document.getElementById("deleteExprBtn").style.display = curExpr.custom ? "inline-block" : "none";
+    document.getElementById("deleteExprBtn").style.display = "inline-block";
   } else {
     exprEditBox.style.display = "none";
   }
+  autoGrowAll();
 }
 
 function renderCameraChips() {
@@ -2242,10 +2534,11 @@ function renderOutfitChips() {
     outfitEditBox.style.display = "block";
     document.getElementById("editOutfitName").value = curOutfit.name || "";
     document.getElementById("editOutfitTags").value = curOutfit.tags || "";
-    document.getElementById("deleteOutfitBtn").style.display = curOutfit.custom ? "inline-block" : "none";
+    document.getElementById("deleteOutfitBtn").style.display = "inline-block";
   } else {
     outfitEditBox.style.display = "none";
   }
+  autoGrowAll();
 }
 
 function renderBgChips() {
@@ -2280,51 +2573,96 @@ function renderBgChips() {
     document.getElementById("editBgName").value = curBg.name || "";
     document.getElementById("editBgTags").value = curBg.tags || "";
     document.getElementById("editBgNeg").value = curBg.neg || "";
-    document.getElementById("deleteBgBtn").style.display = curBg.custom ? "inline-block" : "none";
+    document.getElementById("deleteBgBtn").style.display = BGS.length > 1 ? "inline-block" : "none";
   } else {
     bgEditBox.style.display = "none";
   }
+  autoGrowAll();
+}
+
+// v16: 도미넌트 주체/대상 — 현재 작품의 캐릭터 목록 + 남자로 버튼을 동적으로 만든다
+function domCharacterIds() {
+  const ids = [];
+  Object.keys(CHARS).forEach(id => {
+    if ((CHARS[id].workId || "bluebeard") === state.workId && ids.indexOf(id) < 0) ids.push(id);
+  });
+  (state.charIds || []).forEach(id => { if (CHARS[id] && ids.indexOf(id) < 0) ids.push(id); });
+  if (!ids.length) Object.keys(CHARS).forEach(id => { if (CHARS[id] && ids.indexOf(id) < 0) ids.push(id); });
+  return ids;
+}
+function domShortName(id) {
+  if (!id || id === "male") return "남자";
+  const c = CHARS[id];
+  if (!c) return String(id);
+  return String(c.name || id).split("(")[0].trim() || String(id);
+}
+function domActorIds() { return ["male"].concat(domCharacterIds()); }
+// 삭제됐거나 다른 작품에만 있는 캐릭터를 가리키면 지금 작품의 캐릭터로 보정
+function domEnsureActors() {
+  const chars = domCharacterIds();
+  const ids = ["male"].concat(chars);
+  if (ids.indexOf(state.domActor) < 0) state.domActor = chars[0] || "male";
+  if (ids.indexOf(state.subActor) < 0) state.subActor = chars[1] || chars[0] || "male";
+  if (state.domActor === state.subActor) {
+    const altChar = chars.find(x => x !== state.domActor);
+    state.subActor = altChar || ids.find(x => x !== state.domActor) || "male";
+  }
+  try {
+    localStorage.setItem("pixai_domActor", state.domActor);
+    localStorage.setItem("pixai_subActor", state.subActor);
+  } catch (e) {}
+  return { dom: state.domActor, sub: state.subActor };
 }
 
 function renderDomControls() {
-  const cur = getCurrentAction();
-  const labelMap = { male: "남자", charlotte: "샬럿", stepsister: "엘리" };
-  document.querySelectorAll("#domActorSeg button").forEach(btn => {
-    const val = btn.dataset.val;
-    btn.classList.toggle("active", val === state.domActor);
-    btn.disabled = !!(cur.maleSubOnly && val === "male");
-    btn.style.opacity = btn.disabled ? "0.35" : "1";
-    btn.onclick = () => {
-      if (btn.disabled) return;
-      state.domActor = val;
-      if (state.subActor === val) {
-        state.subActor = (val === "male") ? "charlotte" : (val === "charlotte" ? "stepsister" : "charlotte");
-        localStorage.setItem("pixai_subActor", state.subActor);
-      }
-      localStorage.setItem("pixai_domActor", state.domActor);
-      renderDomControls();
-      buildPrompt();
-    };
-  });
-  document.querySelectorAll("#subActorSeg button").forEach(btn => {
-    const val = btn.dataset.val;
-    btn.classList.toggle("active", val === state.subActor);
-    btn.disabled = !!(cur.maleSubOnly && val !== "male");
-    btn.style.opacity = btn.disabled ? "0.35" : "1";
-    btn.onclick = () => {
-      if (btn.disabled) return;
-      state.subActor = val;
-      if (state.domActor === val) {
-        state.domActor = (val === "male") ? "charlotte" : "male";
-        localStorage.setItem("pixai_domActor", state.domActor);
-      }
-      localStorage.setItem("pixai_subActor", state.subActor);
-      renderDomControls();
-      buildPrompt();
-    };
-  });
-  document.getElementById("domRoleHint").textContent =
-    `${labelMap[state.domActor]} (주체) → ${labelMap[state.subActor]} (대상) 구도로 자동 정렬됩니다.`;
+  const cur = getCurrentAction() || {};
+  domEnsureActors();
+  const build = (segId, which) => {
+    const seg = document.getElementById(segId);
+    if (!seg) return;
+    seg.innerHTML = "";
+    domActorIds().forEach(val => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.val = val;
+      b.textContent = domShortName(val);
+      b.title = (val === "male") ? "남자" : ((CHARS[val] && CHARS[val].name) || domShortName(val));
+      b.style.padding = "5px 6px";
+      b.style.fontSize = "12px";
+      b.classList.toggle("active", (which === "dom" ? state.domActor : state.subActor) === val);
+      b.disabled = which === "dom" ? !!(cur.maleSubOnly && val === "male") : !!(cur.maleSubOnly && val !== "male");
+      b.style.opacity = b.disabled ? "0.35" : "1";
+      b.onclick = () => {
+        if (b.disabled) return;
+        const chars = domCharacterIds();
+        if (which === "dom") {
+          state.domActor = val;
+          if (state.subActor === val) {
+            state.subActor = chars.find(x => x !== val) || domActorIds().find(x => x !== val) || "male";
+            try { localStorage.setItem("pixai_subActor", state.subActor); } catch (e) {}
+          }
+          try { localStorage.setItem("pixai_domActor", state.domActor); } catch (e) {}
+        } else {
+          state.subActor = val;
+          if (state.domActor === val) {
+            state.domActor = chars.find(x => x !== val) || domActorIds().find(x => x !== val) || "male";
+            try { localStorage.setItem("pixai_domActor", state.domActor); } catch (e) {}
+          }
+          try { localStorage.setItem("pixai_subActor", state.subActor); } catch (e) {}
+        }
+        renderDomControls();
+        buildPrompt();
+      };
+      seg.appendChild(b);
+    });
+  };
+  build("domActorSeg", "dom");
+  build("subActorSeg", "sub");
+  const hint = document.getElementById("domRoleHint");
+  if (hint) {
+    hint.textContent = `${domShortName(state.domActor)} (주체) → ${domShortName(state.subActor)} (대상) 구도로 자동 정렬됩니다.`;
+  }
+  autoGrowAll();
 }
 
 // 삽입·사정 주체(남성)가 없는 상황인지: 솔로·백합·여성끼리 도미넌트
@@ -2511,16 +2849,22 @@ function buildPrompt() {
     appearance = gD.appearance;
     outfitRaw = gD.outfit;
   } else if (isDomCat) {
+    // v16: 샬럿·엘리 하드코딩 없이, 지금 고른 주체·대상 캐릭터의 실제 데이터를 쓴다
+    if (typeof domEnsureActors === "function") domEnsureActors();
+    const domD = getSavedCharData(state.domActor) || {};
+    const subD = getSavedCharData(state.subActor) || {};
     if (domYuri) {
-      const domD = getSavedCharData(state.domActor);
-      const subD = getSavedCharData(state.subActor);
-      appearance = `dominant (${domD.appearance}), and submissive (${subD.appearance})`;
+      appearance = `dominant (${domD.appearance || ""}), and submissive (${subD.appearance || ""})`;
       outfitRaw = [domD.outfit, subD.outfit].filter(Boolean).join(", ");
     } else {
-      const girlId = domMale ? state.subActor : state.domActor;
-      const gD = getSavedCharData(girlId);
-      appearance = gD.appearance;
-      outfitRaw = gD.outfit;
+      const girlD = domMale ? subD : domD;
+      appearance = girlD.appearance || "";
+      outfitRaw = girlD.outfit || "";
+    }
+    if (!appearance) {
+      const fb = getSavedCharData(state.charIds[0]) || {};
+      appearance = fb.appearance || "";
+      outfitRaw = outfitRaw || fb.outfit || "";
     }
   } else if (isMultiChar) {
     appearance = state.charIds.map(id => getSavedCharData(id).appearance).filter(Boolean).join(", and ");
@@ -2759,6 +3103,7 @@ function buildPrompt() {
   document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(outText) : outText;
   if (state.safeMode) negExtra.push("nsfw, nude, nipples, pussy, penis, sex");
   document.getElementById("negOut").value = dedupeTagList([BASE_NEG, ...negExtra]);
+  autoGrowAll();
 }
 
 function selectAndCopy(targetId, btn) {
@@ -2955,24 +3300,37 @@ document.getElementById("saveNewCharBtn").onclick = () => {
   loadCharFields();
   renderCharChips();
   buildPrompt();
+  // 새 캐릭터가 갤러리 카드·홈 목록에 바로 보이게 한다
+  try { refreshHomeSummary(); if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
+  // 갤러리의 ‘+ 캐릭터 추가’로 들어온 경우에는 갤러리로 돌아간다
+  try { if (galleryReturnAfterAdd) { galleryReturnAfterAdd = false; setAppView("gallery"); } } catch (e) {}
 };
 document.getElementById("deleteCharBtn").onclick = () => {
   const id = state.charIds[0];
-  if (!id || !id.startsWith("custom_char_")) return;
+  if (!id || !CHARS[id]) return;
+  const curW = (CHARS[id].workId || "bluebeard");
+  const left = Object.keys(CHARS).filter(k => (CHARS[k].workId || "bluebeard") === curW && k !== id);
+  if (!left.length) return;
   delete CHARS[id];
   localStorage.removeItem("pixai_char_" + id);
-  try {
-    const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
-    delete cc[id];
-    localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
-  } catch(e) {}
-  state.charIds = ["charlotte"];
-  state.charId = "charlotte";
+  if (id.startsWith("custom_char_")) {
+    try {
+      const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+      delete cc[id];
+      localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+    } catch(e) {}
+  } else {
+    markItemDeleted("chars", id);
+  }
+  state.charIds = [left[0]];
+  state.charId = left[0];
   localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
-  localStorage.setItem("pixai_charId", "charlotte");
+  localStorage.setItem("pixai_charId", left[0]);
   loadCharFields();
   renderCharChips();
   buildPrompt();
+  // 갤러리 필터·홈 요약도 삭제된 캐릭터를 빼고 다시 그린다
+  try { refreshCharThumbs(); refreshHomeSummary(); } catch (e) {}
 };
 
 document.getElementById("cancelAddActionBtn").onclick = () => {
@@ -3006,15 +3364,21 @@ document.getElementById("saveNewActionBtn").onclick = () => {
 };
 document.getElementById("deleteActionBtn").onclick = () => {
   const cur = getCurrentAction();
-  if (!cur || !cur.custom) return;
+  if (!cur || !ACTIONS[state.cat] || ACTIONS[state.cat].length <= 1) return;
   ACTIONS[state.cat] = ACTIONS[state.cat].filter(a => a.id !== cur.id);
-  try {
-    const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
-    if (ca[state.cat]) ca[state.cat] = ca[state.cat].filter(a => a.id !== cur.id);
-    localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
-  } catch(e) {}
+  if (cur.custom) {
+    try {
+      const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+      if (ca[state.cat]) ca[state.cat] = ca[state.cat].filter(a => a.id !== cur.id);
+      localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
+    } catch(e) {}
+  } else {
+    markItemDeleted("actions", cur.id);
+  }
   state.actionId = ACTIONS[state.cat][0].id;
+  state.actionIds = [state.actionId];
   localStorage.setItem("pixai_actionId", state.actionId);
+  localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
   renderActionSection();
   buildPrompt();
 };
@@ -3044,13 +3408,17 @@ document.getElementById("saveNewExprBtn").onclick = () => {
 };
 document.getElementById("deleteExprBtn").onclick = () => {
   const cur = EXPRS.find(x => x.id === state.exprId);
-  if (!cur || !cur.custom) return;
+  if (!cur || cur.id === "auto") return;
   const idx = EXPRS.findIndex(x => x.id === cur.id);
   if (idx >= 0) EXPRS.splice(idx, 1);
-  try {
-    const ce = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
-    localStorage.setItem("pixai_custom_exprs", JSON.stringify(ce.filter(x => x.id !== cur.id)));
-  } catch(e) {}
+  if (cur.custom) {
+    try {
+      const ce = JSON.parse(localStorage.getItem("pixai_custom_exprs") || "[]");
+      localStorage.setItem("pixai_custom_exprs", JSON.stringify(ce.filter(x => x.id !== cur.id)));
+    } catch(e) {}
+  } else {
+    markItemDeleted("exprs", cur.id);
+  }
   state.exprId = "auto";
   localStorage.setItem("pixai_exprId", "auto");
   renderExprChips();
@@ -3083,15 +3451,19 @@ document.getElementById("saveNewBgBtn").onclick = () => {
 };
 document.getElementById("deleteBgBtn").onclick = () => {
   const cur = BGS.find(x => x.id === state.bgId);
-  if (!cur || !cur.custom) return;
+  if (!cur || BGS.length <= 1) return;
   const idx = BGS.findIndex(x => x.id === cur.id);
   if (idx >= 0) BGS.splice(idx, 1);
-  try {
-    const cb = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
-    localStorage.setItem("pixai_custom_bgs", JSON.stringify(cb.filter(x => x.id !== cur.id)));
-  } catch(e) {}
-  state.bgId = "black";
-  localStorage.setItem("pixai_bgId", "black");
+  if (cur.custom) {
+    try {
+      const cb = JSON.parse(localStorage.getItem("pixai_custom_bgs") || "[]");
+      localStorage.setItem("pixai_custom_bgs", JSON.stringify(cb.filter(x => x.id !== cur.id)));
+    } catch(e) {}
+  } else {
+    markItemDeleted("bgs", cur.id);
+  }
+  state.bgId = BGS[0].id;
+  localStorage.setItem("pixai_bgId", state.bgId);
   renderBgChips();
   buildPrompt();
 };
@@ -3120,13 +3492,17 @@ document.getElementById("saveNewOutfitBtn").onclick = () => {
 };
 document.getElementById("deleteOutfitBtn").onclick = () => {
   const cur = OUTFITS.find(x => x.id === state.outfitId);
-  if (!cur || !cur.custom) return;
+  if (!cur || cur.id === "default") return;
   const idx = OUTFITS.findIndex(x => x.id === cur.id);
   if (idx >= 0) OUTFITS.splice(idx, 1);
-  try {
-    const co = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
-    localStorage.setItem("pixai_custom_outfits", JSON.stringify(co.filter(x => x.id !== cur.id)));
-  } catch(e) {}
+  if (cur.custom) {
+    try {
+      const co = JSON.parse(localStorage.getItem("pixai_custom_outfits") || "[]");
+      localStorage.setItem("pixai_custom_outfits", JSON.stringify(co.filter(x => x.id !== cur.id)));
+    } catch(e) {}
+  } else {
+    markItemDeleted("outfits", cur.id);
+  }
   state.outfitId = "default";
   localStorage.setItem("pixai_outfitId", "default");
   renderOutfitChips();
@@ -3318,6 +3694,820 @@ function applySafeModeUI() {
   if (window.__cstReady && typeof cstOnSafeModeChange === "function") cstOnSafeModeChange();
 }
 
+/* =========================================================
+   🏠 홈 화면 · 🖼️ 캐릭터 갤러리 (v15)
+   - 화면 전환은 setAppView() 하나로 통합 (switchMainView는 위임)
+   - 사진은 IndexedDB(pixai_gallery_db/photos)에 Blob으로 저장
+   - 캐릭터별 기본(대표) 이미지는 localStorage pixai_char_thumbs { charId: photoId }
+   ========================================================= */
+const APP_VIEWS = ["home", "studio", "idea", "gallery", "censor", "backup"];
+const APP_VIEW_ALIASES = { main: "studio", customizer: "idea", censorView: "censor", backupView: "backup" };
+const APP_VIEW_IDS = { home: "homeView", studio: "mainStudioView", idea: "mainIdeaView", gallery: "galleryView", censor: "mainCensorView", backup: "mainBackupView" };
+let appCurrentView = "home";
+
+function setAppView(viewName, options) {
+  const opts = options || {};
+  const raw = String(viewName || "home");
+  const mapped = APP_VIEW_ALIASES[raw] || raw;
+  const target = APP_VIEWS.indexOf(mapped) >= 0 ? mapped : "home";
+
+  // 수정 모드에서 조합기를 떠나면 입력하던 내용을 먼저 저장해 유실을 막는다
+  // v17: 캐릭터만이 아니라 의상·동작·표정·배경 편집까지 함께 저장한다
+  if (appCurrentView === "studio" && target !== "studio" && isEditMode) {
+    // 전체 저장이 도중에 실패해도 캐릭터 입력만은 남기도록 한 번 더 저장한다
+    try { saveAllEdits(); } catch (e) { try { saveCharData(); } catch (e2) {} }
+    isEditMode = false;
+    const eb = document.getElementById("editModeBtn");
+    if (eb) { eb.textContent = "✏️ 수정"; eb.classList.remove("active"); }
+    try { loadCharFields(); renderCharChips(); buildPrompt(); } catch (e) {}
+  }
+
+  Object.keys(APP_VIEW_IDS).forEach(v => {
+    const el = document.getElementById(APP_VIEW_IDS[v]);
+    if (el) el.style.display = v === target ? "block" : "none";
+  });
+
+  // OUTPUT 카드는 조합기에서만, 하단 복사 바도 조합기에서만
+  const outCol = document.getElementById("outputCol");
+  if (outCol) outCol.style.display = target === "studio" ? "" : "none";
+  const bar = document.getElementById("mobileBar");
+  if (bar) bar.style.display = target === "studio" ? "" : "none";
+
+  const wrapEl = document.querySelector(".wrap");
+  if (wrapEl) wrapEl.classList.toggle("single", target !== "studio");
+
+  const editBtn = document.getElementById("editModeBtn");
+  if (editBtn) editBtn.style.display = target === "studio" ? "" : "none";
+  const homeBtn = document.getElementById("homeBackBtn");
+  if (homeBtn) homeBtn.style.display = target === "home" ? "none" : "";
+
+  document.querySelectorAll("#workDrawer [data-view]").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === target);
+  });
+
+  // v17: 폰 뒤로가기 한 번에 홈으로 돌아오도록, 홈이 아닌 화면으로 갈 때 히스토리를 한 칸 남긴다
+  // (뒤로가기로 들어온 이동·같은 화면 재호출에는 쌓지 않는다)
+  const sameView = appCurrentView === target;
+  if (!opts.fromPop && !sameView && target !== "home") {
+    try {
+      if (typeof history !== "undefined" && history && typeof history.pushState === "function") {
+        history.pushState({ pixaiView: target }, "");
+      }
+    } catch (e) {}
+  }
+
+  appCurrentView = target;
+  window.scrollTo(0, 0);
+
+  if (target === "home") refreshHomeSummary();
+  if (target === "gallery") renderGallery();
+
+  // v16: 숨겨진 동안 측정하지 못한 textarea 높이를 화면 전환 뒤 다시 맞춘다
+  if (typeof autoGrowAll === "function") {
+    try { autoGrowAll(); } catch (e) {}
+    try { setTimeout(autoGrowAll, 0); } catch (e) {}
+  }
+}
+
+// v17: 폰 뒤로가기(popstate) — 열린 사진 창을 먼저 닫고, 홈이 아니면 홈으로 복귀
+function handleAppPopState() {
+  const lb = document.getElementById("galleryLightbox");
+  const lbOpen = !!(lb && lb.classList && lb.classList.contains("open"));
+  if (lbOpen) {
+    try { if (typeof closeGalleryLightbox === "function") closeGalleryLightbox(); } catch (e) {}
+  }
+  if (appCurrentView !== "home") {
+    setAppView("home", { fromPop: true });
+  }
+}
+try {
+  if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") {
+    window.addEventListener("popstate", handleAppPopState);
+  }
+} catch (e) {}
+
+// 기존 이름으로 부르는 곳과도 충돌 없이 동작하도록 별칭을 둔다
+function setMainView(v) { setAppView(v); }
+function openCensorView() { setAppView("censor"); }
+function openBackupView() { setAppView("backup"); }
+function openCustomizerView() { setAppView("idea"); }
+
+/* ---------- IndexedDB: pixai_gallery_db ---------- */
+const GALLERY_DB_NAME = "pixai_gallery_db";
+const GALLERY_DB_VERSION = 1;
+const GALLERY_STORE = "photos";
+const GALLERY_THUMBS_KEY = "pixai_char_thumbs";
+const GALLERY_MAX_SIDE = 1600;
+const GALLERY_JPEG_QUALITY = 0.9;
+var galleryDbPromise = null;
+var galleryObjectUrls = [];
+var galleryRenderSeq = 0;
+var galleryFilter = "all";
+var galleryLbState = null;
+var galleryLbUrl = "";
+var GALLERY_THUMB_CACHE = {};
+var galleryReturnAfterAdd = false;
+
+function galleryOpenDb() {
+  if (galleryDbPromise) return galleryDbPromise;
+  const p = new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("이 브라우저는 IndexedDB를 지원하지 않아요.")); return; }
+    let req;
+    try { req = indexedDB.open(GALLERY_DB_NAME, GALLERY_DB_VERSION); }
+    catch (err) { reject(err); return; }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(GALLERY_STORE)) {
+        const store = db.createObjectStore(GALLERY_STORE, { keyPath: "id" });
+        store.createIndex("by_charId", "charId", { unique: false });
+      }
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => { try { db.close(); } catch (e) {} galleryDbPromise = null; };
+      resolve(db);
+    };
+    req.onerror = () => reject(req.error || new Error("갤러리 저장소를 열 수 없어요."));
+    req.onblocked = () => reject(new Error("다른 탭이 갤러리 저장소를 쓰고 있어요. 그 탭을 닫고 다시 시도해 주세요."));
+  });
+  galleryDbPromise = p.catch(err => { galleryDbPromise = null; throw err; });
+  return galleryDbPromise;
+}
+
+function galleryGetAll() {
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(GALLERY_STORE, "readonly");
+    const rq = tx.objectStore(GALLERY_STORE).getAll();
+    rq.onsuccess = () => resolve(Array.isArray(rq.result) ? rq.result : []);
+    rq.onerror = () => reject(rq.error || new Error("갤러리를 읽지 못했어요."));
+  }));
+}
+
+function galleryGet(id) {
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const rq = db.transaction(GALLERY_STORE, "readonly").objectStore(GALLERY_STORE).get(id);
+    rq.onsuccess = () => resolve(rq.result || null);
+    rq.onerror = () => reject(rq.error || new Error("사진을 읽지 못했어요."));
+  }));
+}
+
+function galleryPut(record) {
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(GALLERY_STORE, "readwrite");
+    tx.objectStore(GALLERY_STORE).put(record);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error("사진을 저장하지 못했어요."));
+    tx.onabort = () => reject(tx.error || new Error("사진 저장이 취소됐어요."));
+  }));
+}
+
+function galleryRemove(id) {
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(GALLERY_STORE, "readwrite");
+    tx.objectStore(GALLERY_STORE).delete(id);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error || new Error("사진을 삭제하지 못했어요."));
+    tx.onabort = () => reject(tx.error || new Error("사진 삭제가 취소됐어요."));
+  }));
+}
+
+function galleryCountAll() {
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const rq = db.transaction(GALLERY_STORE, "readonly").objectStore(GALLERY_STORE).count();
+    rq.onsuccess = () => resolve(rq.result || 0);
+    rq.onerror = () => reject(rq.error || new Error("사진 수를 세지 못했어요."));
+  }));
+}
+
+/* ---------- 캐릭터 기본(대표) 이미지 ---------- */
+function readCharThumbs() {
+  try {
+    const o = JSON.parse(localStorage.getItem(GALLERY_THUMBS_KEY) || "{}");
+    return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  } catch (e) { return {}; }
+}
+
+function writeCharThumbs(map) {
+  try { localStorage.setItem(GALLERY_THUMBS_KEY, JSON.stringify(map || {})); } catch (e) {}
+}
+
+function getPrimaryPhotoId(charId) {
+  const m = readCharThumbs();
+  return m[charId] || "";
+}
+
+function setPrimaryPhotoId(charId, photoId) {
+  const m = readCharThumbs();
+  if (photoId) m[charId] = photoId; else delete m[charId];
+  writeCharThumbs(m);
+}
+
+function galleryThumbUrl(charId) {
+  var e = GALLERY_THUMB_CACHE[charId];
+  return e && e.url ? e.url : "";
+}
+
+function refreshCharThumbs() {
+  const map = readCharThumbs();
+  const ids = Object.keys(map);
+  const next = {};
+  const jobs = ids.map(charId => {
+    if (!CHARS[charId]) return Promise.resolve();
+    return galleryGet(map[charId]).then(rec => {
+      if (!rec || !rec.blob) {
+        // 사진이 사라진 대표 ID는 비워 둔다(저장소 오류일 땐 건드리지 않음)
+        if (!rec) setPrimaryPhotoId(charId, "");
+        return;
+      }
+      const prev = GALLERY_THUMB_CACHE[charId];
+      const url = URL.createObjectURL(rec.blob);
+      if (prev && prev.url) { try { URL.revokeObjectURL(prev.url); } catch (e) {} }
+      next[charId] = { photoId: map[charId], url };
+    }).catch(() => {});
+  });
+  return Promise.all(jobs).then(() => {
+    Object.keys(GALLERY_THUMB_CACHE).forEach(cid => {
+      if (!next[cid]) {
+        const prev = GALLERY_THUMB_CACHE[cid];
+        if (prev && prev.url) { try { URL.revokeObjectURL(prev.url); } catch (e) {} }
+      }
+    });
+    GALLERY_THUMB_CACHE = next;
+    try { renderCharChips(); } catch (e) {}
+    renderHomeCharStrip();
+    if (appCurrentView === "gallery") renderGallery();
+  });
+}
+
+/* ---------- 🏠 홈 ---------- */
+function currentWorkName() {
+  const w = WORKS.find(x => x.id === state.workId) || WORKS[0];
+  return w ? w.name : "—";
+}
+
+function homeInitialOf(name) {
+  const t = String(name || "?").replace(/\s+/g, "").trim();
+  return t ? t.charAt(0) : "?";
+}
+
+function renderHomeCharStrip() {
+  const box = document.getElementById("homeCharStrip");
+  if (!box) return;
+  box.innerHTML = "";
+  const ids = Object.keys(CHARS);
+  if (!ids.length) {
+    const hint = document.createElement("span");
+    hint.className = "hint";
+    hint.style.margin = "0";
+    hint.textContent = "아직 캐릭터가 없어요. 아래 ‘작품 · 캐릭터 폴더’에서 추가하세요.";
+    box.appendChild(hint);
+    return;
+  }
+  ids.forEach(id => {
+    const pill = document.createElement("span");
+    pill.className = "home-char";
+    const url = galleryThumbUrl(id);
+    if (url) {
+      const im = document.createElement("img");
+      im.className = "home-char-thumb";
+      im.src = url;
+      im.alt = "";
+      im.loading = "lazy";
+      pill.appendChild(im);
+    } else {
+      const ph = document.createElement("span");
+      ph.className = "home-char-thumb placeholder";
+      ph.textContent = homeInitialOf(CHARS[id].name);
+      pill.appendChild(ph);
+    }
+    const nm = document.createElement("span");
+    nm.textContent = CHARS[id].name;
+    pill.appendChild(nm);
+    box.appendChild(pill);
+  });
+}
+
+function refreshHomeSummary() {
+  const wn = document.getElementById("homeWorkName");
+  if (wn) wn.textContent = currentWorkName();
+  const cc = document.getElementById("homeCharCount");
+  if (cc) cc.textContent = Object.keys(CHARS).length + "명";
+  const gs = document.getElementById("homeGeminiState");
+  if (gs) {
+    let has = false;
+    try { has = !!(typeof getGeminiKey === "function" && getGeminiKey()); } catch (e) { has = false; }
+    gs.textContent = has ? "✅ 사용 중" : "미등록";
+    gs.classList.toggle("ok", has);
+  }
+  renderHomeCharStrip();
+  const pc = document.getElementById("homePhotoCount");
+  if (pc) pc.textContent = "…";
+  galleryCountAll().then(n => {
+    const el = document.getElementById("homePhotoCount");
+    if (el) el.textContent = n + "장";
+  }).catch(() => {
+    const el = document.getElementById("homePhotoCount");
+    if (el) el.textContent = "—";
+  });
+}
+
+/* ---------- 🖼️ 갤러리 렌더 ---------- */
+function gallerySetStatus(msg, isErr) {
+  const el = document.getElementById("galleryStatus");
+  if (!el) return;
+  el.style.display = msg ? "inline" : "none";
+  el.style.color = isErr ? "#dc2626" : "var(--muted)";
+  el.textContent = msg || "";
+}
+
+function galleryWorkNameForChar(charId) {
+  const c = CHARS[charId];
+  const wid = c ? (c.workId || "bluebeard") : "";
+  const w = WORKS.find(x => x.id === wid);
+  return w ? w.name : "(삭제된 작품)";
+}
+
+function galleryCharOrder() {
+  const order = [];
+  WORKS.forEach(w => {
+    Object.keys(CHARS).forEach(id => {
+      if ((CHARS[id].workId || "bluebeard") === w.id && order.indexOf(id) < 0) order.push(id);
+    });
+  });
+  Object.keys(CHARS).forEach(id => { if (order.indexOf(id) < 0) order.push(id); });
+  return order;
+}
+
+function revokeGalleryUrls() {
+  galleryObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+  galleryObjectUrls = [];
+}
+
+function galleryPhotoUrl(photo) {
+  try {
+    const u = URL.createObjectURL(photo.blob);
+    galleryObjectUrls.push(u);
+    return u;
+  } catch (e) { return ""; }
+}
+
+function renderGallery() {
+  const chipsEl = document.getElementById("galleryFilterChips");
+  const secEl = document.getElementById("gallerySections");
+  if (!chipsEl || !secEl) return;
+  const seq = ++galleryRenderSeq;
+  const charIds = galleryCharOrder();
+  if (galleryFilter !== "all" && !CHARS[galleryFilter]) galleryFilter = "all";
+
+  chipsEl.innerHTML = "";
+  const makeChip = (label, value) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (galleryFilter === value ? " active" : "");
+    b.textContent = label;
+    b.onclick = () => { galleryFilter = value; renderGallery(); };
+    return b;
+  };
+  chipsEl.appendChild(makeChip("전체 " + charIds.length, "all"));
+  charIds.forEach(id => chipsEl.appendChild(makeChip(CHARS[id].name, id)));
+
+  secEl.innerHTML = "";
+  gallerySetStatus("불러오는 중…", false);
+
+  galleryGetAll().then(list => {
+    if (seq !== galleryRenderSeq) return;
+    revokeGalleryUrls();
+    const byChar = {};
+    list.forEach(p => {
+      if (!p || !p.id) return;
+      const cid = p.charId || "__unknown__";
+      (byChar[cid] = byChar[cid] || []).push(p);
+    });
+    Object.keys(byChar).forEach(cid => {
+      byChar[cid].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id)));
+    });
+    const thumbs = readCharThumbs();
+    const shown = galleryFilter === "all" ? charIds.slice() : [galleryFilter];
+    let shownCount = 0;
+    shown.forEach(id => {
+      const photos = byChar[id] || [];
+      shownCount += photos.length;
+      secEl.appendChild(buildGalleryCard(id, photos, thumbs[id] || "", false));
+    });
+    if (galleryFilter === "all") {
+      Object.keys(byChar).forEach(cid => {
+        if (CHARS[cid]) return;
+        shownCount += byChar[cid].length;
+        secEl.appendChild(buildGalleryCard(cid, byChar[cid], "", true));
+      });
+    }
+    gallerySetStatus(shownCount ? "" : "아직 저장된 사진이 없어요. 카드의 ‘+ 사진 추가’로 시작해 보세요.", false);
+  }).catch(err => {
+    if (seq !== galleryRenderSeq) return;
+    gallerySetStatus("갤러리를 불러오지 못했어요: " + (err && err.message ? err.message : err), true);
+  });
+}
+
+function buildGalleryCard(charId, photos, primaryId, orphan) {
+  const card = document.createElement("div");
+  card.className = "gallery-card";
+  card.dataset.charId = charId;
+
+  const head = document.createElement("div");
+  head.className = "gallery-card-head";
+
+  const avatar = document.createElement("div");
+  avatar.className = "gallery-avatar";
+  const primaryPhoto = photos.find(p => p.id === primaryId) || photos[0] || null;
+  if (primaryPhoto) {
+    const url = galleryPhotoUrl(primaryPhoto);
+    if (url) {
+      const im = document.createElement("img");
+      im.src = url;
+      im.alt = "";
+      im.loading = "lazy";
+      avatar.appendChild(im);
+    }
+  }
+  if (!avatar.firstChild) {
+    avatar.classList.add("empty");
+    avatar.textContent = homeInitialOf(orphan ? ((photos[0] && photos[0].charName) || "?") : CHARS[charId].name);
+  }
+  head.appendChild(avatar);
+
+  const info = document.createElement("div");
+  info.className = "gallery-card-info";
+  const nameEl = document.createElement("div");
+  nameEl.className = "gallery-card-name";
+  nameEl.textContent = orphan
+    ? ((photos[0] && photos[0].charName) || "삭제된 캐릭터") + " (삭제됨)"
+    : CHARS[charId].name;
+  const metaEl = document.createElement("div");
+  metaEl.className = "gallery-card-meta";
+  metaEl.textContent = (orphan ? "캐릭터 목록에 없음" : galleryWorkNameForChar(charId)) + " · 사진 " + photos.length + "장";
+  info.appendChild(nameEl);
+  info.appendChild(metaEl);
+  head.appendChild(info);
+
+  if (!orphan) {
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.className = "mini-btn primary";
+    addBtn.textContent = "+ 사진 추가";
+    addBtn.onclick = () => openGalleryPicker(charId);
+    head.appendChild(addBtn);
+  }
+  card.appendChild(head);
+
+  if (!photos.length) {
+    const empty = document.createElement("div");
+    empty.className = "gallery-empty";
+    empty.textContent = "아직 사진이 없어요. ‘+ 사진 추가’로 기준·참고 사진을 넣어 보세요.";
+    card.appendChild(empty);
+    return card;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "gallery-grid";
+  photos.forEach(photo => {
+    const wrap = document.createElement("div");
+    wrap.className = "gallery-thumb";
+    wrap.setAttribute("role", "button");
+    wrap.tabIndex = 0;
+    const url = galleryPhotoUrl(photo);
+    if (url) {
+      const im = document.createElement("img");
+      im.src = url;
+      im.alt = charId && CHARS[charId] ? CHARS[charId].name + " 사진" : "캐릭터 사진";
+      im.loading = "lazy";
+      wrap.appendChild(im);
+    }
+    if (photo.id === primaryId) {
+      const pin = document.createElement("span");
+      pin.className = "primary-pin";
+      pin.textContent = "⭐ 기본";
+      wrap.appendChild(pin);
+    }
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "thumb-del";
+    del.title = "이 사진 삭제";
+    del.setAttribute("aria-label", "이 사진 삭제");
+    del.textContent = "×";
+    del.onclick = (e) => {
+      e.stopPropagation();
+      galleryDeletePhoto(charId, photo.id);
+    };
+    wrap.appendChild(del);
+    const open = () => openGalleryLightbox(charId, photos, photos.indexOf(photo));
+    wrap.onclick = open;
+    wrap.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    grid.appendChild(wrap);
+  });
+  card.appendChild(grid);
+  return card;
+}
+
+/* ---------- 사진 추가 (여러 장, 캔버스 리사이징) ---------- */
+function openGalleryPicker(charId) {
+  const input = document.getElementById("galleryPhotoInput");
+  if (!input) return;
+  input.value = "";
+  input.dataset.charId = charId;
+  input.click();
+}
+
+function galleryResizeFile(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error("이미지를 열 수 없어요: " + (file.name || ""))); };
+    img.onload = () => {
+      try {
+        const w0 = img.naturalWidth || img.width;
+        const h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0) throw new Error("이미지 크기를 읽지 못했어요");
+        const scale = Math.min(1, GALLERY_MAX_SIDE / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * scale));
+        const h = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("캔버스를 만들지 못했어요");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, w, h);
+        const done = (blob) => {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          if (!blob) { reject(new Error("JPEG 변환에 실패했어요")); return; }
+          resolve({ blob, w, h });
+        };
+        if (canvas.toBlob) canvas.toBlob(done, "image/jpeg", GALLERY_JPEG_QUALITY);
+        else {
+          const data = canvas.toDataURL("image/jpeg", GALLERY_JPEG_QUALITY);
+          const bin = atob(data.split(",")[1] || "");
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          done(new Blob([arr], { type: "image/jpeg" }));
+        }
+      } catch (err) {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        reject(err);
+      }
+    };
+    img.src = url;
+  });
+}
+
+function galleryNewPhotoId() {
+  return "photo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+}
+
+function addGalleryPhotos(charId, files) {
+  const images = Array.from(files || []).filter(f => !f.type || /^image\//i.test(f.type));
+  if (!charId || !CHARS[charId]) { gallerySetStatus("캐릭터를 먼저 골라 주세요.", true); return Promise.resolve(); }
+  if (!images.length) { gallerySetStatus("이미지 파일만 넣을 수 있어요.", true); return Promise.resolve(); }
+
+  return (async () => {
+    let saved = 0;
+    const failed = [];
+    for (let i = 0; i < images.length; i++) {
+      const file = images[i];
+      gallerySetStatus("저장 중… " + (i + 1) + "/" + images.length, false);
+      if (file.size > 60 * 1024 * 1024) { failed.push(file.name || "큰 파일"); continue; }
+      try {
+        const res = await galleryResizeFile(file);
+        const rec = {
+          id: galleryNewPhotoId(),
+          charId: charId,
+          charName: CHARS[charId] ? CHARS[charId].name : "",
+          workId: CHARS[charId] ? (CHARS[charId].workId || "bluebeard") : "",
+          blob: res.blob,
+          width: res.w,
+          height: res.h,
+          createdAt: Date.now(),
+          fileName: file.name || ""
+        };
+        await galleryPut(rec);
+        saved++;
+        // 첫 사진이면 자동으로 기본(대표) 이미지
+        if (!getPrimaryPhotoId(charId)) setPrimaryPhotoId(charId, rec.id);
+      } catch (err) {
+        failed.push((file.name || "사진") + " (" + (err && err.message ? err.message : err) + ")");
+      }
+    }
+    if (saved) {
+      gallerySetStatus("✅ " + saved + "장 저장했어요." + (failed.length ? " 실패 " + failed.length + "장" : ""), failed.length > 0);
+    } else {
+      gallerySetStatus("저장하지 못했어요: " + (failed[0] || "알 수 없는 오류"), true);
+    }
+    await refreshCharThumbs();
+    renderGallery();
+    refreshHomeSummary();
+  })();
+}
+
+/* ---------- 크게 보기 모달 ---------- */
+function galleryPad2(n) { return String(n).padStart(2, "0"); }
+
+function galleryDateStamp(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  return d.getFullYear() + galleryPad2(d.getMonth() + 1) + galleryPad2(d.getDate());
+}
+
+function formatGalleryDate(ts) {
+  const d = new Date(Number(ts) || Date.now());
+  return d.getFullYear() + "." + galleryPad2(d.getMonth() + 1) + "." + galleryPad2(d.getDate()) + " " + galleryPad2(d.getHours()) + ":" + galleryPad2(d.getMinutes());
+}
+
+function sanitizeFileNamePart(s) {
+  const cleaned = String(s || "캐릭터")
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, "_")
+    .replace(/^[._]+|[._]+$/g, "")
+    .slice(0, 60);
+  return cleaned || "캐릭터";
+}
+
+function galleryFileName(charId, photo, photos) {
+  const cname = CHARS[charId] ? CHARS[charId].name : (photo && photo.charName) || "캐릭터";
+  const stamp = galleryDateStamp(photo && photo.createdAt);
+  const sameDate = (photos || []).filter(p => galleryDateStamp(p.createdAt) === stamp);
+  let idx = sameDate.findIndex(p => p.id === (photo && photo.id));
+  if (idx < 0) idx = 0;
+  return sanitizeFileNamePart(cname) + "_" + stamp + "_" + (idx + 1) + ".jpg";
+}
+
+function closeGalleryLightbox() {
+  const box = document.getElementById("galleryLightbox");
+  if (box) { box.classList.remove("open"); box.setAttribute("aria-hidden", "true"); }
+  const img = document.getElementById("lbImage");
+  if (img) img.removeAttribute("src");
+  if (galleryLbUrl) { try { URL.revokeObjectURL(galleryLbUrl); } catch (e) {} }
+  galleryLbUrl = "";
+  galleryLbState = null;
+}
+
+function openGalleryLightbox(charId, photos, index) {
+  const photo = photos && photos[index];
+  if (!photo) return;
+  if (galleryLbUrl) { try { URL.revokeObjectURL(galleryLbUrl); } catch (e) {} }
+  galleryLbUrl = URL.createObjectURL(photo.blob);
+  galleryLbState = { charId, photos, index };
+
+  const img = document.getElementById("lbImage");
+  if (img) img.src = galleryLbUrl;
+  const nameEl = document.getElementById("lbCharName");
+  if (nameEl) nameEl.textContent = CHARS[charId] ? CHARS[charId].name : (photo.charName || "삭제된 캐릭터");
+  const dateEl = document.getElementById("lbDate");
+  if (dateEl) dateEl.textContent = formatGalleryDate(photo.createdAt) + " 저장";
+
+  const isPrimary = getPrimaryPhotoId(charId) === photo.id;
+  const badge = document.getElementById("lbPrimaryBadge");
+  if (badge) badge.style.display = isPrimary ? "inline-block" : "none";
+  const setBtn = document.getElementById("lbSetPrimaryBtn");
+  if (setBtn) {
+    setBtn.style.display = CHARS[charId] ? "" : "none";
+    setBtn.disabled = isPrimary;
+    setBtn.textContent = isPrimary ? "⭐ 기본 이미지" : "⭐ 기본 이미지로 설정";
+  }
+
+  const dl = document.getElementById("lbDownloadBtn");
+  if (dl) {
+    dl.href = galleryLbUrl;
+    dl.download = galleryFileName(charId, photo, photos);
+  }
+
+  const box = document.getElementById("galleryLightbox");
+  if (box) { box.classList.add("open"); box.setAttribute("aria-hidden", "false"); }
+}
+
+function galleryDeletePhoto(charId, photoId) {
+  return (async () => {
+    const ok = typeof confirm === "function"
+      ? confirm("이 사진을 갤러리에서 삭제할까요? 되돌릴 수는 없어요.")
+      : true;
+    if (!ok) return false;
+    try {
+      await galleryRemove(photoId);
+    } catch (err) {
+      gallerySetStatus("삭제하지 못했어요: " + (err && err.message ? err.message : err), true);
+      return false;
+    }
+    try {
+      if (getPrimaryPhotoId(charId) === photoId) {
+        const rest = (await galleryGetAll()).filter(p => p.charId === charId)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        if (rest.length) setPrimaryPhotoId(charId, rest[0].id);
+        else setPrimaryPhotoId(charId, "");
+      }
+    } catch (e) {}
+    closeGalleryLightbox();
+    gallerySetStatus("🗑️ 사진을 삭제했어요.", false);
+    await refreshCharThumbs();
+    renderGallery();
+    refreshHomeSummary();
+    return true;
+  })();
+}
+
+/* ---------- 홈/갤러리 이벤트 연결 ---------- */
+document.querySelectorAll("#homeMenuMain [data-home-view]").forEach(btn => {
+  btn.onclick = () => setAppView(btn.dataset.homeView);
+});
+
+const homeDrawerBtn = document.getElementById("homeOpenWorkDrawerBtn");
+if (homeDrawerBtn) homeDrawerBtn.onclick = () => openWorkDrawer();
+
+const homeGeminiBtn = document.getElementById("homeGeminiBtn");
+if (homeGeminiBtn) {
+  homeGeminiBtn.onclick = () => {
+    openWorkDrawer();
+    setTimeout(() => {
+      const input = document.getElementById("geminiKeyInput");
+      if (!input) return;
+      try { input.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+      try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+    }, 120);
+  };
+}
+
+const galleryAddCharBtn = document.getElementById("galleryAddCharBtn");
+if (galleryAddCharBtn) {
+  galleryAddCharBtn.onclick = () => {
+    galleryReturnAfterAdd = true;
+    setAppView("studio");
+    const box = document.getElementById("addCharBox");
+    if (box) box.style.display = "block";
+    try { closeWorkDrawer(); } catch (e) {}
+    setTimeout(() => {
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      const nameInput = document.getElementById("newCharName");
+      if (nameInput) { try { nameInput.focus({ preventScroll: true }); } catch (e) { try { nameInput.focus(); } catch (e2) {} } }
+    }, 80);
+  };
+}
+
+const galleryRefreshBtn = document.getElementById("galleryRefreshBtn");
+if (galleryRefreshBtn) {
+  galleryRefreshBtn.onclick = () => { renderGallery(); refreshCharThumbs(); };
+}
+
+const galleryAddCharCancel = document.getElementById("cancelAddCharBtn");
+if (galleryAddCharCancel && galleryAddCharCancel.addEventListener) {
+  galleryAddCharCancel.addEventListener("click", () => { galleryReturnAfterAdd = false; });
+}
+
+const galleryPhotoInput = document.getElementById("galleryPhotoInput");
+if (galleryPhotoInput) {
+  galleryPhotoInput.onchange = () => {
+    const charId = galleryPhotoInput.dataset.charId || "";
+    const files = Array.from(galleryPhotoInput.files || []);
+    galleryPhotoInput.value = "";
+    if (charId && files.length) addGalleryPhotos(charId, files);
+  };
+}
+
+const lbCloseBtn = document.getElementById("lbCloseBtn");
+if (lbCloseBtn) lbCloseBtn.onclick = closeGalleryLightbox;
+const lbCloseBtn2 = document.getElementById("lbCloseBtn2");
+if (lbCloseBtn2) lbCloseBtn2.onclick = closeGalleryLightbox;
+const lbBox = document.getElementById("galleryLightbox");
+if (lbBox) lbBox.onclick = (e) => { if (e.target === lbBox) closeGalleryLightbox(); };
+
+const lbSetPrimaryBtn = document.getElementById("lbSetPrimaryBtn");
+if (lbSetPrimaryBtn) {
+  lbSetPrimaryBtn.onclick = () => {
+    if (!galleryLbState) return;
+    const st = galleryLbState;
+    const photo = st.photos[st.index];
+    if (!photo || !CHARS[st.charId]) return;
+    setPrimaryPhotoId(st.charId, photo.id);
+    openGalleryLightbox(st.charId, st.photos, st.index);
+    refreshCharThumbs();
+    refreshHomeSummary();
+    gallerySetStatus("⭐ 기본 이미지로 설정했어요.", false);
+  };
+}
+
+const lbDeleteBtn = document.getElementById("lbDeleteBtn");
+if (lbDeleteBtn) {
+  lbDeleteBtn.onclick = () => {
+    if (!galleryLbState) return;
+    const st = galleryLbState;
+    const photo = st.photos[st.index];
+    if (!photo) return;
+    galleryDeletePhoto(st.charId, photo.id);
+  };
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const box = document.getElementById("galleryLightbox");
+  if (box && box.classList.contains("open")) closeGalleryLightbox();
+});
+
 const safeModeBtnEl = document.getElementById("safeModeBtn");
 if (safeModeBtnEl) {
   safeModeBtnEl.onclick = () => {
@@ -3345,6 +4535,10 @@ renderCameraChips();
 renderExprChips();
 renderBgChips();
 buildPrompt();
+// 🏠 기본 화면은 홈. 저장된 대표 썸네일과 요약 수치를 함께 준비한다.
+setAppView("home");
+refreshHomeSummary();
+refreshCharThumbs();
 
 function collectBackupData() {
   const data = {};
@@ -3360,6 +4554,121 @@ function collectBackupData() {
     exportedAt: new Date().toISOString(),
     storage: data
   };
+}
+
+/* ---------- v17: 갤러리 사진까지 백업 · 복원 ---------- */
+const BACKUP_GALLERY_KEY = "gallery_photos";
+const GALLERY_DATA_URL_RE = /^data:image\/[a-z0-9.+\-]+;base64,[A-Za-z0-9+/=\s]+$/i;
+
+function galleryBlobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    if (!blob) { resolve(""); return; }
+    if (typeof FileReader === "undefined") { reject(new Error("이 브라우저는 사진 변환을 지원하지 않아요.")); return; }
+    try {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ""));
+      fr.onerror = () => reject(fr.error || new Error("사진을 읽지 못했어요."));
+      fr.readAsDataURL(blob);
+    } catch (e) { reject(e); }
+  });
+}
+
+// IndexedDB의 사진 전부를 JSON에 넣을 수 있는 data URL 배열로 바꾼다
+function galleryCollectForBackup() {
+  return galleryGetAll().then(list => {
+    const items = (Array.isArray(list) ? list : []).filter(p => p && p.id && p.blob);
+    const jobs = items.map(p => galleryBlobToDataUrl(p.blob).then(dataUrl => {
+      if (!dataUrl) return null;
+      return {
+        id: String(p.id),
+        charId: String(p.charId || ""),
+        charName: typeof p.charName === "string" ? p.charName : "",
+        workId: typeof p.workId === "string" ? p.workId : "",
+        createdAt: Number(p.createdAt) || 0,
+        dataUrl: dataUrl
+      };
+    }).catch(() => null));
+    return Promise.all(jobs).then(rows => rows.filter(Boolean));
+  }).catch(() => []);
+}
+
+function galleryDataUrlToBlob(dataUrl) {
+  try {
+    const text = String(dataUrl || "").trim();
+    if (!GALLERY_DATA_URL_RE.test(text)) return null;
+    const mm = /^data:([^;]+);base64,/i.exec(text);
+    const mime = (mm && mm[1]) ? mm[1] : "image/jpeg";
+    const b64 = text.slice(text.indexOf(",") + 1).replace(/\s+/g, "");
+    if (!b64 || typeof atob !== "function") return null;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  } catch (e) { return null; }
+}
+
+// 복원 전 검증: id·charId·유효한 data:image/ base64만 통과시키고 중복 id는 한 번만
+function backupValidGalleryPhotos(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  const seen = {};
+  list.forEach(p => {
+    if (!backupIsPlainObject(p)) return;
+    const id = typeof p.id === "string" ? p.id.trim() : "";
+    if (!id || seen[id]) return;
+    const charId = typeof p.charId === "string" ? p.charId.trim() : "";
+    const dataUrl = typeof p.dataUrl === "string" ? p.dataUrl.trim() : "";
+    if (!GALLERY_DATA_URL_RE.test(dataUrl)) return;
+    const blob = galleryDataUrlToBlob(dataUrl);
+    if (!blob || !blob.size) return;
+    seen[id] = true;
+    out.push({
+      id: id,
+      charId: charId || "__unknown__",
+      charName: typeof p.charName === "string" ? p.charName.slice(0, 80) : "",
+      workId: typeof p.workId === "string" ? p.workId : "",
+      createdAt: Number(p.createdAt) || Date.now(),
+      blob: blob
+    });
+  });
+  return out;
+}
+
+function importGalleryPhotosForRestore(photos) {
+  const rows = backupValidGalleryPhotos(photos);
+  if (!rows.length) return Promise.resolve({ saved: 0, valid: 0, total: Array.isArray(photos) ? photos.length : 0 });
+  let saved = 0;
+  // 사진이 많으면 트랜잭션이 커지므로 한 장씩 저장한다
+  return rows.reduce((chain, row) => chain.then(() => galleryPut(row).then(() => { saved++; }).catch(() => {})), Promise.resolve())
+    .then(() => ({ saved: saved, valid: rows.length, total: Array.isArray(photos) ? photos.length : 0 }));
+}
+
+function collectBackupGalleryPhotos(parsed, storageObj) {
+  if (parsed && Array.isArray(parsed[BACKUP_GALLERY_KEY])) return parsed[BACKUP_GALLERY_KEY];
+  if (backupIsPlainObject(parsed && parsed.storage) && Array.isArray(parsed.storage[BACKUP_GALLERY_KEY])) return parsed.storage[BACKUP_GALLERY_KEY];
+  if (backupIsPlainObject(storageObj) && Array.isArray(storageObj[BACKUP_GALLERY_KEY])) return storageObj[BACKUP_GALLERY_KEY];
+  return [];
+}
+
+function backupDownloadJson(json, fileName) {
+  try {
+    let url = "";
+    let revoke = false;
+    if (typeof Blob !== "undefined" && typeof URL !== "undefined" && URL && typeof URL.createObjectURL === "function") {
+      url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+      revoke = true;
+    } else {
+      url = "data:application/json;charset=utf-8," + encodeURIComponent(json);
+    }
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    if (revoke) setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+    return true;
+  } catch (e) { return false; }
 }
 
 function showBackupStatus(msg, isErr) {
@@ -3387,6 +4696,8 @@ const BACKUP_FLAG_KEYS = new Set(["pixai_multiAction", "pixai_pov", "pixai_headB
 const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_effects"]);
 const BACKUP_ARRAY_KEYS = new Set(["pixai_custom_exprs", "pixai_custom_bgs", "pixai_custom_outfits", "pixai_custom_works"]);
 const BACKUP_BANNED_IDS = new Set(["__proto__", "constructor", "prototype"]);
+// pixai_deleted_items에 담기는 삭제 기록 종류(작품·캐릭터·동작·표정·배경·의상)
+const BACKUP_DELETED_KINDS = ["works", "chars", "actions", "exprs", "bgs", "outfits"];
 
 function backupIsPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function backupParseMaybe(v) {
@@ -3515,6 +4826,30 @@ function sanitizeBackupStorage(storageObj) {
         Object.keys(obj).forEach(cat => { if (BACKUP_ENUM_KEYS.pixai_cat.includes(cat) && typeof obj[cat] === "string") clean[cat] = obj[cat]; });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
       }
+    } else if (k === "pixai_deleted_items") {
+      // 삭제한 기본 항목 기록 — 복원해도 지웠던 작품·캐릭터·동작 등이 되살아나지 않게 유지한다
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        BACKUP_DELETED_KINDS.forEach(kind => {
+          const list = backupStrList(obj[kind]);
+          if (!list) return;
+          const kept = list.filter(id => !BACKUP_BANNED_IDS.has(id));
+          if (kept.length) clean[kind] = kept;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_char_thumbs") {
+      // 캐릭터별 대표 사진 ID 맵({charId: photoId}) — 사진 자체는 IndexedDB에 있고 여기엔 ID만 둔다
+      const map = backupStrMap(backupParseMaybe(raw));
+      if (map) {
+        const clean = {};
+        Object.keys(map).forEach(cid => {
+          const pid = String(map[cid] || "").trim();
+          if (pid) clean[cid] = pid;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
     } else if (/^pixai_char_edited_[A-Za-z0-9_\-]+$/.test(k)) {
       if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
     } else if (/^pixai_char_[A-Za-z0-9_\-]+$/.test(k)) {
@@ -3532,7 +4867,7 @@ function sanitizeBackupStorage(storageObj) {
   return { storage: out, skipped: skipped };
 }
 
-function restoreBackupJson(rawText) {
+async function restoreBackupJson(rawText) {
   let parsed;
   try {
     parsed = JSON.parse(rawText);
@@ -3549,7 +4884,8 @@ function restoreBackupJson(rawText) {
   }
   const clean = sanitizeBackupStorage(storageObj);
   const keys = Object.keys(clean.storage);
-  if (!keys.length) {
+  const galleryRaw = collectBackupGalleryPhotos(parsed, storageObj);
+  if (!keys.length && !galleryRaw.length) {
     showBackupStatus("❌ 복원할 PixAI 설정 항목이 없어요. (형식 확인 필요)", true);
     return;
   }
@@ -3561,21 +4897,46 @@ function restoreBackupJson(rawText) {
     } catch (e) {}
   });
   const skipNote = clean.skipped.length ? ` · 형식이 맞지 않는 ${clean.skipped.length}개 항목은 건너뜀` : "";
+
+  // v17: 백업 파일에 담긴 갤러리 사진도 IndexedDB로 되살리고, 끝나면 갤러리·홈을 바로 다시 그린다
+  if (galleryRaw.length) {
+    showBackupStatus(`📂 갤러리 사진 ${galleryRaw.length}장을 복원하는 중…`, false);
+    let res = { saved: 0, total: galleryRaw.length };
+    try { res = await importGalleryPhotosForRestore(galleryRaw); } catch (e) {}
+    try { if (typeof refreshCharThumbs === "function") refreshCharThumbs(); } catch (e) {}
+    try { if (typeof renderGallery === "function") renderGallery(); } catch (e) {}
+    try { if (typeof refreshHomeSummary === "function") refreshHomeSummary(); } catch (e) {}
+    const photoNote = res.saved > 0
+      ? ` + 갤러리 사진 ${res.saved}장`
+      : ` (갤러리 사진은 형식이 맞지 않아 ${res.total || galleryRaw.length}장을 건너뜀)`;
+    showBackupStatus(`✅ ${applied}개 항목${photoNote}을 복원했어요!${skipNote} 새로고침합니다.`, false);
+    setTimeout(() => { location.reload(); }, 900);
+    return;
+  }
+
   showBackupStatus(`✅ ${applied}개 항목을 복원했어요!${skipNote} 새로고침합니다.`, false);
   setTimeout(() => { location.reload(); }, 900);
 }
 
-document.getElementById("exportFileBtn").onclick = () => {
-  const json = JSON.stringify(collectBackupData(), null, 2);
-  const url = "data:application/json;charset=utf-8," + encodeURIComponent(json);
-  const a = document.createElement("a");
-  const dateStr = new Date().toISOString().slice(0, 10);
-  a.href = url;
-  a.download = `pixai-prompt-backup-${dateStr}.json`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  showBackupStatus("✅ 백업 파일을 생성했어요!", false);
+document.getElementById("exportFileBtn").onclick = async () => {
+  const btn = document.getElementById("exportFileBtn");
+  const prevLabel = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "📥 백업 만드는 중…"; }
+  showBackupStatus("📥 갤러리 사진까지 모아 백업 파일을 만드는 중…", false);
+  try {
+    const payload = collectBackupData();
+    const photos = await galleryCollectForBackup();
+    payload[BACKUP_GALLERY_KEY] = photos;
+    // 사진이 들어가면 파일이 커지므로 들여쓰기 없이(메모리·용량 절약), 설정만일 때는 읽기 쉽게
+    const json = JSON.stringify(payload, null, photos.length ? 0 : 2);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const ok = backupDownloadJson(json, `pixai-prompt-backup-${dateStr}.json`);
+    showBackupStatus(ok
+      ? `✅ 백업 파일을 만들었어요! (설정 + 갤러리 사진 ${photos.length}장)`
+      : "❌ 백업 파일을 만들지 못했어요. 브라우저 저장 공간을 확인해 주세요.", !ok);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = prevLabel || "📥 파일로 백업"; }
+  }
 };
 
 document.getElementById("exportCopyBtn").onclick = () => {
@@ -3637,33 +4998,54 @@ function renderWorkDrawer() {
     const cnt = Object.keys(CHARS).filter(cid => (CHARS[cid].workId || "bluebeard") === w.id).length;
     const row = document.createElement("div");
     row.className = "work-item" + (state.workId === w.id ? " active" : "");
-    row.innerHTML = `<div><div style="font-size:13.5px; font-weight:700;">${w.name}</div><div style="font-size:11px; color:var(--muted);">캐릭터 ${cnt}명</div></div>`;
-    if (w.custom) {
+    // v17: 작품명은 사용자가 정할 수 있으므로 innerHTML 대신 textContent로 넣어 HTML/스크립트가 실행되지 않게 한다
+    const rowInfo = document.createElement("div");
+    const rowName = document.createElement("div");
+    rowName.style.fontSize = "13.5px";
+    rowName.style.fontWeight = "700";
+    rowName.className = "work-item-name";
+    rowName.textContent = w.name;
+    const rowCount = document.createElement("div");
+    rowCount.style.fontSize = "11px";
+    rowCount.style.color = "var(--muted)";
+    rowCount.className = "work-item-count";
+    rowCount.textContent = "캐릭터 " + cnt + "명";
+    rowInfo.appendChild(rowName);
+    rowInfo.appendChild(rowCount);
+    row.appendChild(rowInfo);
+    if (WORKS.length > 1) {
       const del = document.createElement("button");
       del.className = "mini-btn danger";
       del.textContent = "삭제";
       del.onclick = (e) => {
         e.stopPropagation();
+        if (WORKS.length <= 1) return;
         const idx = WORKS.findIndex(x => x.id === w.id);
         if (idx >= 0) WORKS.splice(idx, 1);
-        try {
-          const cw = JSON.parse(localStorage.getItem("pixai_custom_works") || "[]");
-          localStorage.setItem("pixai_custom_works", JSON.stringify(cw.filter(x => x.id !== w.id)));
-        } catch(err) {}
+        if (w.custom) {
+          try {
+            const cw = JSON.parse(localStorage.getItem("pixai_custom_works") || "[]");
+            localStorage.setItem("pixai_custom_works", JSON.stringify(cw.filter(x => x.id !== w.id)));
+          } catch(err) {}
+        } else {
+          markItemDeleted("works", w.id);
+        }
         if (state.workId === w.id) {
-          state.workId = "bluebeard";
-          localStorage.setItem("pixai_workId", "bluebeard");
+          state.workId = WORKS[0].id;
+          localStorage.setItem("pixai_workId", state.workId);
         }
         renderWorkDrawer();
         renderCharChips();
         loadCharFields();
         buildPrompt();
+        try { refreshHomeSummary(); if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
       };
       row.appendChild(del);
     }
     row.onclick = () => {
       // 수정 모드에서 작품을 바꾸면 캐릭터도 바뀌므로, 먼저 저장해 입력 유실을 막는다
-      if (isEditMode) { try { saveCharData(); } catch (e) {} }
+      // v17: 캐릭터뿐 아니라 의상·동작·표정·배경 편집까지 함께 저장한다
+      if (isEditMode) { try { saveAllEdits(); } catch (e) { try { saveCharData(); } catch (e2) {} } }
       state.workId = w.id;
       localStorage.setItem("pixai_workId", w.id);
       const firstId = Object.keys(CHARS).find(cid => (CHARS[cid].workId || "bluebeard") === w.id);
@@ -3678,6 +5060,7 @@ function renderWorkDrawer() {
       renderCharChips();
       loadCharFields();
       buildPrompt();
+      try { refreshHomeSummary(); if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
       closeWorkDrawer();
     };
     listEl.appendChild(row);
@@ -3949,6 +5332,8 @@ function convertKoToDanbooru(text, mode) {
 
 // ===== ✨ Gemini API 번역기 (무료 키, localStorage 저장) =====
 const GEMINI_KEY_STORAGE = "pixai_geminiKey";
+// v17: Google AI Studio 키는 `AIza...`(기존) 또는 `AQ.`(새 형식)로 시작한다
+const GEMINI_API_KEY_RE = /^(AQ\.|AIza)[A-Za-z0-9_\-.]{15,}$/;
 const GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-2.5-flash-lite"];
 const GEMINI_VISION_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -4169,10 +5554,17 @@ async function applyKoConvert(inputEl, targetEl, mode, statusEl, saveAfter) {
       if (!clip.trim()) {
         clip = window.prompt("아래 칸에 Gemini API 키를 붙여넣고 확인을 누르세요", "") || "";
       }
-      if (clip.trim()) {
-        input.value = clip.trim();
-        saveKeyVal(clip);
+      const typed = String(clip || "").trim().replace(/[\s•…]/g, "");
+      if (!typed) return;
+      // v17: 형식이 다른 문자열(설명·비밀번호 등)로 기존 키를 덮어쓰지 않게 막는다
+      const prevKey = getGeminiKey();
+      const isPrevMasked = !!prevKey && typed === String(maskGeminiKey(prevKey)).replace(/[\s•…]/g, "");
+      if (!isPrevMasked && !GEMINI_API_KEY_RE.test(typed)) {
+        setGeminiKeyStatus("⚠️ Gemini API 키 형식(AQ. 또는 AIza...)이 아닌 것 같아 기존 키를 유지했어요.", true);
+        return;
       }
+      input.value = typed;
+      saveKeyVal(typed);
     };
   }
   if (delBtn) {
@@ -4271,27 +5663,68 @@ mountKoHelpers();
 const CST_LOOK = [
   { key: "age", title: "1. 연령 · 인상", multi: false, note: "인원 태그는 캐릭터 칸에 한 번만. 여러 명이면 2girls로 따로.", items: ["1girl", "young woman", "mature female", "milf", "cute", "cool beauty"] },
   { key: "skin", title: "2. 피부 톤 · 질감", multi: false, note: "톤은 하나로 고정. glossy skin·sweat은 조명·상황과 함께 쓸 때만.", items: ["pale skin", "fair skin", "tanned skin", "dark skin", "freckles", "glossy skin", "sweat"] },
-  { key: "hairColor", title: "3. 머리 색", multi: false, note: "색은 하나만. 두 개면 머리끝·눈썹까지 섞여요.", items: ["black hair", "white hair", "ash grey hair", "silver hair", "blonde hair", "platinum blonde hair", "brown hair", "light brown hair", "dark blue hair", "blue hair", "red hair", "pink hair", "purple hair", "two-tone hair", "gradient hair"] },
-  { key: "hairLength", title: "4. 머리 길이", multi: false, note: "길이는 하나만. 컷과 같이 고르면 머리 형태가 고정돼요.", items: ["very short hair", "short hair", "medium hair", "long hair", "very long hair"] },
-  { key: "hairStyle", title: "5. 머리 컷 · 스타일", multi: true, note: "질감(straight/wavy/curly) 하나 + 묶은 머리 하나까지. 많이 넣으면 형태가 뭉개져요.", items: ["straight hair", "wavy hair", "curly hair", "asymmetrical bob", "wolf cut", "hime cut", "layered hair", "messy hair", "ponytail", "high ponytail", "twintails", "hair bun", "braid"] },
-  { key: "bangs", title: "6. 앞머리 · 옆머리 · 디테일", multi: true, note: "가르마·넘긴 머리·귀 뒤는 한두 개만. 여러 개면 이마 경계가 흐려져요.", items: ["blunt bangs", "swept bangs", "parted bangs", "no bangs", "sidelocks", "ahoge"] },
-  { key: "eyeColor", title: "7. 눈동자 색", multi: false, note: "오드아이는 색 두 개가 확실히 갈릴 때만.", items: ["red eyes", "blue eyes", "dark blue eyes", "light blue eyes", "green eyes", "yellow eyes", "golden eyes", "purple eyes", "black eyes", "brown eyes", "grey eyes", "heterochromia"] },
-  { key: "eyeShape", title: "8. 눈 크기 · 눈매", multi: true, note: "츠리메·타레메·지토메는 하나만. 두 개를 넣으면 눈매가 서로 잡아먹어요.", items: ["large eyes", "tsurime", "tareme", "jitome", "sanpaku", "half-closed eyes", "narrowed eyes"] },
-  { key: "eyeMakeup", title: "9. 눈 화장 · 속눈썹", multi: true, note: "아이라인·섀도는 1~2개. 다 넣으면 눈이 검게 뭉쳐요.", items: ["long eyelashes", "thick eyebrows", "eyeliner", "red eyeshadow", "dark eyeshadow", "bags under eyes"] },
-  { key: "facePoint", title: "10. 입술 · 얼굴 포인트", multi: true, note: "점·피어싱은 위치를 정확히. 액세서리는 2~3개까지.", items: ["red lips", "lipstick", "glossy lips", "parted lips", "mole under eye", "mole under mouth", "glasses", "round eyewear", "semi-rimless eyewear", "demon horns", "cat ears", "fox ears", "pointy ears"] },
-  { key: "body", title: "11. 전체 체형 · 골격", multi: true, note: "슬렌더일 때 feminine figure로 균형. 허리·골반·다리는 2~3개까지.", items: ["slender", "feminine figure", "curvy", "hourglass figure", "plump", "tall", "petite", "narrow waist", "wide hips", "thick thighs", "long legs", "abs"] },
+  { key: "hairColor", title: "3. 머리 색", multi: false, note: "색은 하나만. 두 개면 머리끝·눈썹까지 섞여요.", items: ["black hair", "white hair", "ash grey hair", "silver hair", "grey hair", "blonde hair", "platinum blonde hair", "brown hair", "light brown hair", "orange hair", "dark blue hair", "blue hair", "red hair", "pink hair", "purple hair", "green hair", "aqua hair", "two-tone hair", "gradient hair", "multicolored hair", "streaked hair", "colored inner hair"] },
+  { key: "hairLength", title: "4. 머리 길이", multi: false, note: "길이는 하나만. 컷과 같이 고르면 머리 형태가 고정돼요.", items: ["very short hair", "short hair", "medium hair", "long hair", "very long hair", "absurdly long hair", "floor-length hair", "shoulder-length hair"] },
+  { key: "hairStyle", title: "5. 머리 컷 · 스타일", multi: true, note: "질감(straight/wavy/curly) 하나 + 묶은 머리 하나까지. 많이 넣으면 형태가 뭉개져요.", items: ["straight hair", "wavy hair", "curly hair", "asymmetrical bob", "bob cut", "hime cut", "pixie cut", "wolf cut", "layered hair", "messy hair", "ponytail", "high ponytail", "side ponytail", "twintails", "low twintails", "hair bun", "double bun", "braid", "twin braids", "french braid", "side braid", "drill hair", "twin drills", "half updo", "hair up"] },
+  { key: "bangs", title: "6. 앞머리 · 옆머리 · 디테일", multi: true, note: "가르마·넘긴 머리·귀 뒤는 한두 개만. 여러 개면 이마 경계가 흐려져요.", items: ["blunt bangs", "swept bangs", "parted bangs", "see-through bangs", "diagonal bangs", "no bangs", "side-parted hair", "middle-parted hair", "parted hair", "sidelocks", "long sidelocks", "ahoge", "hair between eyes", "hair over one eye", "hair intakes"] },
+  { key: "eyeColor", title: "7. 눈동자 색", multi: false, note: "오드아이는 색 두 개가 확실히 갈릴 때만.", items: ["red eyes", "dark orange eyes", "orange eyes", "amber eyes", "hazel eyes", "blue eyes", "dark blue eyes", "light blue eyes", "green eyes", "yellow eyes", "golden eyes", "purple eyes", "violet eyes", "pink eyes", "black eyes", "brown eyes", "grey eyes", "silver eyes", "white eyes", "heterochromia"] },
+  { key: "eyeShape", title: "8. 눈 크기 · 눈매", multi: true, note: "츠리메·타레메·지토메는 하나만. 두 개를 넣으면 눈매가 서로 잡아먹어요.", items: ["large eyes", "wide eyes", "tsurime", "tareme", "jitome", "sanpaku", "half-closed eyes", "narrowed eyes", "empty eyes", "sparkling eyes"] },
+  { key: "eyeMakeup", title: "9. 눈 화장 · 속눈썹", multi: true, note: "아이라인·섀도는 1~2개. 다 넣으면 눈이 검게 뭉쳐요.", items: ["long eyelashes", "thick eyebrows", "eyeliner", "winged eyeliner", "eyeshadow", "makeup", "red eyeshadow", "purple eyeshadow", "blue eyeshadow", "dark eyeshadow", "colored eyelashes", "bags under eyes"] },
+  { key: "facePoint", title: "10. 입술 · 얼굴 포인트", multi: true, note: "점·피어싱은 위치를 정확히. 액세서리는 2~3개까지.", items: ["red lips", "pink lips", "lipstick", "glossy lips", "parted lips", "open mouth", "closed mouth", "mole under eye", "mole under left eye", "mole under right eye", "mole under mouth", "mole on cheek", "glasses", "round eyewear", "semi-rimless eyewear", "demon horns", "curved horns", "dark horns", "single horn", "cat ears", "fox ears", "pointed ears", "pointy ears", "fang", "fangs", "ear piercing", "hair ornament", "hairclip", "hair bow"] },
+  { key: "body", title: "11. 전체 체형 · 골격", multi: true, note: "슬렌더일 때 feminine figure로 균형. 허리·골반·다리는 2~3개까지.", items: ["slender", "feminine figure", "curvy", "hourglass figure", "plump", "tall", "petite", "narrow waist", "wide hips", "thick thighs", "long legs", "abs", "toned"] },
   { key: "breasts", title: "12. 가슴 크기 · 형태", multi: true, note: "크기는 하나만. natural breasts는 과장을 줄일 때.", items: ["flat chest", "small breasts", "medium breasts", "large breasts", "huge breasts", "gigantic breasts", "natural breasts", "mole on breast"] }
 ];
 
 const CST_OUTFIT = [
-  { key: "top", title: "1. 상의", multi: false, note: "메인 상의 하나. 원피스와 같이 고르면 옷이 겹쳐 보여요.", items: ["shirt", "dress shirt", "blouse", "t-shirt", "crop top", "sweater", "turtleneck", "hoodie", "tank top", "camisole", "bra"] },
-  { key: "bottom", title: "2. 하의", multi: false, note: "하의 하나. 원피스를 골랐다면 비워 두세요.", items: ["miniskirt", "microskirt", "pencil skirt", "pleated skirt", "long skirt", "shorts", "short shorts", "jeans", "slacks", "leggings", "panties", "thong"] },
-  { key: "dress", title: "3. 원피스 · 세트", multi: false, note: "원피스·코스튬은 하나만. 상의/하의와 중복되면 옷이 뒤엉켜요.", items: ["dress", "corset dress", "sweater dress", "slip dress", "evening dress", "office lady", "school uniform", "serafuku", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit"] },
-  { key: "outer", title: "4. 아우터", multi: false, note: "아우터 하나. open jacket은 안이 보이게 하고 싶을 때.", items: ["jacket", "leather jacket", "blazer", "cardigan", "coat", "trench coat", "fur coat", "open jacket"] },
-  { key: "fit", title: "5. 핏 · 재질 · 노출", multi: true, note: "핏·재질·노출 합쳐 2~3개까지. 오버핏+tight는 서로 상쇄돼요.", items: ["tight", "oversized", "see-through", "lace", "leather", "latex", "silk", "knitted", "off shoulder", "cleavage", "midriff", "slit", "zipper", "unzipped", "unbuttoned", "lace-up"] },
-  { key: "legwear", title: "6. 스타킹 · 양말", multi: true, note: "검스는 얇은 것/불투명/망사 중 하나만. 두 개면 짜임이 뭉개져요.", items: ["sheer black pantyhose", "black pantyhose", "pantyhose", "fishnets", "thighhighs", "black thighhighs", "white thighhighs", "kneehighs", "socks", "garter belt"] },
-  { key: "shoes", title: "7. 신발 · 장신구", multi: true, note: "신발 하나 + 장신구 1~2개. 맨발이면 신발은 비우세요.", items: ["high heels", "stiletto heels", "knee boots", "sneakers", "loafers", "barefoot", "choker", "leather choker", "necklace", "earrings", "belt", "gloves"] }
+  { key: "top", title: "1. 상의", multi: false, note: "메인 상의 하나. 원피스와 같이 고르면 옷이 겹쳐 보여요.", items: ["shirt", "dress shirt", "black shirt", "white shirt", "blouse", "t-shirt", "crop top", "sweater", "turtleneck", "hoodie", "tank top", "camisole", "tube top", "sleeveless shirt", "sweater vest", "bra"] },
+  { key: "bottom", title: "2. 하의", multi: false, note: "하의 하나. 원피스를 골랐다면 비워 두세요.", items: ["miniskirt", "microskirt", "pencil skirt", "pleated skirt", "long skirt", "denim skirt", "shorts", "short shorts", "jeans", "slacks", "black pants", "leggings", "tight pants", "panties", "thong"] },
+  { key: "dress", title: "3. 원피스 · 세트", multi: false, note: "원피스·코스튬은 하나만. 상의/하의와 중복되면 옷이 뒤엉켜요.", items: ["dress", "corset dress", "sweater dress", "slip dress", "evening dress", "sundress", "wedding dress", "china dress", "gothic dress", "office lady", "school uniform", "serafuku", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit"] },
+  { key: "outer", title: "4. 아우터", multi: false, note: "아우터 하나. open jacket은 안이 보이게 하고 싶을 때.", items: ["jacket", "leather jacket", "blazer", "cardigan", "coat", "trench coat", "fur coat", "open jacket", "cloak"] },
+  { key: "fit", title: "5. 핏 · 재질 · 노출", multi: true, note: "핏·재질·노출 합쳐 2~3개까지. 오버핏+tight는 서로 상쇄돼요.", items: ["tight", "oversized", "see-through", "lace", "floral lace", "lace trim", "lace sleeves", "sheer sleeves", "long sleeves", "sleeveless", "off shoulder", "cleavage", "midriff", "bare midriff", "slit", "zipper", "unzipped", "unbuttoned", "lace-up", "lace-up front", "leather", "latex", "silk", "satin", "knitted", "frilled", "ruffles"] },
+  { key: "legwear", title: "6. 스타킹 · 양말", multi: true, note: "검스는 얇은 것/불투명/망사 중 하나만. 두 개면 짜임이 뭉개져요.", items: ["sheer black pantyhose", "black pantyhose", "pantyhose", "stockings", "fishnets", "thighhighs", "black thighhighs", "white thighhighs", "over-kneehighs", "kneehighs", "socks", "black socks", "white socks", "garter belt"] },
+  { key: "shoes", title: "7. 신발 · 장신구", multi: true, note: "신발 하나 + 장신구 1~2개. 맨발이면 신발은 비우세요.", items: ["high heels", "stiletto heels", "knee boots", "thigh boots", "ankle boots", "sneakers", "loafers", "sandals", "barefoot", "choker", "leather choker", "necklace", "earrings", "bracelet", "ring", "belt", "gloves"] }
 ];
+
+// v16: 사진·Gemini가 준 태그가 위 칩 목록에 없어도 부위 키워드로 알맞은 칸에 꽂아 준다.
+// (예: bob cut → 머리 컷·스타일, side-parted hair → 앞머리·옆머리, hazel eyes → 눈동자 색)
+const CST_SLOT_HINTS = {
+  look: [
+    { key: "hairStyle", test: /(bob cut|bob\b|hime cut|pixie cut|wolf cut|buzz cut|undercut|ponytail|twintails?|twin tails?|braids?|braided|hair bun|double bun|drill|layered hair|messy hair|wavy hair|curly hair|straight hair|asymmetr|half updo|updo|hair up)/ },
+    { key: "bangs", test: /(bangs?|sidelocks?|parted hair|side[- ]parted|middle[- ]parted|ahoge|hair between eyes|hair over one eye|hair intakes)/ },
+    { key: "eyeMakeup", test: /(eyeliner|eyeshadow|eye shadow|makeup|eyelashes|eyebrows|bags under eyes)/ },
+    { key: "eyeShape", test: /(tsurime|tareme|jitome|sanpaku|half-closed eyes|narrowed eyes|large eyes|wide eyes|empty eyes|sparkling eyes)/ },
+    { key: "eyeColor", test: /((red|dark orange|orange|amber|hazel|blue|light blue|dark blue|green|yellow|golden|purple|violet|pink|black|brown|grey|gray|silver|white) eyes?$)|heterochromia|multicolored eyes/ },
+    { key: "hairColor", test: /((black|white|grey|gray|silver|ash|blonde|platinum|brown|blue|red|pink|purple|green|orange|aqua|violet|hazel|two-tone|gradient|multicolor|streaked|colored inner)[a-z\- ]*hair)/ },
+    { key: "hairLength", test: /(very short|short|medium|long|absurdly long|floor-length|shoulder-length)\s*hair/ },
+    { key: "skin", test: /(skin|freckles|sweat|tanlines?|tan lines?)/ },
+    { key: "facePoint", test: /(lips?|lipstick|moles?|horns?|ears?|glasses|eyewear|piercing|fangs?|mouth|hair ornament|hairclip|hair bow)/ },
+    { key: "breasts", test: /(breasts?|chest)/ },
+    { key: "body", test: /(waist|hips?|thighs?|legs?|abs|slender|curvy|hourglass|plump|tall|petite|figure|toned|muscular)/ }
+  ],
+  outfit: [
+    { key: "legwear", test: /(thighhighs?|thigh highs?|pantyhose|stockings?|socks?|kneehighs?|garter|fishnets?|zettai ryouiki)/ },
+    { key: "shoes", test: /(heels?|boots?|sneakers?|loafers?|sandals?|barefoot|choker|necklace|earrings?|bracelet|ring|belt|gloves?|headband|hairband|hat)/ },
+    { key: "dress", test: /(dress|gown|uniform|serafuku|maid|bunny|swimsuit|bikini|corset|kimono|yukata|qipao|leotard|bodysuit|costume)/ },
+    { key: "bottom", test: /(skirt|shorts|jeans|slacks|pants|trousers|leggings|thong|panties)/ },
+    { key: "outer", test: /(jacket|blazer|cardigan|coat|cloak|parka|cape)/ },
+    { key: "top", test: /(shirt|blouse|t-shirt|sweater|hoodie|turtleneck|tank top|camisole|tube top|vest|crop top|bra)/ },
+    { key: "fit", test: /(lace|sheer|see-through|midriff|cleavage|sleeves?|tight|oversized|off shoulder|backless|slit|zip|unbuttoned|unzipped|latex|leather|silk|satin|knit|frill|ruffle|embroidery|print|floral|trim|strap|pleat)/ }
+  ]
+};
+
+// 태그 하나를 가장 알맞은 칸 키로 돌려준다 (정확 일치 → 키워드 추론 → 없으면 null)
+function cstInferSlotKey(kind, tag) {
+  const key = String(tag || "").toLowerCase().replace(/^\(+/, "").replace(/\)+$/, "").replace(/:\s*[0-9.]+$/, "").trim();
+  if (!key) return null;
+  const groups = cstGroups(kind);
+  const exact = groups.find(slot => slot.items.some(it => it.toLowerCase() === key));
+  if (exact) return exact.key;
+  const hints = CST_SLOT_HINTS[kind] || [];
+  for (let i = 0; i < hints.length; i++) {
+    if (hints[i].test.test(key) && groups.some(s => s.key === hints[i].key)) return hints[i].key;
+  }
+  return null;
+}
 
 // 🛡️ 19금 필터 ON 시 숨길 성인 의상·속옷 태그
 const CST_SAFE_HIDDEN = new Set(["microskirt", "panties", "thong", "bra", "maid", "bunny girl", "reverse bunny suit", "bikini", "one-piece swimsuit", "garter belt", "cleavage"]);
@@ -4312,6 +5745,9 @@ function cstTagHidden(tag) {
 }
 
 const CST_WARN_AT = { look: 16, outfit: 11 };
+// v16: 사진·Gemini가 상의/하의/원피스/아우터를 여러 개 주면(예: black pants + tight pants) 잃지 않고
+// 그 칸에 모두 담아 출력에 남긴다. 칩을 직접 누를 때만 하나만 남는다.
+const CST_APPLY_MULTI = new Set(["top", "bottom", "dress", "outer"]);
 let cstSel = { look: {}, outfit: {} };
 let cstW = {};                 // 칸(슬롯) 단위 가중치
 let cstTagW = {};              // 개별 태그 가중치 (키: 소문자 순수 태그명) — 칸 가중치보다 우선
@@ -4331,6 +5767,10 @@ function cstAllTags(kind) {
   const out = new Set();
   cstGroups(kind).forEach(slot => slot.items.forEach(t => out.add(t)));
   return out;
+}
+// 저장된 칸 태그로 되살릴 수 있는 문자열인지 (v16: 자동 분류된 custom 태그 허용)
+function cstPrettyTag(t) {
+  return typeof t === "string" && t.length > 0 && t.length <= 60 && /^[A-Za-z0-9][A-Za-z0-9 '()\-.:]*$/.test(t);
 }
 function cstSave() {
   try {
@@ -4362,7 +5802,8 @@ function cstLoad() {
       const src = (data.sel && data.sel[kind]) || {};
       Object.keys(src).forEach(slotKey => {
         const arr = Array.isArray(src[slotKey]) ? src[slotKey] : [];
-        const set = new Set(arr.filter(t => valid.has(t)));
+        // v16: 칸 안에 자동 분류된(custom) 태그도 저장·복원한다
+        const set = new Set(arr.filter(t => valid.has(t) || cstPrettyTag(t)));
         if (!cstSel[kind][slotKey]) cstSel[kind][slotKey] = new Set();
         cstSel[kind][slotKey] = set;
       });
@@ -4416,9 +5857,19 @@ function cstDrawSlot(kind, slot) {
   });
   head.appendChild(wseg);
 
+  // v16: 선택 태그를 흐린 한 줄이 아니라 밝은 배지 칩으로 보여 준다
   const picked = document.createElement("div");
   picked.className = "cst-picked" + (sel.size ? " on" : "");
-  picked.textContent = sel.size ? [...sel].join(", ") : "선택 없음";
+  if (!sel.size) {
+    picked.textContent = "선택 없음";
+  } else {
+    [...sel].forEach(tg => {
+      const p = document.createElement("span");
+      p.className = "cst-pick" + (slot.items.indexOf(tg) < 0 ? " custom" : "");
+      p.textContent = tg;
+      picked.appendChild(p);
+    });
+  }
   head.appendChild(picked);
   wrap.appendChild(head);
 
@@ -4431,6 +5882,32 @@ function cstDrawSlot(kind, slot) {
     note.className = "cst-slot-note";
     note.textContent = slot.note;
     body.appendChild(note);
+  }
+  // v16: 칩 목록에 없는 태그라도 키워드로 이 칸에 분류된 태그는 "자동 분류"로 보여 준다
+  const customTags = [...sel].filter(tg => slot.items.indexOf(tg) < 0);
+  if (customTags.length) {
+    const cwrap = document.createElement("div");
+    cwrap.className = "chips cst-chips cst-custom-chips";
+    const lab = document.createElement("span");
+    lab.className = "cst-custom-label";
+    lab.textContent = "자동 분류";
+    cwrap.appendChild(lab);
+    customTags.forEach(tag => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip active custom";
+      b.textContent = tag;
+      b.title = "누르면 이 칸에서 빼기";
+      b.onclick = () => {
+        const set = cstSel[kind][slot.key];
+        if (set) set.delete(tag);
+        delete cstTagW[tag.toLowerCase()];
+        cstDrawSlot(kind, slot);
+        cstUpdateOutput();
+      };
+      cwrap.appendChild(b);
+    });
+    body.appendChild(cwrap);
   }
   const chips = document.createElement("div");
   chips.className = "chips cst-chips";
@@ -4490,13 +5967,15 @@ function cstBuildTags(kind) {
     if (!sel || !sel.size) return;
     const slotW = cstW[slot.key] || "1.0";
     const prio = order.indexOf(slot.key);
-    slot.items.forEach(tag => {
-      if (!sel.has(tag)) return;
+    const push = (tag, custom) => {
       if (cstTagHidden(tag)) return;
       // 개별 태그 가중치가 있으면 그게 칸 가중치보다 우선
       const w = cstTagW[tag.toLowerCase()] || slotW;
-      rows.push({ tag: tag, w: w, wRank: rankOf(w), prio: prio < 0 ? 99 : prio, pin: slot.key === "age" ? 0 : 1, extra: false, idx: idx++ });
-    });
+      rows.push({ tag: tag, w: w, wRank: rankOf(w), prio: prio < 0 ? 99 : prio, pin: slot.key === "age" ? 0 : 1, extra: false, custom: !!custom, idx: idx++ });
+    };
+    slot.items.forEach(tag => { if (sel.has(tag)) push(tag, false); });
+    // v16: 칩 목록에 없어도 이 칸으로 자동 분류된 태그도 함께 조립한다
+    sel.forEach(tag => { if (slot.items.indexOf(tag) < 0) push(tag, true); });
   });
   // 19칸에 없는 세부 태그도 버리지 않고 추가 태그로 합친다
   (cstExtra[kind] || []).forEach(tag => {
@@ -4517,7 +5996,7 @@ function cstBuildTags(kind) {
 function cstTagWeightOf(kind, tag) {
   const key = String(tag).toLowerCase();
   if (Object.prototype.hasOwnProperty.call(cstTagW, key)) return cstTagW[key];
-  const slot = cstGroups(kind).find(s => s.items.some(it => it.toLowerCase() === key));
+  const slot = cstGroups(kind).find(s => s.items.some(it => it.toLowerCase() === key) || (cstSel[kind][s.key] && cstSel[kind][s.key].has(tag)));
   return (slot && cstW[slot.key]) || "1.0";
 }
 
@@ -4540,7 +6019,7 @@ function cstRenderChips(kind, rows) {
     const b = document.createElement("button");
     b.type = "button";
     const hot = (parseFloat(r.w) || 1) >= 1.2;
-    b.className = "cst-tagchip" + (hot ? " hot" : "") + (r.extra ? " extra" : "");
+    b.className = "cst-tagchip" + (hot ? " hot" : "") + (r.extra ? " extra" : "") + (r.custom ? " custom" : "");
     b.textContent = r.tag + (hot ? " :" + r.w : "");
     b.title = hot ? "누르면 이 태그만 강조 해제(1.0)" : "누르면 이 태그만 강조(1.2)";
     b.onclick = () => cstToggleTagW(kind, r.tag);
@@ -4582,19 +6061,23 @@ function cstApplyTagList(kind, text, defer) {
   byKey.forEach(item => {
     const key = item.tag.toLowerCase();
     const wNum = parseFloat(item.w) || 1.0;
-    let hitSlot = null, hitTag = null;
-    for (const slot of groups) {
-      const it = slot.items.find(v => v.toLowerCase() === key);
-      if (it) { hitSlot = slot; hitTag = it; break; }
-    }
+    // v16: 정확 일치뿐 아니라 부위 키워드로도 칸을 찾는다 (bob cut → 머리 컷·스타일 등)
+    const slotKey = cstInferSlotKey(kind, item.tag);
+    const hitSlot = slotKey ? groups.find(s => s.key === slotKey) : null;
     if (hitSlot) {
-      if (state.safeMode && CST_SAFE_HIDDEN.has(hitTag)) return;
+      const known = hitSlot.items.find(v => v.toLowerCase() === key);
+      const hitTag = known || item.tag;   // 칩 목록에 없으면 이 칸의 "자동 분류" 태그로
+      if (cstTagHidden(hitTag)) return;
       if (!cstSel[kind][hitSlot.key]) cstSel[kind][hitSlot.key] = new Set();
       const set = cstSel[kind][hitSlot.key];
-      if (!hitSlot.multi && set.size && !set.has(hitTag)) set.clear();
+      if (!hitSlot.multi && !CST_APPLY_MULTI.has(hitSlot.key) && set.size && !set.has(hitTag)) set.clear();
       set.add(hitTag);
       if (wNum > (parseFloat(cstW[hitSlot.key] || "1.0") || 1.0)) cstW[hitSlot.key] = item.w;
       if (wNum !== 1.0) cstTagW[key] = item.w;
+      // 예전에 "추가 태그"로 빠져 있던 같은 태그는 정리해 중복 출력을 막는다
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (String(list[i]).toLowerCase() === key) list.splice(i, 1);
+      }
       matched++;
       return;
     }
@@ -4686,6 +6169,7 @@ function cstUpdateOutput() {
     warn.textContent = msg.length ? "⚠️ 태그가 많으면 뒤쪽 디테일이 뭉개지거나 색이 섞일 수 있어요. (" + msg.join(" · ") + ")" : "";
   }
   cstSave();
+  autoGrowAll();
 }
 
 function cstRandomize() {
@@ -4773,6 +6257,7 @@ function cstFillNewChar() {
   if (outKo) outKo.value = "";
   if (app) app.value = look.text;
   if (out) out.value = outfit.text;
+  autoGrowAll();
   switchMainView("studio");
   const box = document.getElementById("addCharBox");
   if (box) box.style.display = "block";
@@ -4993,6 +6478,7 @@ async function photoExtractRun(btn, input, canvas, statusId, mode) {
     const outEl = document.getElementById("newCharOutfit");
     if (appEl) appEl.value = out.appearance;
     if (outEl) outEl.value = out.outfit;
+    autoGrowAll();
     const box = document.getElementById("addCharBox");
     if (box) box.style.display = "block";
     photoStatus(statusId, "✅ " + used + " 추출 완료 — 외모 " + photoCountTags(out.appearance) + "개 · 의상 "
@@ -5569,32 +7055,24 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
     document.body.removeChild(a);
   };
 })();
+// v15: 화면 전환은 setAppView() 하나로 통합. 기존 호출 이름은 그대로 동작한다.
 function switchMainView(view) {
-  document.getElementById("mainStudioView").style.display = view === "studio" ? "block" : "none";
-  document.getElementById("mainCensorView").style.display = view === "censor" ? "block" : "none";
-  document.getElementById("mainBackupView").style.display = view === "backup" ? "block" : "none";
-  document.getElementById("mainIdeaView").style.display = view === "idea" ? "block" : "none";
-  // OUTPUT 자동 정렬 결과 카드는 조합기(studio)에서만 보인다
-  const outCol = document.getElementById("outputCol");
-  if (outCol) outCol.style.display = view === "studio" ? "" : "none";
-  const wrapEl = document.querySelector(".wrap");
-  if (wrapEl) wrapEl.classList.toggle("single", view !== "studio");
-  document.getElementById("mobileBar").style.display = view === "studio" ? "" : "none";
-  document.querySelectorAll("#workDrawer [data-view]").forEach(b => {
-    b.classList.toggle("active", b.dataset.view === view);
-  });
-  window.scrollTo(0, 0);
+  setAppView(view);
 }
 document.querySelectorAll("#workDrawer [data-view]").forEach(btn => {
   btn.onclick = () => {
-    switchMainView(btn.dataset.view);
+    setAppView(btn.dataset.view);
     closeWorkDrawer();
   };
 });
-document.getElementById("backFromCensorBtn").onclick = () => switchMainView("studio");
-document.getElementById("backFromBackupBtn").onclick = () => switchMainView("studio");
+document.getElementById("backFromCensorBtn").onclick = () => setAppView("studio");
+document.getElementById("backFromBackupBtn").onclick = () => setAppView("studio");
 const backIdeaBtn = document.getElementById("backFromIdeaBtn");
-if (backIdeaBtn) backIdeaBtn.onclick = () => switchMainView("studio");
+if (backIdeaBtn) backIdeaBtn.onclick = () => setAppView("studio");
+const homeBackBtnEl = document.getElementById("homeBackBtn");
+if (homeBackBtnEl) homeBackBtnEl.onclick = () => setAppView("home");
+// v16: 첫 렌더가 끝난 뒤 모든 textarea 높이를 한 번 맞춘다
+setTimeout(autoGrowAll, 0);
 </script>
 <script>
 if ("serviceWorker" in navigator) {
