@@ -1,6 +1,6 @@
 {
-  "name": "PixAI 프롬프트 조합기",
-  "short_name": "PixAI 조합기",
+  "name": "PiVel AI 조합기",
+  "short_name": "PiVel AI 조합기",
   "description": "Danbooru 태그를 중요도 순서로 자동 정렬하고 원터치로 복사",
   "start_url": "./index.html",
   "scope": "./",
