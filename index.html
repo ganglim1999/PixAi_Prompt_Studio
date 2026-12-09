@@ -1,9 +1,31 @@
 <!DOCTYPE html>
+<!--
+  노벨AI 프롬프트 조합기 v20 (v19 PixAI 조합기 기반 대규모 개편) — 앱 표시 이름: PivelAi 조합기
+  ------------------------------------------------------------------
+  [바뀐 것]
+  · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
+    언더스코어 제거·소문자화(^_^ >_< @_@ 같은 표정 이모티콘은 유지), <lora:...>·PixAI 전용 트리거 제거
+  · 조립 순서 재정렬: 화풍·테마 → 인원 → 캐릭터 → 작품명 → 표정·동작 → 시점·구도 → 배경(0.8 가중치) → 품질(맨 뒤)
+  · 2인 이상 Base / Character 1·2·3 분리 + Base·캐릭터별·네거티브 개별 복사 버튼
+  · 네거티브 nsfw 무조건 제외 + 프리셋(기본·강화·간략·블로그·Heavy·Light·Human Focus)
+  · 화풍 프리셋 7종(수채·색연필·잉크·마커·펜·파스텔·모노크로) — 선택 시 네거티브 sketch 자동 제거
+  · 자동 검열 넣기 토글(기본 OFF → censored, mosaic censoring)
+  · 도미넌트에서 주체(샬럿)와 1번 캐릭터(엘리)의 huge breasts 상쇄 버그 수정
+  [새로 넣은 것]
+  · 새 탭 「기본 이미지 (PixAI)」: 전신·정면·무표정 고정, 외모·의상·배경 선택 → PixAI 문법 조립,
+    갤러리(pixai_gallery_db / pixai_char_thumbs) 대표 이미지로 바로 등록
+  · 새 화면 「노벨AI 도움말」, 태그 사전, 교복 파츠 조합기(제복·세일러복), 가중치 도구,
+    변수/랜덤 변수, 시드 메모, 인페인트 수정용 프롬프트, CSV 가져오기·내보내기, V5 코마와리 3요소,
+    일괄 행동 생성(세트 간 쿨타임·예상 종료), PixAI → 노벨AI 연동 흐름 안내
+  [그대로 둔 것]
+  · 6개 화면(home·studio·idea·gallery·censor·backup), 작품 서랍, Gemini 사진 추출·한글 변환,
+    7개 동작 탭 155개 동작·커스텀 동작/캐릭터, v18~v19 카메라 구도별 자동 정리, localStorage/IndexedDB 키
+-->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PixAI 프롬프트 조합기</title>
+<title>PivelAi 조합기 v20</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -129,6 +151,75 @@
     background: var(--accent-soft);
     color: var(--accent);
   }
+  /* ===== v20: 노벨AI 개편 UI ===== */
+  .ver-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  .nai-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .nai-block.first { border-top: none; padding-top: 0; margin-top: 6px; }
+  .nai-label { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .nai-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .nai-row input, .nai-row select, .nai-select {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    min-width: 0;
+  }
+  .nai-details {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+  }
+  .nai-details > summary { cursor: pointer; font-size: 12.5px; font-weight: 700; }
+  .nai-details[open] > summary { margin-bottom: 8px; }
+  .nai-weight-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .nai-weight-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+  }
+  .nai-weight-chip button { border: none; background: none; color: var(--accent-2); font-weight: 800; cursor: pointer; font-family: inherit; }
+  .nai-taggroup { margin: 8px 0; }
+  .nai-taggroup h4 { font-size: 11.5px; color: var(--muted); margin: 0 0 5px; font-weight: 700; }
+  .basic-fixed { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 12px; }
+  .basic-fixed-chip {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: rgba(18, 138, 86, 0.12);
+    color: var(--ok);
+    border: 1px solid var(--ok);
+  }
+  .batch-row { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; background: var(--surface); }
+  .batch-row .batch-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .batch-row .batch-text { font-size: 11px; color: var(--muted); white-space: pre-wrap; word-break: break-all; max-height: 88px; overflow: auto; }
+  .help-sec { margin-top: 14px; }
+  .help-sec h3 { font-size: 13px; margin: 0 0 6px; }
+  .help-sec ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+  .help-sec li { margin-bottom: 3px; }
+  .help-code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11.5px; background: var(--surface-2); border-radius: 6px; padding: 1px 5px; }
+
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -357,7 +448,7 @@
     border-top: 1px solid var(--border);
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: 1.1fr 1.1fr 0.9fr;
     gap: 8px;
     z-index: 50;
   }
@@ -702,8 +793,8 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PixAI 프롬프트 조합기</h1>
-        <p>순서 중요도 자동 정렬 · 원터치 복사</p>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v20</span></h1>
+        <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button id="homeBackBtn" class="btn-edit-mode" style="display:none;" title="홈 화면으로">🏠 홈</button>
@@ -716,7 +807,7 @@
     <div id="homeView">
       <section class="card">
         <div class="home-hello">🏠 HOME</div>
-        <h2 class="home-title">PixAI 스튜디오</h2>
+        <h2 class="home-title">PivelAi 조합기</h2>
         <p class="home-sub">오늘은 어디서 시작할까요? 아래 카드를 눌러 바로 이동하세요.</p>
         <div class="home-stats">
           <div class="home-stat"><span class="home-stat-label">현재 작품</span><b id="homeWorkName">—</b></div>
@@ -743,6 +834,11 @@
             <span class="home-card-title">캐릭터 갤러리</span>
             <span class="home-card-desc">캐릭터별 기준·참고 사진 앨범</span>
           </button>
+          <button type="button" class="home-card" data-home-view="basic">
+            <span class="home-card-icon">🧍</span>
+            <span class="home-card-title">기본 이미지 (PixAI)</span>
+            <span class="home-card-desc">전신·정면·무표정 고정 · 대표 이미지 바로 등록</span>
+          </button>
           <button type="button" class="home-card" data-home-view="censor">
             <span class="home-card-icon">🤍</span>
             <span class="home-card-title">하얀 김 · 모자이크 검열기</span>
@@ -768,6 +864,11 @@
             <span class="home-card-title">Gemini 번역기 (무료)</span>
             <span class="home-card-desc">한글 → 태그 변환 · 사진 추출</span>
             <span class="home-card-state" id="homeGeminiState">미등록</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="help">
+            <span class="home-card-icon">📖</span>
+            <span class="home-card-title">노벨AI 도움말</span>
+            <span class="home-card-desc">조립 순서 · 모델 설정 · 참조·시드·인페인트 안내</span>
           </button>
         </div>
       </section>
@@ -1064,11 +1165,154 @@
         <div class="chips" id="effectChips"></div>
       </div>
     </section>
+
+    <!-- v20: 노벨AI 출력 설정 -->
+    <section class="card" id="naiSettingsCard">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">6</span> 노벨AI 출력 설정</span>
+        <span style="font-size:11px; color:var(--muted);">V4 / V4.5 / V5</span>
+      </div>
+      <div class="hint" style="margin-top:0;">
+        위에서 고른 그대로 <b>PixAI 문법</b> 결과도 만들고, 같은 재료를 노벨AI 문법으로 바꾼
+        <b>Base · 캐릭터별 · 네거티브</b>도 따로 만들어요. <code>(tag:1.2)</code>는 <code>1.2::tag ::</code>로 바뀌고,
+        언더스코어는 지워지고 소문자로 정리되며 LoRA·PixAI 전용 트리거는 빠져요.
+      </div>
+
+      <div class="nai-block first">
+        <div class="nai-label">🖌️ 화풍 프리셋 (7종 · 고르면 네거티브에서 sketch 자동 제거)</div>
+        <div class="chips" id="naiStyleChips"></div>
+      </div>
+
+      <div class="nai-block">
+        <div class="nai-label">✨ 품질 태그 (기본 3종 + 선택 · 맨 뒤 배치)</div>
+        <div class="chips" id="naiQualityChips"></div>
+        <label class="toggle-pill" style="margin-top:6px;"><input type="checkbox" id="naiQualityFrontChk"> 품질 앞배치 (블로거식)</label>
+      </div>
+
+      <div class="nai-block">
+        <div class="nai-label">🚫 네거티브 프리셋 (nsfw 무조건 제외)</div>
+        <div class="chips" id="naiNegPresetChips"></div>
+        <div class="hint" style="margin:4px 0 0;">네거티브는 긍정보다 중요해요. 기본 프리셋부터 쓰고 필요할 때만 더하세요(도배하면 디테일이 떨어져요).</div>
+      </div>
+
+      <div class="nai-block">
+        <div class="nai-label">🩹 자동 검열 넣기</div>
+        <label class="toggle-pill"><input type="checkbox" id="naiCensoredChk"> 자동 검열 넣기 (censored, mosaic censoring)</label>
+        <div class="hint" style="margin:4px 0 0;">기본 OFF. ON이면 긍정 프롬프트에 <code>censored, mosaic censoring</code>이 붙고, 네거티브의 검열 해제 태그는 자동으로 빠져요. (🤍 하얀 김·모자이크 검열기 화면은 따로 그대로 있어요.)</div>
+      </div>
+
+      <div class="nai-block">
+        <div class="nai-label">🏷️ 작품명 태그 · 시드 메모</div>
+        <div class="nai-row">
+          <input id="naiWorkTagInput" type="text" placeholder="작품명 태그 (선택) — 캐릭터·화풍 뒤, 표정·동작 앞" style="flex:1 1 200px;">
+        </div>
+        <div class="nai-row">
+          <input id="naiSeedInput" type="text" placeholder="시드 메모 (예: 마음에 든 얼굴이 나온 시드 1827364512)" style="flex:1 1 200px;">
+        </div>
+        <div class="hint">작품명 태그를 너무 앞에 두면 작화 붕괴·노이즈가 생겨요. 단보루에 200~300장 이상 있어야 캐릭터 재현이 되고 100장 아래면 거의 안 돼요. 로라는 없으니 캐릭터 고정은 Precise Reference(참조 이미지)로 해요.</div>
+      </div>
+
+      <div class="nai-block">
+        <div class="nai-label">⚖️ 가중치 도구 ({ } ×1.05 · [ ] ÷1.05 · 2:: · 5:: · 0.5:: · -1::)</div>
+        <div class="nai-row">
+          <input id="naiWeightTagInput" type="text" placeholder="태그 (예: smile)" style="flex:1 1 150px;">
+          <select id="naiWeightSel" style="flex:0 0 118px;"></select>
+          <button type="button" class="mini-btn primary" id="naiWeightAddBtn">추가</button>
+        </div>
+        <div class="nai-weight-list" id="naiWeightList"></div>
+        <div class="hint" id="naiWeightStatus" style="display:none; margin:4px 0 0;"></div>
+      </div>
+
+      <details class="nai-details">
+        <summary>🧩 태그 사전 (테마·구도·배경·캐릭터·작화 스타일)</summary>
+        <div id="naiTagCats"></div>
+        <div class="nai-label" style="margin-top:8px;">➕ 추가 태그 (직접 입력 · Base의 품질 태그 앞에 붙어요)</div>
+        <textarea class="output-box" id="naiExtraInput" rows="2" placeholder="예: location, dynamic pose"></textarea>
+      </details>
+
+      <details class="nai-details">
+        <summary>👔 교복 파츠 조합기 (제복 · 세일러복)</summary>
+        <div class="nai-row"><select id="uniformTypeSel" class="nai-select" style="flex:1;"></select></div>
+        <div id="uniformFields"></div>
+        <div class="nai-label">조립 결과</div>
+        <textarea class="output-box" id="uniformOut" rows="2" readonly placeholder="색을 고르면 태그가 자동으로 조립돼요"></textarea>
+        <div class="btn-row">
+          <button type="button" class="mini-btn primary" id="uniformBuildBtn">태그 만들기</button>
+          <button type="button" class="mini-btn" id="uniformCopyBtn">📋 복사</button>
+        </div>
+      </details>
+
+      <details class="nai-details">
+        <summary>🔀 변수 · 랜덤 변수 (&lt;&lt;분류.키&gt;&gt; · [[분류.키]])</summary>
+        <div class="nai-row">
+          <input id="naiVarCat" type="text" placeholder="분류 (hair)" style="flex:0 0 88px;">
+          <input id="naiVarKey" type="text" placeholder="키 (color)" style="flex:0 0 78px;">
+          <input id="naiVarVal" type="text" placeholder="값들 (콤마로 최대 10개)" style="flex:1 1 120px;">
+          <label class="toggle-pill" style="margin:0;"><input type="checkbox" id="naiVarRandomChk"> 랜덤</label>
+          <button type="button" class="mini-btn primary" id="naiVarAddBtn">추가</button>
+        </div>
+        <div id="naiVarList"></div>
+        <div class="hint"><code>&lt;&lt;hair.color&gt;&gt;</code>는 값 1개로 바꾸고, <code>[[hair.color]]</code>는 생성할 때마다 값 하나를 골라요(최대 10개). 작품명·추가 태그 칸에 써 두면 출력에 바로 반영돼요.</div>
+      </details>
+
+      <details class="nai-details">
+        <summary>🖌️ 인페인트 수정용 프롬프트 (바꿀 부분만)</summary>
+        <div class="nai-label">수정할 부분만 입력</div>
+        <textarea class="output-box" id="naiInpaintInput" rows="2" placeholder="예: smiling, closed eyes"></textarea>
+        <div class="btn-row"><button type="button" class="mini-btn" id="naiInpaintCopyBtn">📋 복사</button></div>
+        <div class="hint">수정 전 <code>smiling</code> → 수정 후 <code>smiling, closed eyes</code>처럼요. 칠한 부분만 다시 그리니 범위는 크게 칠하고, 손 붕괴는 인물 태그만 있으면 <code>five fingers</code> 같은 태그를 따로 안 써도 돼요.</div>
+      </details>
+
+      <details class="nai-details">
+        <summary>📑 일괄 행동 생성 (동작만 바꿔 여러 장)</summary>
+        <div class="nai-row"><select id="naiBatchCat" class="nai-select" style="flex:1;"></select></div>
+        <div class="chips" id="naiBatchChips"></div>
+        <div class="nai-row" style="margin-top:6px;">
+          <span style="font-size:11.5px; color:var(--muted); flex:0 0 auto;">세트 간 쿨타임</span>
+          <select id="naiBatchCooldown" class="nai-select" style="flex:0 0 110px;">
+            <option value="0">0분</option>
+            <option value="5">5분</option>
+            <option value="10">10분</option>
+            <option value="20">20분</option>
+            <option value="30">30분</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="mini-btn primary" id="naiBatchRunBtn">선택 동작으로 프롬프트 만들기</button>
+          <button type="button" class="mini-btn" id="naiBatchCopyBtn">📋 전체 복사</button>
+        </div>
+        <div id="naiBatchList"></div>
+        <div class="hint" id="naiBatchEta" style="display:none;"></div>
+        <div class="hint" id="naiBatchStatus" style="display:none;"></div>
+      </details>
+
+      <details class="nai-details">
+        <summary>🗂️ CSV 가져오기 · 내보내기 (베이스 / 캐릭터 / 네거티브 / 상태)</summary>
+        <div class="btn-row">
+          <button type="button" class="mini-btn primary" id="naiCsvExportBtn">📥 CSV 내보내기</button>
+          <button type="button" class="mini-btn" id="naiCsvImportBtn">📂 CSV 불러오기</button>
+        </div>
+        <input type="file" id="naiCsvInput" accept=".csv,text/csv" style="display:none;">
+        <div id="naiCsvList"></div>
+        <div class="hint" id="naiCsvStatus" style="display:none;"></div>
+        <div class="hint">열 구조: 베이스, 캐릭터1, 캐릭터2, 캐릭터3, 네거티브, 상태, 매수, image-size. 상태가 「完了」인 행은 건너뛰고, <code>##SKIP##</code>은 그 칸을 비워요(V5 절약 모드). 1행당 생성 매수는 최대 10장이에요.</div>
+      </details>
+
+      <details class="nai-details">
+        <summary>📖 V5 문장 프롬프트 · 코마와리 3요소</summary>
+        <div class="hint" style="margin-top:0;">V5는 일본어 문장 프롬프트와 텍스트 렌더링이 강하고 코마와리 페이지를 1회에 뽑아요. 3요소를 나눠 적으면 순서대로 붙여 줘요.</div>
+        <input id="naiV5Form" class="nai-select" type="text" placeholder="① 코믹 형식 선언 (예: 일본 만화 흑백, 오른쪽에서 왼쪽)" style="width:100%; margin-bottom:6px;">
+        <input id="naiV5Layout" class="nai-select" type="text" placeholder="② 코마와리 지시 (칸 수·레이아웃)" style="width:100%; margin-bottom:6px;">
+        <textarea class="output-box" id="naiV5Panels" rows="3" placeholder="③ 각 칸 상세 (칸마다 등장인물·장면을 한 줄씩)"></textarea>
+        <div class="btn-row"><button type="button" class="mini-btn" id="naiV5CopyBtn">📋 복사</button></div>
+        <div class="hint">코마와리 예시 프롬프트는 확인되지 않아 넣지 않았어요. 위 3칸에 직접 적어 주세요.</div>
+      </details>
+    </section>
   </div>
 
   <!-- 결과 미리보기 & 순서 확인 -->
   <div class="col sticky-col" id="outputCol" style="display:none;">
-    <section class="card">
+    <section class="card" id="pixaiLegacyOutputCard" style="display:none;">
       <div class="sec-head">
         <span class="sec-title"><span class="step-badge">OUTPUT</span> 자동 정렬 결과</span>
         <span style="font-size:11px; color:var(--ok); font-weight:600;" id="personBadge">1girl, solo</span>
@@ -1090,7 +1334,51 @@
         <button class="btn btn-primary" id="copyPosDesk">📋 긍정 전체 선택·복사</button>
         <button class="btn btn-secondary" id="copyNegDesk">🚫 네거티브 선택·복사</button>
       </div>
-      <div class="hint">모델: WAI-NSFW-illustrious-SDXL v15 · LoRA: Ratatatat74 / Quality Booster / gok.油光 (각 0.7) · Euler a / 28 / CFG 6</div>
+      <div class="hint">PixAI용: 모델 WAI-NSFW-illustrious-SDXL v15 · LoRA: Ratatatat74 / Quality Booster / gok.油光 (각 0.7) · Euler a / 28 / CFG 6</div>
+    </section>
+
+    <!-- v20: 노벨AI 출력 (Base / 캐릭터별 / 네거티브) -->
+    <section class="card">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">NAI</span> 노벨AI 출력</span>
+        <span style="font-size:11px; color:var(--ok); font-weight:600;" id="naiModeBadge">Base 1개</span>
+      </div>
+      <div class="order-bar">
+        <span class="order-tag"><b>1</b> 화풍·테마</span>
+        <span class="order-tag"><b>2</b> 인원</span>
+        <span class="order-tag"><b>3</b> 캐릭터</span>
+        <span class="order-tag"><b>4</b> 작품명</span>
+        <span class="order-tag"><b>5</b> 표정·동작</span>
+        <span class="order-tag"><b>6</b> 구도</span>
+        <span class="order-tag"><b>7</b> 배경(약)</span>
+        <span class="order-tag"><b>8</b> 품질</span>
+      </div>
+      <div class="hint" style="margin-top:0;">Base → 캐릭터1 → 캐릭터2 순서로 붙여 넣고, 네거티브는 Undesired Content 칸에 넣어요. 섹션은 줄바꿈으로 나뉘어 있어요.</div>
+
+      <div style="font-size:11.5px; font-weight:700; margin-bottom:5px;">Base Prompt</div>
+      <textarea class="output-box" id="naiBaseOut" rows="6" readonly></textarea>
+      <div class="btn-row"><button class="btn btn-primary" id="naiCopyBaseBtn">📋 Base 복사</button></div>
+
+      <div id="naiChar1Wrap" style="display:none;">
+        <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;" id="naiChar1Label">Character 1</div>
+        <textarea class="output-box" id="naiChar1Out" rows="4" readonly></textarea>
+        <div class="btn-row"><button class="btn btn-secondary" id="naiCopyChar1Btn">📋 캐릭터1 복사</button></div>
+      </div>
+      <div id="naiChar2Wrap" style="display:none;">
+        <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;" id="naiChar2Label">Character 2</div>
+        <textarea class="output-box" id="naiChar2Out" rows="4" readonly></textarea>
+        <div class="btn-row"><button class="btn btn-secondary" id="naiCopyChar2Btn">📋 캐릭터2 복사</button></div>
+      </div>
+      <div id="naiChar3Wrap" style="display:none;">
+        <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;" id="naiChar3Label">Character 3</div>
+        <textarea class="output-box" id="naiChar3Out" rows="4" readonly></textarea>
+        <div class="btn-row"><button class="btn btn-secondary" id="naiCopyChar3Btn">📋 캐릭터3 복사</button></div>
+      </div>
+
+      <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;">네거티브 (Undesired Content)</div>
+      <textarea class="output-box neg" id="naiNegOut" rows="3" readonly></textarea>
+      <div class="btn-row"><button class="btn btn-secondary" id="naiCopyNegBtn">🚫 네거티브 복사</button></div>
+      <div class="hint" id="naiStatus">—</div>
     </section>
     </div>
 
@@ -1192,6 +1480,197 @@
       </section>
     </div>
 
+    <!-- v20: 기본 이미지 (PixAI) 탭 -->
+    <div id="mainBasicView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">BASIC</span> 🧍 기본 이미지 (PixAI)</span>
+          <button type="button" class="mini-btn" id="backFromBasicBtn">← 조합기</button>
+        </div>
+        <div class="hint" style="margin-top:0;">
+          <b>PixAI에서 모델+로라로 대표 이미지 1장을 만든다 → 이 앱의 캐릭터 갤러리에 대표 이미지로 등록한다 → 노벨AI Precise Reference에 그 이미지를 넣는다 → 행동 태그만 바꿔서 여러 장을 뽑는다.</b>
+          대표 이미지는 생성에 직접 쓰는 게 아니라 노벨AI에 넘길 기준 이미지예요. 정면·선명한 컷으로 고르고, 행동은 한 번에 하나씩 바꾸는 게 좋아요.
+        </div>
+        <div class="basic-fixed">
+          <span class="basic-fixed-chip">전신 · full body</span>
+          <span class="basic-fixed-chip">정면 · front facing</span>
+          <span class="basic-fixed-chip">무표정 · neutral expression</span>
+          <span class="hint" style="margin:0;">세 가지는 고정이라 바꿀 수 없어요. 다른 표정 태그는 붙지 않아요.</span>
+        </div>
+
+        <div class="nai-label">🧑 캐릭터 (고르면 외모·의상이 자동으로 채워져요)</div>
+        <div class="chips" id="basicCharChips"></div>
+        <div class="chips" id="basicGenderChips" style="margin-top:6px;"></div>
+        <div class="nai-row" style="margin-top:8px;">
+          <select id="basicHairColor" class="nai-select" style="flex:1 1 118px;"></select>
+          <select id="basicHairLength" class="nai-select" style="flex:1 1 118px;"></select>
+          <select id="basicEyes" class="nai-select" style="flex:1 1 118px;"></select>
+          <select id="basicBody" class="nai-select" style="flex:1 1 118px;"></select>
+        </div>
+        <div class="nai-row">
+          <input id="basicExtraLook" type="text" placeholder="추가 외모 태그 (예: mole under eye, ahoge)" style="flex:1;">
+        </div>
+
+        <div class="nai-label" style="margin-top:8px;">👗 의상</div>
+        <div class="chips" id="basicOutfitChips"></div>
+
+        <div class="nai-label" style="margin-top:10px;">🖼️ 배경 (기본: 단색·심플)</div>
+        <div class="chips" id="basicBgChips"></div>
+
+        <div class="btn-row"><button type="button" class="mini-btn primary" id="basicBuildBtn">다시 조립</button></div>
+
+        <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;">긍정 (PixAI 문법 · (tag:1.2) 허용)</div>
+        <textarea class="output-box" id="basicPosOut" rows="5" readonly></textarea>
+        <div class="btn-row"><button class="btn btn-primary" id="basicCopyPosBtn">📋 긍정 복사</button></div>
+
+        <div style="font-size:11.5px; font-weight:700; margin:10px 0 5px;">네거티브</div>
+        <textarea class="output-box neg" id="basicNegOut" rows="3" readonly></textarea>
+        <div class="btn-row"><button class="btn btn-secondary" id="basicCopyNegBtn">🚫 네거티브 복사</button></div>
+
+        <div class="nai-label" style="margin-top:14px;">⭐ 뽑은 이미지를 대표 이미지로 등록</div>
+        <div class="nai-row">
+          <button type="button" class="mini-btn primary" id="basicPhotoBtn" style="flex:1;">🖼️ 이미지 골라서 대표 이미지로 등록</button>
+        </div>
+        <input type="file" id="basicPhotoInput" accept="image/*" style="display:none;">
+        <div class="hint" id="basicPhotoStatus" style="display:none;"></div>
+        <div class="hint" id="basicCharLabel">—</div>
+        <div class="hint">등록하면 갤러리(<code>pixai_gallery_db</code>)의 대표 이미지(<code>pixai_char_thumbs</code>)로 바로 지정되고, 갤러리·홈 썸네일에도 반영돼요.</div>
+      </section>
+    </div>
+
+    <!-- v20: 노벨AI 도움말 -->
+    <div id="mainHelpView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">HELP</span> 📖 노벨AI 도움말</span>
+          <button type="button" class="mini-btn" id="backFromHelpBtn">← 조합기</button>
+        </div>
+        <div class="hint" style="margin-top:0;">나무위키 <b>NovelAI/이미지 제네레이터/가이드</b>(2026-08-26 수정판), NovelAI 공식 문서(V4/V4.5), 일본 블로거 <b>shironeko0301</b> 글 29건 정리본 기준이에요. 유료 글(멤버십 또는 단건 결제) 뒤 내용은 확인되지 않아 넣지 않았어요.</div>
+
+        <div class="help-sec">
+          <h3>🔁 PixAI → 노벨AI 연동 흐름</h3>
+          <ul>
+            <li>PixAI에서 원하는 모델+로라로 캐릭터 대표 이미지(기준 이미지) 1장을 만듭니다.</li>
+            <li>그 이미지를 이 앱의 <b>캐릭터 갤러리</b> 대표 이미지로 등록합니다(“기본 이미지 (PixAI)” 탭에서 바로 등록 가능).</li>
+            <li>노벨AI <b>Precise Reference(정밀 참조)</b> 에 그 이미지를 넣습니다.</li>
+            <li>이 앱에서 행동 태그만 바꿔 여러 프롬프트를 만들고 여러 장을 뽑습니다.</li>
+            <li>대표 이미지는 생성에 직접 쓰지 않고, 노벨AI에 참조용으로 넘기는 기준 이미지예요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>📐 확정된 조립 순서</h3>
+          <ul>
+            <li><b>1 화풍·테마</b> → <b>2 인원 태그</b>(1girl, solo / 2girls …) → <b>3 캐릭터(외모·복장)</b> → <b>4 작품명</b> → <b>5 표정·동작·자세</b> → <b>6 시점·구도·앵글</b> → <b>7 배경(가중치 낮게)</b> → <b>8 품질·미학 태그(맨 뒤)</b>.</li>
+            <li>인원 태그를 최상단에 둬야 한 명이 작게 구석으로 밀리지 않아요.</li>
+            <li>작품명 태그는 캐릭터·화풍 뒤에. 앞에 두면 작화 붕괴·노이즈가 생깁니다. 캐릭터 태그만으로 재현이 안 될 때 붙이면 재현도가 올라가요.</li>
+            <li>배경을 앞에 두면 배경이 캐릭터를 삼키니 반드시 뒤에 두고 가중치를 낮게(<code>0.8::배경 ::</code> 또는 <code>[배경]</code>) 줍니다.</li>
+            <li>섹션 사이 개행은 가독성용이고 생성 결과에는 영향을 주지 않아요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>👥 2인 이상 — Base / Character 분리</h3>
+          <ul>
+            <li><b>Base</b>: 인원 수, 화풍, 공통 배경, 구도·앵글, 품질 태그.</li>
+            <li><b>Character 1/2/3</b>: 각 캐릭터의 외모·의상·표정과 그 캐릭터의 동작·몸 방향.</li>
+            <li>1인·단독 이미지는 <b>Base 하나</b>로 충분해요(그래서 캐릭터 칸이 숨겨집니다).</li>
+            <li>각 칸 옆 복사 버튼으로 폰에서 노벨AI 창에 하나씩 바로 붙여넣으세요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>⚖️ 가중치 · 문법 차이</h3>
+          <ul>
+            <li>PixAI의 <code>(tag:1.2)</code> · <code>(tag:0.85)</code> 문법은 V4 이상에서 눌지 않아요. 이 앱은 출력할 때 <code>1.2::tag ::</code>로 자동 변환합니다.</li>
+            <li><b>숫자·마침표로 끝나는 태그</b>는 닫는 <code>::</code> 앞에 반드시 공백 1칸 (<code>1.2::year 2002 ::</code>). 공백이 없으면 <code>2002::</code>가 가중치 2002로 오동작해요.</li>
+            <li><code>{tag}</code>는 ×1.05, <code>[tag]</code>는 ÷1.05. 특정 요소만 깔끔하게 뻐기려면 V4.5+의 <code>-1::hat ::</code>, <code>-2::monochrome ::</code> 음수 가중치를 쓰세요.</li>
+            <li>언더스코어(<code>_</code>)는 공백으로, 대소문자는 소문자로 자동 정리됩니다. <code>^_^</code>, <code>&gt;_&lt;</code>, <code>@_@</code> 같은 표정 이모티콘만 그대로 남겨요.</li>
+            <li>NovelAI 출력에서는 <code>&lt;lora:…&gt;</code>, PixAI 전용 모델명·트리거를 빼고, 캐릭터 고정은 Precise Reference + 외모·의상 태그 병기로 처리해요.</li>
+            <li><code>masterpiece</code>는 고전 명화 요소가 섬일 수 있고, <code>high quality</code>는 질이 낙게 느껴지므로 기본에서 뺐어요. <code>4k, 8k, beautiful, delicate, epic</code> 같은 태그를 전부 넣지 말고 필요한 것만 고르게 쓰세요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🎨 화풍 프리셋 7종 공통 파라미터</h3>
+          <ul>
+            <li>V4.5 Full · 스텝 28 · 정확도 7 · 샘플러 Euler Ancestral.</li>
+            <li>수채/색연필/잉크/마커/펜/파스텔/모노크로 — 고르면 네거티브에서 <code>sketch</code>가 자동으로 빠져요(손그림 느낌 보존).</li>
+            <li>네거티브 프리셋은 <b>기본(필수)·강화·간략·블로그 세트·Heavy·Light·Human Focus</b>를 한 목록에서 바로 고를 수 있어요(None 대신 쓸 세트를 직접 고르는 방식). 모든 세트에서 <code>nsfw</code>는 빠져 있고 출력 단계에서도 한 번 더 거릅니다.</li>
+            <li>자동 검열 넣기는 기본 OFF예요. ON이면 긍정에 <code>censored, mosaic censoring</code>이 붙고 네거티브의 검열 해제 태그는 빠집니다.</li>
+            <li>가중치 도구에 태그를 적고 <code>{ }</code> · <code>[ ]</code> · <code>2::</code> · <code>5::</code> · <code>0.5::</code> · <code>-1::</code> 중 하나를 골라 추가하면, 그 표기가 Base의 품질 태그 앞에 붙어요.</li>
+            <li>파스텔은 품질 태그를 더 넣으면 파스텔감이 사라지니 적게 쓰세요. <code>high detail</code>·<code>ultra-detailed</code>는 손그림 느낌을 증이고 디지털 인상을 강화해요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🧷 캐릭터 고정 정리 시트 (15칸)</h3>
+          <ul>
+            <li>화풍 / 품질 / 피사체 / 머리색 / 머리길이 / 눈 / 상의 / 하의 / 표정 / 배경 / 포즈 / 시선 / 앵글 / 프레이밍 — 빈칸이 있으면 AI가 학습 데이터의 흔한 패턴으로 빈칸을 멋대로 체워 얼굴·머리·옷이 매번 바뀝니다. 구체적으로 쓸수록 안정됩니다.</li>
+            <li>캐릭터 재현은 단보루에 <b>200~300장 이상</b> 있어야 되고, 100장 아래면 거의 안 돼요. 로라는 없으니 캐릭터 고정은 참조 이미지(Precise Reference) 기능으로 합니다.</li>
+            <li>기입 예시: 화풍 <code>game cg, clean lineart, sharp lines</code> / 품질 <code>masterpiece, best quality, high detail, detailed eyes, detailed hair</code> / 피사체 <code>1girl, school girl, medium breasts</code> / 머리색 <code>black hair</code> / 머리길이 <code>long hair, blunt bangs</code> / 눈 <code>amber eyes</code> / 상의 <code>white blouse, long sleeves, collared shirt, button up shirt</code> / 하의 <code>black pleated skirt, thigh-length skirt</code> / 표정 <code>cheerful expression</code> / 배경 <code>living room</code> / 포즈 <code>standing pose, hands at sides</code> / 시선 <code>looking at viewer</code> / 앵글 <code>from front</code> / 프레이밍 <code>cowboy shot</code>.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🖼️ 캐릭터 참조 · 정밀 참조</h3>
+          <ul>
+            <li>캐릭터 참조: 2025-09-11 출시, V4.5 Full/Curated 전용, 참조 이미지 1장만, 1회 생성당 5Anlas. 참조 이미지를 드래그&드롭 → 캐릭터 참조 버튼 → 포즈·표정·배경 프롬프트만 쓰면 됩니다.</li>
+            <li>화풍 참조 체크박스: ON이면 캐릭터 특징 + 참조 이미지의 화풍도 참조(단, 화풍을 완전히 복사해주진 않음), OFF면 캐릭터 정보만 추출하고 화풍은 따로 지정할 수 있어요.</li>
+            <li>화풍 참조 ON이면 화풍·품질 태그 유무가 결과에 거의 영향이 없어요. 반대로 머리·의상 같은 캐릭터 태그를 지우면 재현이 실패하니 반드시 병기하세요. 앵글 변경(정면~배면), 가로 사이즈 변경에서도 얼굴·머리·의상 재현성은 유지돼요.</li>
+            <li>정밀 참조 3모드: 캐릭터 참조(외형) / 스타일 참조(화풍·색·채색) / 캐릭터+스타일 참조. 파라미터 Strength / Fidelity. 참조 이미지 1장당 5Anlas, 인페인트 때도 동일하게 소모돼요.</li>
+            <li>NovelAI는 생성 이미지를 저장해주지 않으니, 이 앱에서 만든 프롬프트·설정을 꼭 앱 안에 저장해 두세요(JSON 백업 포함).</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🌱 시드 · 🖌️ 인페인트</h3>
+          <ul>
+            <li>랜덤 시드로 여러 번 생성해 마음에 드는 캐릭터가 나오면 그 시드를 메모하고 이후 그 시드로 계속 생성하세요. 시드 고정만으로 완전 동일 인물은 안 됩니다(시드 메모 칸 사용).</li>
+            <li>인페인트는 수정할 부분을 브러시로 칠하면 그 부분만 재생성해요. 범위는 크게 칠하세요. 표정 변경 예: 수정 전 <code>smiling</code> → 수정 후 <code>smiling, closed eyes</code>.</li>
+            <li>손 붕괴 수정은 인물 태그만 들어 있으면 <code>five fingers</code> 같은 태그를 따로 안 써도 됩니다. 아웃페인트로 말풍선 공간 확보·구도 여백 조정도 돼요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🔀 변수 · 세트 · CSV · V5</h3>
+          <ul>
+            <li>일반 변수 <code>&lt;&lt;분류.키&gt;&gt;</code>는 값 1개로 프롬프트 일부만 교체해요(캐릭터만/의상만 바꾸기).</li>
+            <li>랜덤 변수 <code>[[분류.키]]</code>는 최대 10개 값 중 생성 때마다 1개를 골라요(SD 와일드카드와 동일). 일반·랜덤 변수는 병용 가능합니다.</li>
+            <li>세트 실행: 복수 프롬프트 세트를 등록해 순서대로 자동 실행하고 세트 간 쿨타임(0/5/10/20/30분)과 전체 종료 시간을 표시합니다. 이 앱은 “일괄 행동 생성”과 CSV 목록으로 같은 일을 해요.</li>
+            <li>CSV 열 구조는 베이스/캐릭터/네거티브/상태, 상태 「完了」인 행은 건너뛰기, 1행당 최대 10장, 행별 <code>image-size</code>(가로/세로/정사각형), <code>##SKIP##</code>은 해당 칸 비우기(V5 절약 모드).</li>
+            <li>V5는 일본어 문장 프롬프트·텍스트 렌더링 강화·코마와리 페이지 1회 생성이 특징이에요. 코마와리 3요소(코믹 형식 선언 / 코마와리 지시 / 각 칸 상세)를 ‘V5 코마와리’ 칸에 나눠 적으세요. 실제 코마와리 프롬프트 예시는 확인되지 않아 넣지 않았어요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>⚙️ 모델 · 설정 안내</h3>
+          <ul>
+            <li>모델: NAI Diffusion Anime Curated(기본 그림체) / Full(다양성↑) / Furry 전용. V4.5 기준.</li>
+            <li>시작 프리셋: V4.5 Full, 크기 832x1216(세로), 1장, 스텝 23, 정확도 7, 샘플러 Euler Ancestral(속도) 또는 DPM++ 2M(품질), 프롬프트 가이던스 재조정 0.2.</li>
+            <li>Steps 기본값 28(최대 50, 너무 높으면 구조물이 생김. 기본 해상도에서 29 이상이면 Anlas 4 소모).</li>
+            <li>Scale 기본값 11(높을수록 프롬프트 충실, 낮을수록 창의적. 12~25는 수채화·오일파스텔 톤, 30 이상은 그림이 망가짐).</li>
+            <li>정확도 0~10, 기준 5, 추천 7. 0~3은 품질 저하, 4~5는 프롬프트 효력 약함, 8~10은 무리한 재현으로 파탄 위험. 다양성이 필요하면 4~5로 낮추는 것으로 대응하세요.</li>
+            <li>이미지 참조 시 Strength 기본값 0.7(원본 보전), Noise 기본값 0.2(변형). Seed에 다른 그림의 시드를 넣으면 비슷한 그림체를 모방해요.</li>
+            <li>Add Quality Tags는 <code>masterpiece, best quality</code>를 항상 내재시키는 설정. Undesired Content 기본은 Low Quality + Bad anatomy 배제예요.</li>
+          </ul>
+        </div>
+
+        <div class="help-sec">
+          <h3>🏞️ 배경·태그 주의사항</h3>
+          <ul>
+            <li><code>location</code>: V4.5 신설 태그. 실내/실외 배경을 알아서 채워 빈 배경을 막아 줍니다.</li>
+            <li><code>simple background</code>는 NAI 기본 설정이라, 배경을 명확히 정하고 싶으면 네거티브에 이 태그를 넣거나 <code>-1::simple background ::, location</code>을 쓰세요.</li>
+            <li><code>ocean</code>은 영향력이 강해 안 넣었는데도 바다가 나오거나 피부가 파래질 수 있어요. 그때는 네거티브에 <code>ocean, blue background</code>를 넣으세요.</li>
+            <li><code>city, cityscape</code>는 작화를 단순화시키는 부작용이 있어 기본 가중치를 낙게(<code>[city]</code> 또는 <code>0.8::city ::</code>) 줍니다.</li>
+            <li><code>1girl, 1boy</code> 같은 포괄 태그는 너무 앞에 쓰지 마세요.</li>
+            <li><code>year XXXX</code> / <code>year (XXXX)</code>는 해당 연도 그림체 참고, <code>alternate costume</code>은 공식 복장 제외, <code>태그A|태그B</code> 태그 섞기는 V4 이상에서 미작동이라 기본은 끔(V3 전용)입니다.</li>
+            <li>요금은 시점이 오래되었습니다(2025-09 기준: Tablet 월 $10·1,000 Anlas / Scroll 월 $15 / Opus 월 $25·10,000 Anlas, 1장당 약 10~20 Anlas). 지금 가격은 공식 사이트에서 확인하세요.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
     <div id="mainCensorView" style="display:none;">
       <section class="card">
         <div class="sec-head">
@@ -1199,10 +1678,18 @@
           <button type="button" class="mini-btn" id="backFromCensorBtn">← 조합기</button>
         </div>
         <div class="hint" style="margin-top:0; margin-bottom:10px;">뽑은 이미지를 올리고 손가락으로 가릴 부분만 문지르면 하얀 김(화이트 검열) 또는 모자이크를 입혀 원본 화질로 저장합니다.</div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button type="button" class="mini-btn primary" id="censorPickBtn" style="flex:1; padding:10px;">🖼️ 이미지 불러오기</button>
+        <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+          <button type="button" class="mini-btn primary" id="censorPickBtn" style="flex:1 1 130px; padding:10px;">🖼️ 이미지 불러오기</button>
+          <button type="button" class="mini-btn" id="censorGalleryPickBtn" style="flex:1 1 130px; padding:10px;">📁 캐릭터 폴더에서</button>
           <button type="button" class="mini-btn" id="censorUndoBtn" style="padding:10px 12px;" disabled>↩️ 되돌리기</button>
           <button type="button" class="mini-btn danger" id="censorResetBtn" style="padding:10px 12px;" disabled>🔄 원본</button>
+        </div>
+        <div id="censorGalleryPicker" style="display:none; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; background:rgba(255,255,255,0.02);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <select id="censorGalleryCharSel" class="nai-select" style="flex:1;"></select>
+            <button type="button" class="mini-btn" id="censorGalleryCloseBtn">닫기</button>
+          </div>
+          <div id="censorGalleryGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:6px; max-height:240px; overflow-y:auto;"></div>
         </div>
         <input type="file" id="censorFileInput" accept="image/*" style="display:none;">
         <div id="censorControls" style="display:none;">
@@ -1236,6 +1723,15 @@
             <canvas id="censorCanvas" style="display:block; width:100%; height:auto; touch-action:none; cursor:crosshair;"></canvas>
           </div>
           <button type="button" class="btn btn-primary" id="censorSaveBtn" style="width:100%;">💾 검열 이미지 저장 (PNG)</button>
+          <div style="border:1px solid var(--border); border-radius:10px; padding:10px; margin-top:10px; background:rgba(255,255,255,0.02);">
+            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">🖼️ 캐릭터 갤러리에 저장</div>
+            <select id="censorSaveCharSel" class="nai-select" style="width:100%; margin-bottom:8px;"></select>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="mini-btn primary" id="censorSaveNewBtn" style="flex:1 1 140px; padding:9px;">➕ 새 사진 저장 (원본 유지)</button>
+              <button type="button" class="mini-btn" id="censorSaveOverwriteBtn" style="flex:1 1 140px; padding:9px;" disabled>♻️ 기존 사진 덮어쓰기</button>
+            </div>
+            <div class="hint" id="censorSaveGalleryStatus" style="margin-top:6px;">캐릭터 폴더에서 불러온 사진이면 덮어쓰기도 선택할 수 있어요.</div>
+          </div>
         </div>
       </section>
     </div>
@@ -1291,8 +1787,9 @@
 </div>
 
 <div class="mobile-bar" id="mobileBar" style="display:none;">
-  <button class="btn btn-primary" id="copyPosMob">📋 긍정 프롬프트 복사</button>
-  <button class="btn btn-secondary" id="copyNegMob">🚫 네거티브</button>
+  <button class="btn btn-primary" id="copyPosMob" style="display:none;">📋 긍정 프롬프트 복사</button>
+  <button class="btn btn-primary" id="copyNaiBaseMob">🤖 NAI Base 복사</button>
+  <button class="btn btn-secondary" id="copyNegMob">🚫 NAI 네거티브</button>
 </div>
 
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -1308,6 +1805,8 @@
     <button type="button" class="work-item" data-view="censor" style="margin:0;"><span>🤍 하얀 김 · 모자이크 검열기</span></button>
     <button type="button" class="work-item" data-view="backup" style="margin:0;"><span>💾 데이터 백업 · 불러오기</span></button>
     <button type="button" class="work-item" data-view="idea" style="margin:0;"><span>🎨 캐릭터 커마</span></button>
+    <button type="button" class="work-item" data-view="basic" style="margin:0;"><span>🧍 기본 이미지 (PixAI)</span></button>
+    <button type="button" class="work-item" data-view="help" style="margin:0;"><span>📖 노벨AI 도움말</span></button>
   </div>
   <div style="border-top:1px solid var(--border); padding-top:12px;">
     <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">📚 작품 · 캐릭터 폴더</div>
@@ -1853,7 +2352,29 @@ let state = {
       const arr = JSON.parse(localStorage.getItem("pixai_effects") || "[]");
       return Array.isArray(arr) ? arr : [];
     } catch(e) { return []; }
-  })()
+  })(),
+  // v20: 노벨AI 개편 설정 (검열 토글 기본 OFF · 화풍·품질·네거티브 프리셋 · 작품명/시드/추가 태그)
+  censored: localStorage.getItem("pixai_censored") === "1",
+  naiStyle: localStorage.getItem("pixai_naiStyle") || "none",
+  naiNegPreset: localStorage.getItem("pixai_naiNegPreset") || "base",
+  naiQualityFront: localStorage.getItem("pixai_naiQualityFront") === "1",
+  naiQualityExtra: (() => {
+    try {
+      const arr = JSON.parse(localStorage.getItem("pixai_naiQualityExtra") || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch(e) { return []; }
+  })(),
+  naiWorkTag: localStorage.getItem("pixai_nai_workTag") || "",
+  naiExtra: localStorage.getItem("pixai_nai_extra") || "",
+  basicCharId: localStorage.getItem("pixai_basic_charId") || "",
+  basicGender: localStorage.getItem("pixai_basic_gender") || "female",
+  basicHairColor: localStorage.getItem("pixai_basic_hairColor") || "",
+  basicHairLength: localStorage.getItem("pixai_basic_hairLength") || "",
+  basicEyes: localStorage.getItem("pixai_basic_eyes") || "",
+  basicBody: localStorage.getItem("pixai_basic_body") || "",
+  basicExtra: localStorage.getItem("pixai_basic_extra") || "",
+  basicOutfitId: localStorage.getItem("pixai_basic_outfitId") || "default",
+  basicBgId: localStorage.getItem("pixai_basic_bgId") || "black"
 };
 
 const EFFECT_OPTS = [
@@ -2821,6 +3342,250 @@ function stripSafeModeLeaks(text) {
   }).join(", ");
 }
 
+/* ===== v18: 카메라 구도(SHOT_SIZES)별 의상·외모 태그 정리 + 네거티브 보강 =====
+   문제: 상반신·얼굴 구도를 골라도 의상에 가터벨트·스타킹·구두 태그가 남아 있으면,
+   모델이 그 옷을 그리려고 스스로 카메라를 뒤로 빼서(cowboy shot·full body) 줌아웃된 그림을 만든다.
+   해결: 구도에 보이지 않는 부위의 의상 태그를 미리 덜어내고, 반대편 구도 태그를 네거티브로 눌러 준다.
+   단, 동작(action)·효과(effect)가 직접 요구하는 부위·의상은 절대 건드리지 않는다. */
+const SHOT_TAG_REGIONS = [
+  ["footwear", /\b(shoes?|boots?|heels?|high heels?|stilettos?|pumps?|sandals?|sneakers?|loafers?|flats|slippers?|footwear|platform shoes?|geta|zouri|uwabaki|mary janes?|knee boots?|ankle boots?|thigh boots?)\b/],
+  ["socks", /\b(socks?|ankle socks?|kneehighs?|knee socks?|leg warmers?|tabi)\b/],
+  ["legwear", /\b(stockings?|thighhighs?|pantyhose|tights|fishnet( pantyhose)?|garters?|garter belt|garter straps?|leg garter)\b/],
+  ["lowerUnderwear", /\b(panties|panty|underwear|thong|g-string|lingerie|bikini bottom|swimwear bottom)\b/],
+  ["lower", /\b(skirts?|pants?|jeans|trousers|shorts|bloomers|leggings|yoga pants|hakama|miniskirt|pencil skirt|gym shorts|boxer shorts|bunny tail)\b/],
+  ["neckHead", /\b(necklace|choker|earrings?|hair ornament|x hair ornament|hairclip|hair clip|hairband|hair band|headband|headdress|hat|cap|beret|veil|glasses|sunglasses|ribbon|scarf|headphones|bunny ears|horns?|halo|tiara|crown|collar)\b/],
+  ["armAccessory", /\b(gloves?|wrist cuffs?|bracelet|armlet|sleeves?|detached sleeves|fingerless gloves)\b/],
+  ["onePiece", /\b(dress|gown|leotard|bunnysuit|playboy bunny|reverse bunny|swimsuit|swimwear|bikini|nightgown|negligee|pajamas|overall|jumpsuit|bodysuit)\b/],
+  ["upper", /\b(shirts?|blouse|sweater|jacket|coat|blazer|cardigan|hoodie|tank top|camisole|corset|apron|kimono|yukata|uniform|suit|tuxedo|vest|necktie|tie|bowtie|sarashi|towel|sportswear|athletic wear|sleepwear|slip|frills?|lace trim|spaghetti straps|strapless|sleeveless|off-shoulder)\b/]
+];
+
+// 구도별로 덜어낼 의상 분류와, 넣을 네거티브 구도 태그
+const SHOT_OUTFIT_RULES = {
+  auto: { strip: [], neg: [] },
+  full: { strip: [], neg: ["close-up", "portrait", "cropped"] },
+  cowboy: {
+    strip: ["socks", "footwear"],
+    neg: ["full body", "feet", "shoes", "boots"]
+  },
+  upper: {
+    strip: ["lower", "lowerUnderwear", "legwear", "socks", "footwear"],
+    neg: ["cowboy shot", "full body", "lower body", "thighs", "legs", "feet"]
+  },
+  face: {
+    // v19: 상의·코트·원피스 상단을 남겨 어깨·목선이 맨살처럼 나오는 것을 막는다(하체·스타킹·신발만 제외)
+    strip: ["lower", "lowerUnderwear", "legwear", "socks", "footwear"],
+    neg: ["upper body", "cowboy shot", "full body", "lower body", "thighs", "legs", "feet"]
+  },
+  breast_focus: {
+    strip: ["lower", "lowerUnderwear", "legwear", "socks", "footwear"],
+    neg: ["portrait", "face focus", "cowboy shot", "full body", "lower body", "thighs", "legs", "feet"]
+  },
+  armpit_focus: {
+    strip: ["lower", "lowerUnderwear", "legwear", "socks", "footwear"],
+    neg: ["portrait", "face focus", "cowboy shot", "full body", "lower body", "thighs", "legs", "feet"]
+  },
+  ass_focus: {
+    strip: ["upper", "armAccessory", "neckHead", "footwear"],
+    neg: ["portrait", "face focus", "full body", "upper body"]
+  },
+  foot_focus: {
+    strip: ["onePiece", "upper", "armAccessory", "neckHead", "legwear", "socks", "footwear"],
+    neg: ["portrait", "face focus", "upper body", "full body"]
+  }
+};
+
+// v19: 클로즈업 계열 구도에서는 동작 태그에 박힌 'standing'도 덜어낸다
+//      (upper·cowboy·full·auto는 서 있는 구도가 정상이므로 유지)
+const SHOT_STANDING_STRIP = { face: true, breast_focus: true, armpit_focus: true, ass_focus: true, foot_focus: true };
+
+// 네거티브가 동작·효과가 요구하는 부위를 죽이면 안 된다(예: 풋잡 + 'feet' 네거티브)
+const SHOT_NEG_CONFLICTS = {
+  "feet": /feet|foot|soles|toes/,
+  "shoes": /shoes|boots|footwear|soles/,
+  "boots": /shoes|boots|footwear|soles/,
+  "legs": /\blegs?\b|thighs|knees|skirt|panties|pants pull|pulling down pants/,
+  "thighs": /thighs|\blegs?\b|skirt|panties/,
+  "lower body": /crotch|pussy|vagina|penis|\bass\b|anus|between legs|legs spread|spread legs|penetration|doggystyle|on all fours|feet|soles|fingering|insertion|\bsex\b|straddling|skirt|panties|pants pull|pulling down pants|clothing aside|masturbat/,
+  "upper body": /armpits?|chest|breasts?|shoulders?|paizuri|titfuck|arms up|arm up|bra visible|revealing bra|clothes pull/,
+  "full body": /full body/,
+  "close-up": /close-up/,
+  "portrait": /portrait/,
+  "cropped": /cropped/,
+  "face focus": /face focus/,
+  "cowboy shot": /cowboy shot|cowgirl shot/
+};
+
+// 얼굴·상반신 구도에서는 하체 전용 외모 묘사도 덜어낸다(보이지 않는 부위가 줌아웃을 부르는 것 방지)
+// v19: wide hips는 상반신·가슴·겨드랑이 구도에서 체형 실루엣 유지용으로 남기고,
+//      thick thighs는 그 태그를 실제로 누르는 'thighs' 네거티브가 들어갈 때만 덜어낸다.
+const SHOT_HIDE_LOWER_APPEARANCE = { face: true, upper: true, breast_focus: true, armpit_focus: true };
+const SHOT_APPEARANCE_KEEP_HIPS = { upper: true, breast_focus: true, armpit_focus: true };
+const SHOT_APPEARANCE_LOWER = /\b(thick thighs|wide hips|thighs|hips|thick calves|long legs|legs|feet|toes)\b/;
+const SHOT_APPEARANCE_WIDE_HIPS = /\bwide hips\b/;
+// 외모 태그별로 그 태그를 누르는 네거티브. 네거티브가 실제로 없으면 외모 묘사도 그대로 둔다.
+const SHOT_APPEARANCE_NEG_MAP = [
+  { re: /\b(thighs?|thick thighs)\b/, neg: "thighs" },
+  { re: /\b(calves?|thick calves|legs?|long legs)\b/, neg: "legs" },
+  { re: /\b(feet|foot|toes)\b/, neg: "feet" },
+  { re: /\bhips?\b/, neg: "lower body" }
+];
+
+function shotTagCore(tag) {
+  let t = String(tag || "").trim();
+  t = t.replace(/^\((.*):[\d.]+\)$/, "$1").trim(); // (tag:1.2) 가중치 표기 제거
+  return t.toLowerCase();
+}
+
+function shotTagRegion(tag) {
+  const core = shotTagCore(tag);
+  for (let i = 0; i < SHOT_TAG_REGIONS.length; i++) {
+    if (SHOT_TAG_REGIONS[i][1].test(core)) return SHOT_TAG_REGIONS[i][0];
+  }
+  return "other";
+}
+
+// v19: 의상·외모 문구를 태그 단위로 나눌 때 캐릭터 구분자(" / ", ", and ")도 함께 끊는다.
+// 다인 구도(2인·백합·쓰리썸·도미넌트)에서 서브 캐릭터 의상이 구분자에 묶여 필터를 빠져나가는 것을 막는다.
+function shotSplitTags(text) {
+  // v21: 괄호 안의 쉼표에서는 끊지 않는다 — "dominant (a, b), submissive (c, d)"의 괄호가 깨지지 않게(짝이 맞는 괄호만 묶음으로 본다)
+  const s = String(text || "");
+  const paired = {};
+  const stack = [];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === "(") stack.push(i);
+    else if (ch === ")" && stack.length) paired[stack.pop()] = true;
+  }
+  const out = [];
+  let cur = "";
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === "(" && paired[i]) depth++;
+    else if (ch === ")" && depth > 0) depth--;
+    const slash = ch === "/" && /\s/.test(s.charAt(i - 1)) && /\s/.test(s.charAt(i + 1));
+    if (depth === 0 && (ch === "," || slash)) { out.push(cur); cur = ""; continue; }
+    cur += ch;
+  }
+  out.push(cur);
+  return out.map(t => t.trim().replace(/^and\s+/i, "").trim()).filter(Boolean);
+}
+
+function shotGuardText(actionTag, effectPart) {
+  return [actionTag, effectPart].filter(Boolean).join(", ").toLowerCase();
+}
+
+// 동작·효과 문구가 직접 말한 의상 분류는 지우지 않는다(예: 치마 들추기 → 치마 유지)
+function shotProtectedRegions(text) {
+  const p = {};
+  if (/panties|underwear/.test(text)) p.lowerUnderwear = true;
+  if (/skirt|pants|shorts/.test(text)) p.lower = true;
+  if (/shoes|boots|footwear/.test(text)) p.footwear = true;
+  if (/stockings|thighhighs|garter|pantyhose/.test(text)) p.legwear = true;
+  if (/\bsocks?\b|kneehighs/.test(text)) p.socks = true;
+  return p;
+}
+
+function shotTagNamedInAction(core, guardText) {
+  const words = core.split(/[^a-z0-9-]+/).filter(w => w.length >= 4 && ["with", "trim", "style", "color", "front", "back", "open", "long", "short", "white", "black", "red", "blue", "lace", "high", "low", "dark", "light"].indexOf(w) < 0);
+  return words.some(w => guardText.indexOf(w) >= 0);
+}
+
+function filterOutfitByShot(outfitText, shotId, actionTag, effectPart) {
+  if (!outfitText) return "";
+  const rule = SHOT_OUTFIT_RULES[shotId];
+  if (!rule || !rule.strip || !rule.strip.length) return outfitText;
+  const strip = {};
+  rule.strip.forEach(r => { strip[r] = true; });
+  const guardText = shotGuardText(actionTag, effectPart);
+  const protectedRegions = shotProtectedRegions(guardText);
+  const kept = [];
+  shotSplitTags(outfitText).forEach(tag => {
+    if (!tag) return;
+    const region = shotTagRegion(tag);
+    if (!strip[region]) { kept.push(tag); return; }
+    if (protectedRegions[region]) { kept.push(tag); return; }
+    if (guardText && shotTagNamedInAction(shotTagCore(tag), guardText)) { kept.push(tag); return; }
+    // 보이지 않는 부위의 의상 → 제외
+  });
+  return kept.join(", ");
+}
+
+// v19: 캐릭터별 의상·외모 배열(메인 + 서브)을 각각 같은 규칙으로 거른 뒤 이어 붙인다.
+//      buildPrompt는 합본 문구를 태그 단위로 거르므로 결과는 같고(구분자 " / ", ", and "도 끊음),
+//      다인 구도의 서브 캐릭터 의상만 따로 검사·검수할 때도 이 함수를 쓴다.
+function filterOutfitsByShot(outfitTexts, shotId, actionTag, effectPart) {
+  return (outfitTexts || []).map(t => filterOutfitByShot(t, shotId, actionTag, effectPart))
+    .filter(Boolean).join(", ");
+}
+
+function filterAppearancesByShot(appearanceTexts, shotId, negTags) {
+  return (appearanceTexts || []).map(t => filterAppearanceByShot(t, shotId, negTags))
+    .filter(Boolean).join(", ");
+}
+
+function filterAppearanceByShot(appearanceText, shotId, negTags) {
+  if (!appearanceText || !SHOT_HIDE_LOWER_APPEARANCE[shotId]) return appearanceText;
+  const negs = {};
+  (negTags || []).forEach(t => { negs[String(t || "").toLowerCase()] = true; });
+  const keep = (t) => {
+    const core = shotTagCore(t);
+    if (!SHOT_APPEARANCE_LOWER.test(core)) return true;
+    // v19: 상반신·가슴·겨드랑이 구도는 캐릭터 고유 체형(wide hips)을 유지한다
+    if (SHOT_APPEARANCE_WIDE_HIPS.test(core) && SHOT_APPEARANCE_KEEP_HIPS[shotId]) return true;
+    for (let i = 0; i < SHOT_APPEARANCE_NEG_MAP.length; i++) {
+      const map = SHOT_APPEARANCE_NEG_MAP[i];
+      // 누르는 네거티브가 들어가면 제외, 빠졌으면(앉기·무릎 동작 등) 유지
+      if (map.re.test(core)) return !negs[map.neg];
+    }
+    return true;
+  };
+  // v21: "dominant (a, b), submissive (c, d)"처럼 라벨+괄호로 묶인 외모는 괄호 안만 따로 거르고 괄호는 그대로 둔다
+  const walk = (text) => shotSplitTags(text).map(t => {
+    const g = t.match(/^([^()]+?)\s*\(([\s\S]*)\)$/);
+    if (g) {
+      const inner = walk(g[2]);
+      return inner ? g[1] + " (" + inner + ")" : "";
+    }
+    return keep(t) ? t : "";
+  }).filter(Boolean).join(", ");
+  return walk(appearanceText);
+}
+
+// v19: 앉기·무릎 꿇기·눕기 자세는 허벅지·무릎 경계가 화면에 남으므로,
+//      상반신 계열 구도(upper·breast_focus·armpit_focus)에서는 thighs·legs·lower body 네거티브를 자동으로 뺀다.
+//      cowboy shot·full body·feet 등 구도 유지용 네거티브는 그대로 둔다.
+const SHOT_POSTURE_RE = /\b(sitting|seiza|wariza|kneeling|crouching|squatting|lying|laying|on bed|in bed|straddling|on all fours|all fours|indian style|crossed legs|on back|on stomach|on side)\b/;
+const SHOT_POSTURE_SOFTEN_SHOTS = { upper: true, breast_focus: true, armpit_focus: true };
+const SHOT_POSTURE_SOFTEN_NEGS = ["thighs", "legs", "lower body"];
+
+function shotPostureSoftensNeg(shotId, guardText) {
+  if (!SHOT_POSTURE_SOFTEN_SHOTS[shotId]) return false;
+  return SHOT_POSTURE_RE.test(String(guardText || "").toLowerCase());
+}
+
+function shotNegativeTags(shotId, actionTag, effectPart) {
+  const rule = SHOT_OUTFIT_RULES[shotId];
+  if (!rule || !rule.neg || !rule.neg.length) return [];
+  const guardText = shotGuardText(actionTag, effectPart);
+  const postureSoft = shotPostureSoftensNeg(shotId, guardText);
+  return rule.neg.filter(tag => {
+    if (postureSoft && SHOT_POSTURE_SOFTEN_NEGS.indexOf(tag) >= 0) return false;
+    const re = SHOT_NEG_CONFLICTS[tag];
+    return !(re && re.test(guardText));
+  });
+}
+
+function shotFramingFor(shotId, outfitText, appearanceText, actionTag, effectPart) {
+  // 네거티브를 먼저 확정해야 외모 태그(thick thighs 등)를 "실제로 눌리는지"로 판단할 수 있다
+  const neg = shotNegativeTags(shotId, actionTag, effectPart);
+  return {
+    outfit: filterOutfitByShot(outfitText, shotId, actionTag, effectPart),
+    appearance: filterAppearanceByShot(appearanceText, shotId, neg),
+    neg: neg
+  };
+}
+
 function buildPrompt() {
   const curAction = getCurrentAction();
   const selectedActions = state.multiAction
@@ -2854,7 +3619,8 @@ function buildPrompt() {
     const domD = getSavedCharData(state.domActor) || {};
     const subD = getSavedCharData(state.subActor) || {};
     if (domYuri) {
-      appearance = `dominant (${domD.appearance || ""}), and submissive (${subD.appearance || ""})`;
+      // v19: 서브 캐릭터(상대 여성) 외모·의상도 같은 구도 필터를 거칠 수 있도록 캐릭터별로 이어 붙인다
+      appearance = `dominant (${domD.appearance || ""}), submissive (${subD.appearance || ""})`;
       outfitRaw = [domD.outfit, subD.outfit].filter(Boolean).join(", ");
     } else {
       const girlD = domMale ? subD : domD;
@@ -2867,7 +3633,8 @@ function buildPrompt() {
       outfitRaw = outfitRaw || fb.outfit || "";
     }
   } else if (isMultiChar) {
-    appearance = state.charIds.map(id => getSavedCharData(id).appearance).filter(Boolean).join(", and ");
+    // v19: 2인·백합·쓰리썸도 캐릭터별 의상·외모를 모두 담고(서브 캐릭터 누락 방지) 태그 단위로 같이 거른다
+    appearance = state.charIds.map(id => getSavedCharData(id).appearance).filter(Boolean).join(", ");
     outfitRaw = state.charIds.map(id => getSavedCharData(id).outfit).filter(Boolean).join(", ");
   } else if (isYuriCat || (isTsCat && !isMmf)) {
     // 1명만 선택된 백합·쓰리썸: 샬럿+엘리를 하드코딩하지 않고, 고른 캐릭터의 외모·의상을 그대로 쓴다
@@ -2896,10 +3663,16 @@ function buildPrompt() {
   selectedActions.forEach(a => {
     if (a.neg) negExtra.push(a.neg);
   });
-  if (!isMultiChar && !isYuriCat && state.charIds[0] === "stepsister") {
+  // v20: 도미넌트 상쇄 버그 수정 — 엘리 전용 네거티브(huge breasts 등)는
+  //      긍정 프롬프트의 주인공이 실제로 엘리일 때만 넣는다. 주체가 샬럿인 도미넌트 작품에서
+  //      1번 캐릭터가 엘리라는 이유만으로 huge breasts를 누르면 샬럿 외모의 huge breasts와 상쇄된다.
+  //      (도미넌트 백합은 여자 둘이므로 대상이 아니라 건너뛰고, 남자 주체면 대상이 엘리일 때만 적용)
+  const soloSubjectId = isDomCat
+    ? (domMale ? state.subActor : (domYuri ? "" : state.domActor))
+    : (state.charIds[0] || "");
+  if (!isMultiChar && !isYuriCat && !domYuri && soloSubjectId === "stepsister") {
     negExtra.push("huge breasts, large breasts, two-tone hair, gradient hair, yellowish green hair, colored hair tips, pink tips, multicolored hair, stretched hair, flipped hair");
-  }
-  const curOutfitObj = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
+  }  const curOutfitObj = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
   if (curOutfitObj.id !== "default" && curOutfitObj.tags) {
     outfitRaw = curOutfitObj.tags;
   }
@@ -3037,12 +3810,16 @@ function buildPrompt() {
 
   if (shotObj.id !== "auto") {
     const SHOT_OVERRIDE = new Set([
-      "full body", "cowboy shot", "upper body", "medium shot", "lower body",
+      "full body", "cowboy shot", "cowgirl shot", "upper body", "medium shot", "lower body",
       "close-up", "extreme close-up", "portrait", "face focus", "crotch focus"
     ]);
     actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !SHOT_OVERRIDE.has(t)).join(", ");
     if (exprTags) {
       exprTags = exprTags.split(",").map(t => t.trim()).filter(t => t && !SHOT_OVERRIDE.has(t)).join(", ");
+    }
+    // v19: 클로즈업 계열 구도는 동작에 박힌 'standing'까지 덜어내야 전신·서 있는 구도로 줌아웃되지 않는다
+    if (SHOT_STANDING_STRIP[shotObj.id]) {
+      actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && t !== "standing").join(", ");
     }
   }
   if (angleObj.id !== "auto") {
@@ -3068,6 +3845,12 @@ function buildPrompt() {
   const activeEffects = EFFECT_OPTS.filter(item => state.effects.includes(item.id));
   const effectPart = activeEffects.map(item => item.tags).filter(Boolean).join(", ");
   activeEffects.forEach(item => { if (item.negTags) negExtra.push(item.negTags); });
+
+  // v18: 고른 카메라 구도에 맞춰 의상·외모 태그를 정리하고, 엉뚱한 구도 태그는 네거티브로 눌러 준다
+  const shotFraming = shotFramingFor(shotObj.id, outfitPart, appearance, actionTag, effectPart);
+  outfitPart = shotFraming.outfit;
+  appearance = shotFraming.appearance;
+  negExtra = negExtra.concat(shotFraming.neg);
 
   // 중요도 순서대로 조립:
   // 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
@@ -3100,9 +3883,29 @@ function buildPrompt() {
   }
 
   const outText = dedupeTagList(parts);
-  document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(outText) : outText;
+  // v20: 자동 검열 넣기 — 켜져 있으면 긍정 프롬프트에 검열 태그를 붙인다(기본 OFF)
+  const withCensor = state.censored ? dedupeTagList([outText, "censored, mosaic censoring"]) : outText;
+  document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(withCensor) : withCensor;
   if (state.safeMode) negExtra.push("nsfw, nude, nipples, pussy, penis, sex");
-  document.getElementById("negOut").value = dedupeTagList([BASE_NEG, ...negExtra]);
+  const negText = dedupeTagList([BASE_NEG, ...negExtra]);
+  document.getElementById("negOut").value = state.censored ? stripCensorConflict(negText) : negText;
+
+  // v20: 같은 조립 재료를 노벨AI 출력(Base/캐릭터별/네거티브)에서도 쓴다
+  try {
+    NAI_LAST = naiSnapshot({
+      person: personTag,
+      appearance: appearance,
+      outfit: outfitPart,
+      action: actionTag,
+      expr: exprTags,
+      effect: effectPart,
+      camera: cameraPart,
+      bg: bg,
+      negExtra: negExtra,
+      shotId: shotObj.id
+    });
+    renderNovelAiOutput();
+  } catch (e) {}
   autoGrowAll();
 }
 
@@ -3542,11 +4345,12 @@ document.getElementById("optHeadBack").onchange = (e) => {
     selectAndCopy("posOut", this);
   };
 });
-["copyNegDesk", "copyNegMob"].forEach(id => {
-  document.getElementById(id).onclick = function() {
-    selectAndCopy("negOut", this);
-  };
-});
+document.getElementById("copyNegDesk").onclick = function() {
+  selectAndCopy("negOut", this);
+};
+document.getElementById("copyNegMob").onclick = function() {
+  selectAndCopy("naiNegOut", this);
+};
 
 function renderMaleTypeSeg() {
   document.querySelectorAll("#maleTypeSeg button").forEach(btn => {
@@ -3700,9 +4504,9 @@ function applySafeModeUI() {
    - 사진은 IndexedDB(pixai_gallery_db/photos)에 Blob으로 저장
    - 캐릭터별 기본(대표) 이미지는 localStorage pixai_char_thumbs { charId: photoId }
    ========================================================= */
-const APP_VIEWS = ["home", "studio", "idea", "gallery", "censor", "backup"];
-const APP_VIEW_ALIASES = { main: "studio", customizer: "idea", censorView: "censor", backupView: "backup" };
-const APP_VIEW_IDS = { home: "homeView", studio: "mainStudioView", idea: "mainIdeaView", gallery: "galleryView", censor: "mainCensorView", backup: "mainBackupView" };
+const APP_VIEWS = ["home", "studio", "idea", "basic", "gallery", "censor", "backup", "help"];
+const APP_VIEW_ALIASES = { main: "studio", customizer: "idea", censorView: "censor", backupView: "backup", basicImage: "basic", basicimage: "basic" };
+const APP_VIEW_IDS = { home: "homeView", studio: "mainStudioView", idea: "mainIdeaView", basic: "mainBasicView", gallery: "galleryView", censor: "mainCensorView", backup: "mainBackupView", help: "mainHelpView" };
 let appCurrentView = "home";
 
 function setAppView(viewName, options) {
@@ -3761,6 +4565,9 @@ function setAppView(viewName, options) {
 
   if (target === "home") refreshHomeSummary();
   if (target === "gallery") renderGallery();
+  // v20: 기본 이미지 탭은 들어올 때마다·조합기로 돌아올 때마다 다시 조립한다
+  if (target === "basic") { try { renderBasicTab(); } catch (e) {} }
+  if (target === "studio") { try { renderNovelAiOutput(); } catch (e) {} }
 
   // v16: 숨겨진 동안 측정하지 못한 textarea 높이를 화면 전환 뒤 다시 맞춘다
   if (typeof autoGrowAll === "function") {
@@ -4416,6 +5223,9 @@ function galleryDeletePhoto(charId, photoId) {
 document.querySelectorAll("#homeMenuMain [data-home-view]").forEach(btn => {
   btn.onclick = () => setAppView(btn.dataset.homeView);
 });
+document.querySelectorAll("#homeView [data-home-view]").forEach(btn => {
+  btn.onclick = () => setAppView(btn.dataset.homeView);
+});
 
 const homeDrawerBtn = document.getElementById("homeOpenWorkDrawerBtn");
 if (homeDrawerBtn) homeDrawerBtn.onclick = () => openWorkDrawer();
@@ -4523,6 +5333,1639 @@ if (safeModeBtnEl) {
     buildPrompt();
   };
 }
+
+/* =====================================================================
+   v20 — 노벨AI(V4 / V4.5 / V5) 중심 개편
+   ---------------------------------------------------------------------
+   · 같은 조립 재료로 PixAI 문법 결과(posOut/negOut)와 노벨AI 문법 결과
+     (Base / Character 1·2·3 / 네거티브)를 함께 만든다.
+   · (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞에 공백 1칸)
+   · 언더스코어 제거 + 소문자화(표정 이모티콘 ^_^ · >_< · @_@ 는 그대로)
+   · <lora:...> · PixAI 전용 트리거 제거
+   · 네거티브에서 nsfw 무조건 제외, 화풍 프리셋 선택 시 sketch 자동 제거
+   · 자동 검열 토글(기본 OFF), 2인 이상 Base/캐릭터 분리 + 개별 복사
+   ===================================================================== */
+
+/* ---------- 1. 데이터: 화풍 · 품질 · 네거티브 · 태그 사전 ---------- */
+
+const NAI_STYLE_PRESETS = [
+  { id: "watercolor", name: "수채", tags: "traditional media, 2::watercolor (medium)::", quality: "masterpiece, best quality, high resolution, absurdres, very aesthetic", negExtra: "" },
+  { id: "colored_pencil", name: "색연필", tags: "traditional media, 2::colored pencil (medium)::", quality: "masterpiece, best quality, high resolution, absurdres, very aesthetic", negExtra: "" },
+  { id: "ink", name: "잉크", tags: "traditional media, 2::ink (medium)::", quality: "masterpiece, best quality, absurdres, high resolution, very aesthetic", negExtra: "" },
+  { id: "marker", name: "마커", tags: "traditional media, 2::marker (medium)::", quality: "masterpiece, best quality, very aesthetic, high resolution, absurdres", negExtra: "" },
+  { id: "pen", name: "펜", tags: "traditional media, 2::pen (medium)::", quality: "masterpiece, best quality, very aesthetic, high resolution, absurdres", negExtra: "" },
+  { id: "pastel", name: "파스텔", tags: "traditional media, 2::pastel (medium)::", quality: "masterpiece, best quality, very aesthetic", negExtra: "" },
+  { id: "monochrome", name: "모노크로", tags: "5::monochrome, grayscale, black and white, greyscale, no color::", quality: "masterpiece, best quality, very aesthetic, high resolution, absurdres", negExtra: "color, colorful, vibrant colors, colored illustration" }
+];
+
+const NAI_QUALITY_BASIC = ["masterpiece", "best quality", "very aesthetic"];
+const NAI_QUALITY_OPTS = [
+  "amazing quality", "absurdres", "official art", "game cg", "official wallpaper",
+  "novel illustration", "ultra-detailed", "high resolution", "high detail",
+  "very detailed", "finely detailed facial features", "sharp focus", "no text"
+];
+
+const NAI_NEG_BASE = "worst quality, bad quality, displeasing, lowres, bad anatomy, bad hands, bad feet, extra arms, extra digits, fewer digits, extra legs, missing, mismatched, twisted torso, 3d, blurry, chromatic aberration, abstract, duplicate, clone, fusion, comparison, speech, text, font, ui, glitch, noise, unfinished, artistic error, scan, cropped, third-party edit, jpeg artifacts, logo, sign, signature, watermark, username, name, notice, disfigured, mutation, guro";
+const NAI_NEG_STRONG = NAI_NEG_BASE + ", very displeasing, long body, monochrome, doujinshi, sketch, jaggy lines, graffiti, retro artstyle, old, ugly, fat, obese, chibi, mascot, parody, meme, historical, futanari, tentacles, scar, skeleton, skull, vomit, suicide, death, dirty";
+const NAI_NEG_BRIEF = "worst quality, bad quality, displeasing, lowres, {bad}, extra, fewer, missing, mismatched, twisted, 3d, blurry, duplicate, clone, fusion, comparison, speech, text, glitch, unfinished, artistic error, scan, cropped, third-party edit, jpeg artifacts, logo, signature, watermark, username, name, notice, guro";
+const NAI_NEG_BLOG = "lowres, low quality, blurry, jpeg artifacts, grainy, bad anatomy, bad proportions, inaccurate limbs, missing limbs, extra limbs, mutated limbs, extra legs, extra arms, bad hands, mutated hand, mutated fingers, fused fingers, mutated digits, missing fingers, extra digits, few digit, monochrome, grayscale, watermark, text, logo";
+
+// 모든 세트에서 nsfw는 뺀 상태다(출력 단계에서도 한 번 더 거른다)
+const NAI_NEG_PRESETS = [
+  { id: "base", name: "기본(필수)", tags: NAI_NEG_BASE },
+  { id: "strong", name: "강화", tags: NAI_NEG_STRONG },
+  { id: "brief", name: "간략", tags: NAI_NEG_BRIEF },
+  { id: "blog", name: "블로그 세트", tags: NAI_NEG_BLOG },
+  { id: "heavy", name: "Heavy", tags: "lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, unfinished, displeasing, chromatic aberration, signature, extra digits, artistic error, username, scan, abstract" },
+  { id: "light", name: "Light", tags: "lowres, jpeg artifacts, worst quality, watermark, blurry, very displeasing" },
+  { id: "human", name: "Human Focus", tags: "lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, unfinished, displeasing, chromatic aberration, signature, extra digits, artistic error, username, scan, abstract, bad anatomy, bad hands, @_@, mismatched pupils, heart-shaped pupils, glowing eyes" }
+];
+
+// 태그 사전 — 고르면 "추가 태그" 칸에 그대로 들어가고 Base 품질 태그 앞에 붙는다
+const NAI_TAG_CATS = [
+  {
+    name: "추천 기본문",
+    items: [
+      { name: "인물 + 배경", tags: "{1girl}, {solo}, dynamic angle, {dynamic hair}, {{dynamic pose}}, beautiful detailed hands, illustration, {{beautiful detailed sky}}, {{beautiful-detailed eyes}}, {{cinematic light}}, ultra detailed, {{disheveled hair}}" },
+      { name: "배경용", tags: "{extremely detailed CG unity 8k wallpaper}, only background, {{ultra-detailed}}, {best illustration}, {best shadow}, {{an extremely delicate and beautiful}}, dynamic angle, glow white particles, {{cinematic light}}" }
+    ]
+  },
+  {
+    name: "테마 · 도구",
+    items: [
+      { name: "흑백 손그림", tags: "brush paint, sketch, monochrome" },
+      { name: "레트로 + 스케치", tags: "1990s, 2000s, retro, sketch, monochrome" },
+      { name: "색연필 + 파스텔", tags: "pastel, color pencil, sketch" },
+      { name: "수채화", tags: "watercolor (medium), watercolor effect" }
+    ]
+  },
+  {
+    name: "테마 · 세계관",
+    items: [
+      { name: "중세 + 판타지", tags: "medieval, fantasy" },
+      { name: "미래 + 사이버펑크", tags: "science fiction, cyberpunk" },
+      { name: "스팀펑크", tags: "steampunk" },
+      { name: "포스트 아포칼립스", tags: "post-apocalypse" }
+    ]
+  },
+  {
+    name: "테마 · 화풍",
+    items: [
+      { name: "니혼화", tags: "nihonga" },
+      { name: "아르데코", tags: "art deco" },
+      { name: "아르누보", tags: "art nouveau" },
+      { name: "낭만주의", tags: "romanticism" },
+      { name: "르네상스", tags: "renaissance" },
+      { name: "바로크", tags: "baroque" },
+      { name: "로코코", tags: "rococo" },
+      { name: "플레임 페인터", tags: "flame painter" },
+      { name: "인상주의", tags: "impressionism" },
+      { name: "미니멀리즘", tags: "minimalism" },
+      { name: "초현실", tags: "surreal" }
+    ]
+  },
+  {
+    name: "시점 · 구도",
+    items: [
+      { name: "여러 시점", tags: "multiple views, multiple sketch, multiple pose" },
+      { name: "허벅지 위 + 응시", tags: "cowboy shot, facing viewer, looking at viewer" },
+      { name: "얼굴만 · 상반신", tags: "face only, portrait, face through shoulders, upper body, face through torso" },
+      { name: "기울어진 구도", tags: "dutch angle" }
+    ]
+  },
+  {
+    name: "배경",
+    items: [
+      { name: "실내", tags: "indoors, living room, bedroom" },
+      { name: "실외", tags: "outdoors, city, town, park" },
+      { name: "장소 자동 (V4.5)", tags: "location" },
+      { name: "바다", tags: "ocean, sea, deep sea" },
+      { name: "하늘", tags: "sky, night, sunset, cloudy sky, raining, snowing" },
+      { name: "구름", tags: "cirrus fibratus, altocumulus, cumulonimbus, cumulus, contrail, stratus, fog, nimbostratus, noctilucent cloud, undulatus asperatus" },
+      { name: "배경색", tags: "(color) background" },
+      { name: "단색 · 어두운 배경", tags: "simple background, dark background, dark" }
+    ]
+  },
+  {
+    name: "캐릭터",
+    items: [
+      { name: "남자", tags: "1boy, bishounen" },
+      { name: "여자", tags: "1girl, bishojo" },
+      { name: "체격", tags: "mature female, muscular male, skinny" },
+      { name: "인외", tags: "furry, monster, mecha musume, robot, colored skin" }
+    ]
+  },
+  {
+    name: "자세 (추가)",
+    items: [
+      { name: "다이내믹 포즈", tags: "dynamic pose" },
+      { name: "격투 자세", tags: "fighting stance" },
+      { name: "옆으로 눕기", tags: "on side lying" },
+      { name: "스푸닝", tags: "spooning position" }
+    ]
+  },
+  {
+    name: "작화 스타일",
+    items: [
+      { name: "리얼", tags: "realistic" },
+      { name: "웹툰 · 한국 일러스트", tags: "webtoon, korea illust" },
+      { name: "노벨 일러스트 · 게임 CG", tags: "novel illustration, octane render, game cg, anime screencap" },
+      { name: "카툰네트워크 · 디즈니", tags: "cartoonnetwork, disney" },
+      { name: "앤디 워홀", tags: "andy warhol" }
+    ]
+  },
+  {
+    name: "특수 문법",
+    items: [
+      { name: "연도 그림체", tags: "year 2002" },
+      { name: "공식 복장 제외", tags: "alternate costume" },
+      { name: "태그 섞기 (V3 전용)", tags: "1girl|1boy" },
+      { name: "성인물 데이터 활성화", tags: "nsfw" }
+    ]
+  }
+];
+
+/* ---------- 2. 문법 변환 엔진 ---------- */
+
+// 표정 이모티콘(^_^ · >_< · @_@ · T_T)은 언더스코어를 지우지 않는다
+function naiIsEmoticon(tag) {
+  const s = String(tag || "").trim();
+  if (!s || /\s/.test(s) || s.indexOf("_") < 0) return false;
+  const letters = s.replace(/[^a-zA-Z]/g, "");
+  return s.length <= 5 && letters.length <= 2;
+}
+
+function naiNormalizeTag(tag) {
+  const s = String(tag || "").trim();
+  if (!s) return "";
+  if (naiIsEmoticon(s)) return s;
+  return s.replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+// 콤마로 끊되 N::...:: 그룹 · { } · [ ] 안의 콤마는 보존
+function naiSplitTags(text) {
+  const s = String(text || "");
+  const out = [];
+  let buf = "";
+  let group = false;
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charAt(i);
+    if (c === ":" && s.charAt(i + 1) === ":") { group = !group; buf += "::"; i++; continue; }
+    if (!group) {
+      if (c === "{" || c === "[" || c === "(") depth++;
+      else if ((c === "}" || c === "]" || c === ")") && depth > 0) depth--;
+      else if (c === "," && depth === 0) { out.push(buf); buf = ""; continue; }
+    }
+    buf += c;
+  }
+  if (buf.trim()) out.push(buf);
+  return out.map(t => t.trim()).filter(Boolean);
+}
+
+// 가중치 표기를 뗀 비교용 핵심 태그
+function naiCoreOf(tag) {
+  return String(tag || "")
+    .replace(/^(-?[\d.]+)\s*::\s*/, "")
+    .replace(/\s*::$/, "")
+    .replace(/^[{[]+/, "")
+    .replace(/[}\]]+$/, "")
+    .trim()
+    .toLowerCase();
+}
+
+// 숫자 강조 가중치 — 닫는 :: 앞 공백 1칸(year 2002:: 같은 오동작 방지)
+function naiWeighted(w, inner) {
+  const body = String(inner || "").trim();
+  if (!body) return "";
+  return String(w) + "::" + body + " ::";
+}
+
+function naiInnerTags(text) {
+  return naiSplitTags(text).map(s => (naiIsEmoticon(s) ? s : naiNormalizeTag(s))).filter(Boolean).join(", ");
+}
+
+function naiTagText(tag) {
+  let t = String(tag || "").trim();
+  if (!t) return "";
+  if (/<lora:|<\/lora>|<lyco:|<hypernet:|<embedding:|<ti:/i.test(t)) return "";
+  let m = t.match(/^(-?[\d.]+)\s*::\s*([\s\S]*?)\s*::$/);
+  if (m) {
+    const inner = naiInnerTags(m[2]);
+    return inner ? naiWeighted(m[1], inner) : "";
+  }
+  m = t.match(/^\(([\s\S]*):([\d.]+)\)$/);
+  if (m) {
+    const raw = m[1].trim();
+    if (naiIsEmoticon(raw)) return raw;
+    const inner = naiInnerTags(raw);
+    return inner ? naiWeighted(m[2], inner) : "";
+  }
+  if (/^\{[\s\S]*\}$/.test(t) || /^\[[\s\S]*\]$/.test(t)) {
+    const open = t.charAt(0);
+    const close = t.charAt(t.length - 1);
+    const inner = naiInnerTags(t.slice(1, -1));
+    return inner ? open + inner + close : "";
+  }
+  return naiInnerTags(t);
+}
+
+function naiConvertText(text) {
+  const seen = new Set();
+  const out = [];
+  naiSplitTags(text).forEach(raw => {
+    const converted = naiTagText(raw);
+    if (!converted) return;
+    naiSplitTags(converted).forEach(part => {
+      const p = part.trim();
+      if (!p) return;
+      const key = naiCoreOf(p);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      out.push(p);
+    });
+  });
+  return out.join(", ");
+}
+
+function naiStripNsfw(text) {
+  return naiSplitTags(text).filter(t => !/^nsfw\b/i.test(naiCoreOf(t))).join(", ");
+}
+function naiRemoveSketch(text) {
+  return naiSplitTags(text).filter(t => naiCoreOf(t) !== "sketch").join(", ");
+}
+const NAI_CENSOR_TAGS = ["uncensored", "no mosaic", "mosaic censoring", "censored", "no censorship", "censorship", "censor bar"];
+function naiRemoveCensorConflict(text) {
+  return naiSplitTags(text).filter(t => NAI_CENSOR_TAGS.indexOf(naiCoreOf(t)) < 0).join(", ");
+}
+// PixAI 쪽 네거티브(일반 콤마 목록)용
+function stripCensorConflict(text) {
+  return String(text || "").split(",").map(t => t.trim())
+    .filter(t => t && NAI_CENSOR_TAGS.indexOf(t.toLowerCase()) < 0).join(", ");
+}
+
+/* ---------- 3. 가중치 도구 · 변수 ---------- */
+
+const NAI_WEIGHT_OPS = [
+  { id: "brace", label: "{ } ×1.05" },
+  { id: "bracket", label: "[ ] ÷1.05" },
+  { id: "2", label: "2:: 강조" },
+  { id: "5", label: "5:: 강조" },
+  { id: "0.5", label: "0.5:: 약화" },
+  { id: "-1", label: "-1:: 빼기" }
+];
+
+function naiApplyWeight(tag, op) {
+  let raw = String(tag || "").trim();
+  const paren = raw.match(/^\(([\s\S]*):([\d.]+)\)$/);
+  if (paren) raw = paren[1];
+  const core = naiNormalizeTag(raw
+    .replace(/^(-?[\d.]+)\s*::\s*/, "")
+    .replace(/\s*::$/, "")
+    .replace(/^[{[]+/, "")
+    .replace(/[}\]]+$/, ""));
+  if (!core) return "";
+  if (op === "brace") return "{" + core + "}";
+  if (op === "bracket") return "[" + core + "]";
+  if (op === "2" || op === "5" || op === "0.5" || op === "-1") return op + "::" + core + " ::";
+  return core;
+}
+
+function naiLoadWeights() {
+  try {
+    const a = JSON.parse(localStorage.getItem("pixai_nai_weights") || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch (e) { return []; }
+}
+let naiWeights = naiLoadWeights();
+function naiSaveWeights() {
+  try { localStorage.setItem("pixai_nai_weights", JSON.stringify(naiWeights)); } catch (e) {}
+}
+
+function naiLoadVars() {
+  try {
+    const a = JSON.parse(localStorage.getItem("pixai_nai_vars") || "[]");
+    return Array.isArray(a) ? a.filter(v => v && v.cat && v.key) : [];
+  } catch (e) { return []; }
+}
+let naiVars = naiLoadVars();
+function naiSaveVars() {
+  try { localStorage.setItem("pixai_nai_vars", JSON.stringify(naiVars)); } catch (e) {}
+}
+function naiVarLookup(cat, key) {
+  const c = String(cat || "").toLowerCase();
+  const k = String(key || "").toLowerCase();
+  return naiVars.find(v => String(v.cat).toLowerCase() === c && String(v.key).toLowerCase() === k) || null;
+}
+function naiResolveVars(text) {
+  let out = String(text || "");
+  out = out.replace(/<<\s*([\w-]+)\s*\.\s*([\w-]+)\s*>>/g, (m, cat, key) => {
+    const v = naiVarLookup(cat, key);
+    return v && v.values && v.values.length ? v.values[0] : m;
+  });
+  out = out.replace(/\[\[\s*([\w-]+)\s*\.\s*([\w-]+)\s*\]\]/g, (m, cat, key) => {
+    const v = naiVarLookup(cat, key);
+    if (!v || !v.values || !v.values.length) return m;
+    return v.values[Math.floor(Math.random() * v.values.length)];
+  });
+  return out;
+}
+
+/* ---------- 4. 조립 재료 스냅샷 (buildPrompt가 채운다) ---------- */
+
+let NAI_LAST = null;
+
+function naiCharacterList(shotId, actionTag, effectPart) {
+  const mk = (id) => {
+    const d = getSavedCharData(id) || {};
+    return {
+      id: id,
+      name: (CHARS[id] && CHARS[id].name) || id,
+      appearance: filterAppearanceByShot(String(d.appearance || ""), shotId, []),
+      outfit: filterOutfitByShot(String(d.outfit || ""), shotId, actionTag, effectPart)
+    };
+  };
+  const maleBlock = () => ({ id: "male", name: "남자(1boy)", appearance: "1boy, faceless male", outfit: "" });
+  const ids = (state.charIds || []).filter(id => !!CHARS[id]);
+  if (!ids.length) return [];
+  const isDom = state.cat === "dominant";
+  if (isDom) {
+    const domId = CHARS[state.domActor] ? state.domActor : ids[0];
+    const subId = CHARS[state.subActor] ? state.subActor : ids[0];
+    if (state.domActor === "male") return [mk(subId), maleBlock()];
+    if (state.subActor === "male") return [mk(domId), maleBlock()];
+    return [mk(domId), mk(subId)];
+  }
+  if (state.cat === "threesome") {
+    if (state.threesomeMode === "mmf") return [mk(ids[0]), maleBlock(), maleBlock()];
+    return ids.slice(0, 2).map(mk).concat([maleBlock()]);
+  }
+  if (ids.length >= 2) return ids.slice(0, 3).map(mk);
+  return [mk(ids[0])];
+}
+
+function naiSnapshot(o) {
+  const shotId = o.shotId || state.shotSize || "auto";
+  return {
+    person: o.person || "",
+    appearance: o.appearance || "",
+    outfit: o.outfit || "",
+    action: o.action || "",
+    expr: o.expr || "",
+    effect: o.effect || "",
+    camera: o.camera || "",
+    bg: o.bg || "",
+    negExtra: Array.isArray(o.negExtra) ? o.negExtra.slice() : [],
+    chars: naiCharacterList(shotId, o.action || "", o.effect || "")
+  };
+}
+
+/* ---------- 5. 노벨AI 출력 조립 ---------- */
+
+// 몸 방향 태그는 캐릭터 칸에서 2배 강조(2::태그 ::)로 넣는다
+const NAI_BODY_DIR = [
+  "standing", "sitting", "kneeling", "squatting", "lying", "lying on back",
+  "lying on stomach", "on all fours", "bent over", "straddling", "crossed legs",
+  "legs spread", "spread legs", "arms up", "leaning forward", "leaning back",
+  "on side", "spooning", "face down", "pressed down", "legs up", "head back",
+  "back turned", "hands on hips", "on bed"
+];
+
+function naiPoseEmphasis(text, limit) {
+  const max = limit || 3;
+  const picked = [];
+  naiSplitTags(text).forEach(t => {
+    const core = naiCoreOf(t);
+    if (picked.length < max && NAI_BODY_DIR.indexOf(core) >= 0 && picked.indexOf(core) < 0) picked.push(core);
+  });
+  return picked.map(t => "2::" + t + " ::").join(", ");
+}
+
+// 강조로 뺀 태그는 동작 본문에서 덜어내 중복을 막는다
+function naiDropCores(text, cores) {
+  if (!cores || !cores.length) return String(text || "");
+  return naiSplitTags(text).filter(t => cores.indexOf(naiCoreOf(t)) < 0).join(", ");
+}
+
+function naiPoseEmphasisCores(text, limit) {
+  const max = limit || 3;
+  const picked = [];
+  naiSplitTags(text).forEach(t => {
+    const core = naiCoreOf(t);
+    if (picked.length < max && NAI_BODY_DIR.indexOf(core) >= 0 && picked.indexOf(core) < 0) picked.push(core);
+  });
+  return picked;
+}
+
+// 상대(2번 캐릭터)의 몸 방향 — 동작이 분명할 때만. 남자 칸에는 자세 강조를 넣지 않는다.
+function naiSubPose(idx, charObj) {
+  if (idx !== 1) return "";
+  if (charObj && charObj.id === "male") return "";
+  const act = String((NAI_LAST && NAI_LAST.action) || "");
+  if (/\bon all fours\b/.test(act)) return "2::on all fours ::";
+  if (/\blying on back\b/.test(act)) return "2::lying on back ::";
+  if (/\bkneeling\b/.test(act)) return "2::kneeling ::";
+  return "";
+}
+
+function naiJoinSections(list) {
+  return list.map(s => String(s || "").trim()).filter(Boolean).join(",\n");
+}
+
+function naiWeightBg(text) {
+  const t = String(text || "").trim();
+  if (!t) return "";
+  if (/^-?[\d.]+\s*::/.test(t)) return t;
+  return "0.8::" + t + " ::";
+}
+
+function naiQualityText(style) {
+  if (style && style.quality) return style.quality;
+  const extra = Array.isArray(state.naiQualityExtra) ? state.naiQualityExtra : [];
+  return NAI_QUALITY_BASIC.concat(extra).filter(Boolean).join(", ");
+}
+
+function naiStyleObj() {
+  return NAI_STYLE_PRESETS.find(p => p.id === state.naiStyle) || null;
+}
+
+function buildNovelAiPrompts() {
+  const S = NAI_LAST || { person: "", appearance: "", outfit: "", action: "", expr: "", effect: "", camera: "", bg: "", negExtra: [], chars: [] };
+  const style = naiStyleObj();
+  const stylePart = style ? naiConvertText(style.tags) : "";
+  const quality = naiConvertText(naiQualityText(style));
+  const extraRaw = [String(state.naiExtra || ""), naiWeights.join(", ")].filter(Boolean).join(", ");
+  const extraPart = naiConvertText(naiResolveVars(extraRaw));
+  const workPart = naiConvertText(naiResolveVars(state.naiWorkTag || ""));
+  const censoredPart = state.censored ? "censored, mosaic censoring" : "";
+  const chars = (S.chars || []).slice(0, 3);
+  const multi = chars.length >= 2;
+  const person = naiConvertText(S.person || "");
+  const camera = naiConvertText(S.camera || "");
+  const bg = naiWeightBg(naiConvertText(S.bg || ""));
+  const effect = naiConvertText(S.effect || "");
+  const qualityFirst = !!state.naiQualityFront;
+
+  let base = "";
+  const charParts = [];
+  if (multi) {
+    base = naiJoinSections([
+      qualityFirst ? quality : "",
+      stylePart,
+      person,
+      camera,
+      effect,
+      bg,
+      extraPart,
+      censoredPart,
+      qualityFirst ? "" : quality
+    ]);
+    chars.forEach((c, idx) => {
+      const core = naiPoseEmphasisCores(S.action || "", 3);
+      // 남자 칸이 따로 있으면 남자 신체 묘사는 그 칸에만 둔다(캐릭터1에 'faceless male'이 겹치지 않게)
+      const dropCore = chars.some(x => x.id === "male") ? core.concat(["faceless male", "1boy"]) : core;
+      const action = idx === 0 ? naiConvertText(naiDropCores(S.action || "", dropCore)) : "";
+      const expr = idx === 0 ? naiConvertText(S.expr || "") : "";
+      const pose = idx === 0 ? core.map(t => "2::" + t + " ::").join(", ") : naiSubPose(idx, c);
+      charParts.push({
+        label: "Character " + (idx + 1) + (c.name ? " · " + c.name : ""),
+        text: naiJoinSections([
+          naiConvertText(c.appearance || ""),
+          naiConvertText(c.outfit || ""),
+          idx === 0 ? workPart : "",
+          expr,
+          [action, pose].filter(Boolean).join(", ")
+        ])
+      });
+    });
+  } else {
+    const c = chars[0] || null;
+    base = naiJoinSections([
+      qualityFirst ? quality : "",
+      stylePart,
+      person,
+      c ? naiConvertText(c.appearance || "") : naiConvertText(S.appearance || ""),
+      c ? naiConvertText(c.outfit || "") : naiConvertText(S.outfit || ""),
+      workPart,
+      naiConvertText(S.expr || ""),
+      naiConvertText(S.action || ""),
+      camera,
+      effect,
+      bg,
+      extraPart,
+      censoredPart,
+      qualityFirst ? "" : quality
+    ]);
+  }
+
+  if (state.safeMode && typeof stripSafeModeLeaks === "function") {
+    base = stripSafeModeLeaks(base);
+    charParts.forEach(cp => { cp.text = stripSafeModeLeaks(cp.text); });
+  }
+
+  return { base: base, chars: charParts, negative: buildNovelAiNegative(), multi: multi };
+}
+
+function buildNovelAiNegative() {
+  const S = NAI_LAST || { negExtra: [] };
+  const style = naiStyleObj();
+  const preset = NAI_NEG_PRESETS.find(p => p.id === state.naiNegPreset) || NAI_NEG_PRESETS[0];
+  const joined = [preset.tags, style ? (style.negExtra || "") : "", (S.negExtra || []).join(", ")].filter(Boolean).join(", ");
+  let text = naiConvertText(joined);
+  if (style) text = naiRemoveSketch(text);
+  if (state.censored) text = naiRemoveCensorConflict(text);
+  if (!state.safeMode) text = naiStripNsfw(text);
+  return naiResolveVars(text);
+}
+
+/* ---------- 6. 출력 렌더 ---------- */
+
+function naiSetValue(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.value = value == null ? "" : String(value);
+}
+
+function renderNovelAiOutput() {
+  const out = buildNovelAiPrompts();
+  naiSetValue("naiBaseOut", out.base);
+  naiSetValue("naiNegOut", out.negative);
+  for (let i = 1; i <= 3; i++) {
+    const wrap = document.getElementById("naiChar" + i + "Wrap");
+    const area = document.getElementById("naiChar" + i + "Out");
+    const label = document.getElementById("naiChar" + i + "Label");
+    const item = out.chars[i - 1];
+    if (wrap) wrap.style.display = item ? "block" : "none";
+    if (area) area.value = item ? item.text : "";
+    if (label) label.textContent = item ? item.label : "Character " + i;
+  }
+  const badge = document.getElementById("naiModeBadge");
+  if (badge) badge.textContent = out.multi ? "Base + 캐릭터 " + out.chars.length + "개" : "Base 1개";
+  const st = document.getElementById("naiStatus");
+  if (st) {
+    st.textContent = (out.multi
+      ? "2인 이상이라 Base와 캐릭터 칸이 나뉘었어요. Base → 캐릭터1 → 캐릭터2 순서로 붙여 넣으세요."
+      : "1인이라 Base 하나로 충분해요. 네거티브는 Undesired Content 칸에 넣으세요.")
+      + " (섹션별 줄바꿈 · 네거티브에서 nsfw 제외)";
+  }
+}
+
+/* ---------- 7. 설정 UI ---------- */
+
+function naiChip(label, active, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip" + (active ? " active" : "");
+  b.textContent = label;
+  b.onclick = onClick;
+  return b;
+}
+
+function renderNaiStyleChips() {
+  const box = document.getElementById("naiStyleChips");
+  if (!box) return;
+  box.innerHTML = "";
+  box.appendChild(naiChip("없음", state.naiStyle === "none", () => {
+    state.naiStyle = "none";
+    localStorage.setItem("pixai_naiStyle", state.naiStyle);
+    renderNaiStyleChips();
+    renderNovelAiOutput();
+  }));
+  NAI_STYLE_PRESETS.forEach(p => {
+    box.appendChild(naiChip(p.name, state.naiStyle === p.id, () => {
+      state.naiStyle = state.naiStyle === p.id ? "none" : p.id;
+      localStorage.setItem("pixai_naiStyle", state.naiStyle);
+      renderNaiStyleChips();
+      renderNovelAiOutput();
+    }));
+  });
+}
+
+function renderNaiQualityChips() {
+  const box = document.getElementById("naiQualityChips");
+  if (!box) return;
+  box.innerHTML = "";
+  NAI_QUALITY_BASIC.forEach(t => {
+    const b = naiChip(t + " (기본)", true, () => {});
+    b.disabled = true;
+    b.style.opacity = "0.9";
+    box.appendChild(b);
+  });
+  NAI_QUALITY_OPTS.forEach(t => {
+    const on = (state.naiQualityExtra || []).indexOf(t) >= 0;
+    box.appendChild(naiChip(t, on, () => {
+      const list = Array.isArray(state.naiQualityExtra) ? state.naiQualityExtra.slice() : [];
+      const idx = list.indexOf(t);
+      if (idx >= 0) list.splice(idx, 1); else list.push(t);
+      state.naiQualityExtra = list;
+      try { localStorage.setItem("pixai_naiQualityExtra", JSON.stringify(list)); } catch (e) {}
+      renderNaiQualityChips();
+      renderNovelAiOutput();
+    }));
+  });
+}
+
+function renderNaiNegPresetChips() {
+  const box = document.getElementById("naiNegPresetChips");
+  if (!box) return;
+  box.innerHTML = "";
+  NAI_NEG_PRESETS.forEach(p => {
+    box.appendChild(naiChip(p.name, state.naiNegPreset === p.id, () => {
+      state.naiNegPreset = p.id;
+      localStorage.setItem("pixai_naiNegPreset", state.naiNegPreset);
+      renderNaiNegPresetChips();
+      renderNovelAiOutput();
+    }));
+  });
+}
+
+function renderNaiTagCats() {
+  const box = document.getElementById("naiTagCats");
+  if (!box) return;
+  box.innerHTML = "";
+  const cur = String(state.naiExtra || "");
+  NAI_TAG_CATS.forEach(cat => {
+    const wrap = document.createElement("div");
+    wrap.className = "nai-taggroup";
+    const h = document.createElement("h4");
+    h.textContent = cat.name;
+    wrap.appendChild(h);
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    cat.items.forEach(item => {
+      const on = cur.indexOf(item.tags) >= 0;
+      chips.appendChild(naiChip(item.name, on, () => {
+        const tags = item.tags.split(",").map(s => s.trim()).filter(Boolean);
+        let list = String(state.naiExtra || "").split(",").map(s => s.trim()).filter(Boolean);
+        if (on) list = list.filter(t => tags.indexOf(t) < 0);
+        else list = list.concat(tags);
+        state.naiExtra = list.join(", ");
+        try { localStorage.setItem("pixai_nai_extra", state.naiExtra); } catch (e) {}
+        const ta = document.getElementById("naiExtraInput");
+        if (ta) ta.value = state.naiExtra;
+        renderNaiTagCats();
+        renderNovelAiOutput();
+      }));
+    });
+    wrap.appendChild(chips);
+    box.appendChild(wrap);
+  });
+}
+
+function renderNaiWeights() {
+  const box = document.getElementById("naiWeightList");
+  if (!box) return;
+  box.innerHTML = "";
+  naiWeights.forEach((w, i) => {
+    const chip = document.createElement("span");
+    chip.className = "nai-weight-chip";
+    const code = document.createElement("code");
+    code.textContent = w;
+    const del = document.createElement("button");
+    del.type = "button";
+    del.textContent = "✕";
+    del.title = "이 가중치 태그 빼기";
+    del.onclick = () => {
+      naiWeights.splice(i, 1);
+      naiSaveWeights();
+      renderNaiWeights();
+      renderNovelAiOutput();
+    };
+    chip.appendChild(code);
+    chip.appendChild(del);
+    box.appendChild(chip);
+  });
+}
+
+function renderNaiVars() {
+  const box = document.getElementById("naiVarList");
+  if (!box) return;
+  box.innerHTML = "";
+  if (!naiVars.length) {
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = "등록된 변수가 없어요.";
+    box.appendChild(hint);
+    return;
+  }
+  naiVars.forEach((v, i) => {
+    const chip = document.createElement("span");
+    chip.className = "nai-weight-chip";
+    const label = document.createElement("span");
+    label.textContent = (v.random ? "[[" : "<<") + v.cat + "." + v.key + (v.random ? "]]" : ">>") + " = " + (v.values || []).join(" | ");
+    const del = document.createElement("button");
+    del.type = "button";
+    del.textContent = "✕";
+    del.onclick = () => {
+      naiVars.splice(i, 1);
+      naiSaveVars();
+      renderNaiVars();
+      renderNovelAiOutput();
+    };
+    chip.appendChild(label);
+    chip.appendChild(del);
+    box.appendChild(chip);
+  });
+}
+
+/* ---------- 8. 교복 파츠 조합기 ---------- */
+
+const UNIFORM_DB = [
+  {
+    id: "blazer",
+    name: "제복 (블레이저)",
+    fields: [
+      { key: "blazer", label: "블레이저 색", opts: [["navy", "네이비"], ["brown", "브라운"], ["gray", "그레이"]] },
+      { key: "blazerFit", label: "블레이저 여밈", opts: [["buttoned", "단추 잠금"], ["open", "열어제침"]] },
+      { key: "cardigan", label: "가디건·니트 베스트 색", opts: [["", "없음"], ["beige", "베이지"], ["gray", "그레이"], ["light pink", "라이트 핑크"], ["wine red", "와인 레드"], ["light green", "라이트 그린"], ["light blue", "라이트 블루"], ["white", "화이트"]] },
+      { key: "tie", label: "넥타이 종류", opts: [["", "없음"], ["bow tie", "보타이"], ["ribbon tie", "리본 타이"], ["necktie", "넥타이"]] },
+      { key: "tiePattern", label: "넥타이 무늬", opts: [["solid", "단색"], ["striped", "줄무늬"], ["checkered", "체크"], ["polka dot", "물방울"]] },
+      { key: "tieLoose", label: "넥타이 풀기", opts: [["", "아니오"], ["loose", "loose tie"]] },
+      { key: "blouse", label: "블라우스 색", opts: [["white", "화이트"], ["light pink", "라이트 핑크"], ["light blue", "라이트 블루"], ["light yellow", "라이트 옐로"]] },
+      { key: "sleeve", label: "소매", opts: [["long sleeves", "긴팔"], ["short sleeves", "반팔"], ["rolled up sleeves", "걷어붙임"]] },
+      { key: "collar", label: "깃", opts: [["open collar", "오픈 칼라"], ["collared shirt", "칼라 셔츠"]] },
+      { key: "skirt", label: "스커트 색", opts: [["navy", "네이비"], ["brown", "브라운"], ["gray", "그레이"], ["red", "레드"]] },
+      { key: "skirtPattern", label: "스커트 무늬", opts: [["solid", "단색"], ["checkered", "체크"]] },
+      { key: "skirtLength", label: "스커트 길이", opts: [["mini", "미니"], ["knee-length", "무릎"]] },
+      { key: "socks", label: "양말", opts: [["", "없음"], ["white socks", "흰색 양말"], ["black socks", "검정 양말"], ["ankle socks", "발목"], ["kneehighs", "니하이"], ["thighhighs", "사이하이"]] },
+      { key: "shoes", label: "신발", opts: [["loafers", "로퍼"], ["uwabaki", "우와바키"], ["sneakers", "스니커즈"]] }
+    ]
+  },
+  {
+    id: "sailor",
+    name: "세일러복",
+    fields: [
+      { key: "neckerchief", label: "스카프 색", opts: [["", "없음"], ["white", "흰색"], ["black", "검정"], ["red", "빨강"], ["blue", "파랑"], ["yellow", "노랑"], ["pink", "핑크"]] },
+      { key: "knot", label: "스카프 매듭 색", opts: [["", "없음"], ["white", "흰색"], ["black", "검정"], ["red", "빨강"]] },
+      { key: "collar", label: "깃 색", opts: [["white", "흰색"], ["navy", "네이비"], ["gray", "그레이"], ["pastel blue", "파스텔 블루"], ["pastel yellow", "파스텔 옐로"], ["pastel pink", "파스텔 핑크"], ["red", "빨강"]] },
+      { key: "collarLine", label: "깃 라인 색", opts: [["", "없음"], ["white", "흰색"], ["navy", "네이비"], ["red", "빨강"]] },
+      { key: "sleeve", label: "소매", opts: [["long sleeves", "긴팔"], ["short sleeves", "반팔"]] },
+      { key: "cuffLine", label: "소맷단 라인 색", opts: [["", "없음"], ["white", "흰색"], ["navy", "네이비"], ["red", "빨강"]] },
+      { key: "skirtLength", label: "스커트 길이", opts: [["mini", "미니"], ["knee-length", "무릎"]] },
+      { key: "hemLine", label: "밑단 라인 색", opts: [["", "없음"], ["white", "흰색"], ["navy", "네이비"], ["red", "빨강"]] }
+    ]
+  }
+];
+
+let uniformValues = {};
+
+function uniformDefaults(typeId) {
+  const t = UNIFORM_DB.find(x => x.id === typeId) || UNIFORM_DB[0];
+  const v = {};
+  t.fields.forEach(f => { v[f.key] = f.opts[0][0]; });
+  return v;
+}
+
+function buildUniformTags(typeId, values) {
+  const v = values || {};
+  const out = [];
+  if (typeId === "sailor") {
+    if (v.neckerchief) out.push(v.neckerchief + " neckerchief");
+    if (v.knot) out.push(v.knot + " knot");
+    if (v.collar) out.push(v.collar + " sailor collar");
+    if (v.collarLine) out.push(v.collarLine + " stripes collar");
+    out.push("white sailor shirt");
+    if (v.sleeve) out.push(v.sleeve);
+    if (v.cuffLine) out.push(v.cuffLine + " stripes cuffs");
+    out.push("pleated skirt");
+    if (v.skirtLength) out.push(v.skirtLength + " skirt");
+    if (v.hemLine) out.push(v.hemLine + " striped skirt hem");
+    return out.filter(Boolean).join(", ");
+  }
+  if (v.blazer) out.push(v.blazer + " blazer");
+  if (v.blazerFit === "open") out.push("open blazer");
+  else if (v.blazerFit === "buttoned") out.push("buttoned blazer");
+  if (v.cardigan) out.push("oversized cardigan, " + v.cardigan + " cardigan");
+  if (v.tie) {
+    out.push(v.tie);
+    if (v.tiePattern && v.tiePattern !== "solid") out.push(v.tiePattern + " " + (v.tie === "necktie" ? "necktie" : "tie"));
+    if (v.tieLoose) out.push("loose tie");
+  }
+  if (v.blouse) out.push(v.blouse + " blouse");
+  if (v.sleeve) out.push(v.sleeve);
+  if (v.collar) out.push(v.collar);
+  if (v.skirt) out.push(v.skirt + " pleated skirt");
+  if (v.skirtPattern && v.skirtPattern !== "solid") out.push(v.skirtPattern + " skirt");
+  if (v.skirtLength) out.push(v.skirtLength + " skirt");
+  if (v.socks) out.push(v.socks);
+  if (v.shoes) out.push(v.shoes);
+  return out.filter(Boolean).join(", ");
+}
+
+function renderUniformPanel() {
+  const typeSel = document.getElementById("uniformTypeSel");
+  if (!typeSel) return;
+  const current = typeSel.value || (UNIFORM_DB[0] && UNIFORM_DB[0].id);
+  typeSel.innerHTML = "";
+  UNIFORM_DB.forEach(t => {
+    const o = document.createElement("option");
+    o.value = t.id;
+    o.textContent = t.name;
+    typeSel.appendChild(o);
+  });
+  typeSel.value = current;
+  const type = UNIFORM_DB.find(t => t.id === typeSel.value) || UNIFORM_DB[0];
+  if (!uniformValues[type.id]) uniformValues[type.id] = uniformDefaults(type.id);
+  const vals = uniformValues[type.id];
+  const box = document.getElementById("uniformFields");
+  if (!box) return;
+  box.innerHTML = "";
+  type.fields.forEach(f => {
+    const row = document.createElement("div");
+    row.className = "nai-row";
+    const label = document.createElement("span");
+    label.style.fontSize = "11.5px";
+    label.style.color = "var(--muted)";
+    label.style.flex = "0 0 112px";
+    label.textContent = f.label;
+    const sel = document.createElement("select");
+    sel.className = "nai-select";
+    sel.style.flex = "1";
+    f.opts.forEach(o => {
+      const opt = document.createElement("option");
+      opt.value = o[0];
+      opt.textContent = o[1];
+      sel.appendChild(opt);
+    });
+    sel.value = vals[f.key] != null ? vals[f.key] : f.opts[0][0];
+    sel.onchange = () => {
+      vals[f.key] = sel.value;
+      buildUniformOut();
+    };
+    row.appendChild(label);
+    row.appendChild(sel);
+    box.appendChild(row);
+  });
+  buildUniformOut();
+}
+
+function buildUniformOut() {
+  const typeSel = document.getElementById("uniformTypeSel");
+  const typeId = typeSel ? (typeSel.value || UNIFORM_DB[0].id) : UNIFORM_DB[0].id;
+  const vals = uniformValues[typeId] || uniformDefaults(typeId);
+  naiSetValue("uniformOut", buildUniformTags(typeId, vals));
+}
+
+/* ---------- 9. 복사 도우미 ---------- */
+
+function naiLegacyCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return !!ok;
+  } catch (e) { return false; }
+}
+
+function naiCopyText(text, btn) {
+  const orig = btn ? btn.textContent : "";
+  const flash = ok => {
+    if (!btn) return;
+    btn.classList.add("copied");
+    btn.textContent = ok ? "✅ 복사 완료!" : "✨ 복사 실패";
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.textContent = orig;
+    }, 1400);
+  };
+  const nav = (typeof navigator !== "undefined") ? navigator : null;
+  if (nav && nav.clipboard && typeof nav.clipboard.writeText === "function") {
+    let p = null;
+    try { p = nav.clipboard.writeText(String(text || "")); } catch (e) { p = null; }
+    if (p && typeof p.then === "function") {
+      p.then(() => flash(true)).catch(() => flash(naiLegacyCopy(String(text || ""))));
+      return;
+    }
+  }
+  flash(naiLegacyCopy(String(text || "")));
+}
+
+/* ---------- 10. 일괄 행동 생성 ---------- */
+
+let naiBatchPicked = [];
+let naiBatchResults = [];
+
+function naiBatchCatValue() {
+  const sel = document.getElementById("naiBatchCat");
+  const v = sel ? sel.value : "";
+  return ACTIONS[v] ? v : (Object.keys(ACTIONS)[0] || "pose");
+}
+
+function renderNaiBatchCat() {
+  const sel = document.getElementById("naiBatchCat");
+  if (!sel) return;
+  const keep = sel.value;
+  sel.innerHTML = "";
+  Object.keys(ACTIONS).forEach(cat => {
+    const o = document.createElement("option");
+    o.value = cat;
+    o.textContent = CAT_LABELS[cat] || cat;
+    sel.appendChild(o);
+  });
+  sel.value = ACTIONS[keep] ? keep : (Object.keys(ACTIONS)[0] || "pose");
+  sel.onchange = () => { renderNaiBatchChips(); };
+}
+
+function renderNaiBatchChips() {
+  const box = document.getElementById("naiBatchChips");
+  if (!box) return;
+  box.innerHTML = "";
+  const cat = naiBatchCatValue();
+  (ACTIONS[cat] || []).forEach(a => {
+    const key = cat + ":" + a.id;
+    const on = naiBatchPicked.indexOf(key) >= 0;
+    box.appendChild(naiChip(a.name, on, () => {
+      const idx = naiBatchPicked.indexOf(key);
+      if (idx >= 0) naiBatchPicked.splice(idx, 1);
+      else if (naiBatchPicked.length < 12) naiBatchPicked.push(key);
+      renderNaiBatchChips();
+    }));
+  });
+}
+
+function naiBuildForAction(cat, actionId) {
+  const backup = {
+    cat: state.cat,
+    actionId: state.actionId,
+    multiAction: state.multiAction,
+    actionIds: (state.actionIds || []).slice()
+  };
+  let out = null;
+  try {
+    state.cat = cat;
+    state.actionId = actionId;
+    state.multiAction = false;
+    state.actionIds = [actionId];
+    buildPrompt();
+    out = buildNovelAiPrompts();
+  } catch (e) {
+    out = null;
+  } finally {
+    state.cat = backup.cat;
+    state.actionId = backup.actionId;
+    state.multiAction = backup.multiAction;
+    state.actionIds = backup.actionIds;
+  }
+  return out;
+}
+
+function renderNaiBatchList() {
+  const box = document.getElementById("naiBatchList");
+  if (!box) return;
+  box.innerHTML = "";
+  naiBatchResults.forEach((r, i) => {
+    const row = document.createElement("div");
+    row.className = "batch-row";
+    const head = document.createElement("div");
+    head.className = "batch-name";
+    const nm = document.createElement("span");
+    nm.textContent = r.name;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mini-btn";
+    btn.textContent = "📋 복사";
+    btn.onclick = () => naiCopyText(r.text, btn);
+    head.appendChild(nm);
+    head.appendChild(btn);
+    const body = document.createElement("div");
+    body.className = "batch-text";
+    body.textContent = r.text;
+    row.appendChild(head);
+    row.appendChild(body);
+    box.appendChild(row);
+  });
+  const st = document.getElementById("naiBatchStatus");
+  if (st) {
+    if (naiBatchResults.length) {
+      st.style.display = "block";
+      st.textContent = naiBatchResults.length + "개 동작 프롬프트를 만들었어요. 행동은 한 번에 하나씩 바꾸는 게 좋아요.";
+    } else {
+      st.style.display = "none";
+      st.textContent = "";
+    }
+  }
+  // 세트 간 쿨타임 · 예상 종료 시간
+  const eta = document.getElementById("naiBatchEta");
+  if (eta) {
+    if (naiBatchResults.length) {
+      const cdEl = document.getElementById("naiBatchCooldown");
+      const cd = cdEl ? (parseInt(cdEl.value, 10) || 0) : 0;
+      const total = cd * Math.max(0, naiBatchResults.length - 1);
+      const end = new Date(Date.now() + total * 60000);
+      eta.style.display = "block";
+      eta.textContent = "세트 간 쿨타임 " + cd + "분 · 예상 종료 " + galleryPad2(end.getHours()) + ":" + galleryPad2(end.getMinutes()) + " (지금 시작 기준)";
+    } else {
+      eta.style.display = "none";
+      eta.textContent = "";
+    }
+  }
+}
+
+function runNaiBatch() {
+  if (!naiBatchPicked.length) {
+    const st = document.getElementById("naiBatchStatus");
+    if (st) { st.style.display = "block"; st.textContent = "동작을 먼저 골라 주세요."; }
+    return;
+  }
+  const results = [];
+  naiBatchPicked.forEach(key => {
+    const parts = key.split(":");
+    const cat = parts[0];
+    const id = parts.slice(1).join(":");
+    const a = findActionById(id);
+    const out = naiBuildForAction(cat, id);
+    if (!out) return;
+    const text = out.multi
+      ? [out.base].concat(out.chars.map(c => c.text)).join("\n\n")
+      : out.base;
+    results.push({ name: (CAT_LABELS[cat] || cat) + " · " + ((a && a.name) || id), text: text });
+  });
+  naiBatchResults = results;
+  try { buildPrompt(); } catch (e) {}
+  renderNaiBatchList();
+}
+
+/* ---------- 11. CSV ---------- */
+
+let naiCsvRows = [];
+
+function naiCsvEscape(v) {
+  const s = String(v == null ? "" : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function naiCsvBuild() {
+  const out = buildNovelAiPrompts();
+  const cells = [out.base];
+  for (let i = 0; i < 3; i++) cells.push(out.chars[i] ? out.chars[i].text : "");
+  cells.push(out.negative, "", "1", "세로");
+  const header = ["베이스", "캐릭터1", "캐릭터2", "캐릭터3", "네거티브", "상태", "매수", "image-size"];
+  return [header, cells].map(r => r.map(naiCsvEscape).join(",")).join("\r\n");
+}
+
+function naiCsvDownload() {
+  try {
+    const text = naiCsvBuild();
+    const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "novelai-prompts-" + galleryDateStamp(Date.now()) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1000);
+    const st = document.getElementById("naiCsvStatus");
+    if (st) { st.style.display = "block"; st.textContent = "CSV를 내보냈어요."; }
+  } catch (e) {
+    const st = document.getElementById("naiCsvStatus");
+    if (st) { st.style.display = "block"; st.textContent = "CSV 내보내기에 실패했어요."; }
+  }
+}
+
+function naiCsvParse(text) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+  const s = String(text || "").replace(/\r\n/g, "\n");
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charAt(i);
+    if (quoted) {
+      if (c === '"') {
+        if (s.charAt(i + 1) === '"') { cell += '"'; i++; }
+        else quoted = false;
+      } else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v || "").trim()));
+}
+
+function naiCsvApply(text) {
+  const rows = naiCsvParse(text);
+  const out = [];
+  rows.forEach((r, idx) => {
+    if (idx === 0 && String(r[0] || "").trim() === "베이스") return;
+    const status = String(r[5] || "").trim();
+    if (status === "完了") return;
+    const clean = v => {
+      const s = String(v == null ? "" : v).trim();
+      return s === "##SKIP##" ? "" : s;
+    };
+    const copies = Math.min(10, Math.max(1, parseInt(String(r[6] || "1"), 10) || 1));
+    out.push({
+      base: clean(r[0]),
+      chars: [clean(r[1]), clean(r[2]), clean(r[3])].filter(Boolean),
+      negative: clean(r[4]),
+      status: status,
+      copies: copies,
+      size: clean(r[7]) || "세로"
+    });
+  });
+  naiCsvRows = out;
+  renderNaiCsvList();
+  const st = document.getElementById("naiCsvStatus");
+  if (st) {
+    st.style.display = "block";
+    st.textContent = out.length ? out.length + "행을 불러왔어요(完了 행 제외)." : "쓸 수 있는 행이 없어요(完了 행은 건너뛰어요).";
+  }
+}
+
+function renderNaiCsvList() {
+  const box = document.getElementById("naiCsvList");
+  if (!box) return;
+  box.innerHTML = "";
+  naiCsvRows.forEach((row, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "batch-row";
+    const head = document.createElement("div");
+    head.className = "batch-name";
+    const nm = document.createElement("span");
+    nm.textContent = "행 " + (i + 1) + " · 매수 " + row.copies + " · " + row.size;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mini-btn";
+    btn.textContent = "📋 복사";
+    btn.onclick = () => naiCopyText([row.base].concat(row.chars).join("\n\n"), btn);
+    head.appendChild(nm);
+    head.appendChild(btn);
+    const body = document.createElement("div");
+    body.className = "batch-text";
+    body.textContent = row.base || "(베이스 없음)";
+    wrap.appendChild(head);
+    wrap.appendChild(body);
+    box.appendChild(wrap);
+  });
+}
+
+/* ---------- 12. V5 · 인페인트 ---------- */
+
+function naiV5Text() {
+  const get = id => {
+    const el = document.getElementById(id);
+    return el && el.value ? String(el.value).trim() : "";
+  };
+  const form = get("naiV5Form");
+  const layout = get("naiV5Layout");
+  const panels = get("naiV5Panels");
+  return [
+    form ? "① " + form : "",
+    layout ? "② " + layout : "",
+    panels ? "③\n" + panels : ""
+  ].filter(Boolean).join("\n");
+}
+
+/* ---------- 13. 기본 이미지 (PixAI) 탭 ---------- */
+
+const BASIC_HAIR_COLORS = [
+  ["black", "검정"], ["brown", "브라운"], ["blonde", "금발"], ["silver", "은발"],
+  ["white", "흰색"], ["red", "빨강"], ["pink", "핑크"], ["blue", "파랑"],
+  ["purple", "보라"], ["green", "초록"], ["orange", "주황"]
+];
+const BASIC_HAIR_LENGTHS = [
+  ["very long hair", "아주 긴 머리"], ["long hair", "긴 머리"], ["medium hair", "중간"],
+  ["short hair", "짧은 머리"], ["bob cut", "단발"], ["ponytail", "포니테일"], ["twintails", "트윈테일"]
+];
+const BASIC_EYES = [
+  ["brown", "브라운"], ["blue", "파랑"], ["green", "초록"], ["amber", "앰버"],
+  ["red", "빨강"], ["purple", "보라"], ["gray", "회색"], ["yellow", "노랑"], ["pink", "핑크"]
+];
+const BASIC_BODY = [
+  ["slender", "슬렌더"], ["average build", "보통"], ["petite", "작음"],
+  ["curvy", "글래머"], ["muscular", "근육질"], ["mature female", "성숙한 체형"]
+];
+
+// 기본 이미지는 표정 태그를 일절 붙이지 않는다
+const BASIC_EXPR_STRIP = [
+  "smile", "smiling", "happy", "open mouth", "parted lips", "blush", "heavy blush",
+  "eyes closed", "closed eyes", "tongue out", "seductive smile", "grin", "laughing",
+  "angry", "sad", "pout", "surprised", "sweat", "looking away", "averted gaze"
+];
+
+function basicCharId() {
+  if (state.basicCharId && CHARS[state.basicCharId]) return state.basicCharId;
+  const first = (state.charIds || []).find(id => !!CHARS[id]);
+  if (first) return first;
+  const keys = Object.keys(CHARS);
+  return keys[0] || "";
+}
+
+function basicStripExpressions(text) {
+  return String(text || "").split(",").map(t => t.trim()).filter(Boolean)
+    .filter(t => BASIC_EXPR_STRIP.indexOf(t.toLowerCase()) < 0)
+    .filter(t => ["full face", "upper body", "cowboy shot", "full body"].indexOf(t.toLowerCase()) < 0)
+    .join(", ");
+}
+
+function basicFillSelect(id, options, value, placeholder) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = "";
+  const add = (v, label) => {
+    const o = document.createElement("option");
+    o.value = v;
+    o.textContent = label;
+    el.appendChild(o);
+  };
+  add("", placeholder);
+  options.forEach(o => add(o[0], o[1]));
+  el.value = value || "";
+}
+
+function buildBasicPrompt() {
+  const cid = basicCharId();
+  const d = (cid && getSavedCharData(cid)) || {};
+  const hairColor = state.basicHairColor ? state.basicHairColor + " hair" : "";
+  const hairLen = state.basicHairLength || "";
+  const eyes = state.basicEyes ? state.basicEyes + " eyes" : "";
+  const body = state.basicBody || "";
+  const extra = String(state.basicExtra || "").trim();
+  const look = [hairColor, hairLen, eyes, body, extra].filter(Boolean).join(", ");
+  const baseLook = basicStripExpressions(d.appearance || "");
+  const outfitObj = OUTFITS.find(o => o.id === state.basicOutfitId);
+  const outfit = (outfitObj && outfitObj.id !== "default" && outfitObj.tags) ? outfitObj.tags : String(d.outfit || "");
+  const bgObj = BGS.find(b => b.id === state.basicBgId) || BGS[0];
+  const FIXED = "full body, front facing, standing, neutral expression, looking at viewer";
+  const isMale = state.basicGender === "male";
+  const person = isMale ? "1boy, solo" : "1girl, solo";
+  const pos = [TRIGGERS, person, baseLook, look, outfit, FIXED, bgObj.tags, STYLE_TAIL]
+    .map(s => String(s || "").trim()).filter(Boolean).join(", ");
+  const neg = [BASE_NEG, bgObj.neg || "",
+    "smile, happy, open mouth, grin, laughing, blush, dynamic pose, from side, from behind, cowboy shot, upper body, portrait, cropped, sit"]
+    .map(s => String(s || "").trim()).filter(Boolean).join(", ");
+  naiSetValue("basicPosOut", naiDedupeParts(pos));
+  naiSetValue("basicNegOut", naiDedupeParts(neg));
+  const label = document.getElementById("basicCharLabel");
+  if (label) {
+    label.textContent = cid && CHARS[cid]
+      ? "대표 이미지 등록 대상: " + CHARS[cid].name
+      : "캐릭터를 먼저 골라 주세요.";
+  }
+}
+
+function naiDedupeParts(text) {
+  const seen = new Set();
+  const out = [];
+  String(text || "").split(",").forEach(t => {
+    const clean = t.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(clean);
+  });
+  return out.join(", ");
+}
+
+function renderBasicTab() {
+  const cid = basicCharId();
+  if (cid && state.basicCharId !== cid) {
+    state.basicCharId = cid;
+    try { localStorage.setItem("pixai_basic_charId", cid); } catch (e) {}
+  }
+  const chips = document.getElementById("basicCharChips");
+  if (chips) {
+    chips.innerHTML = "";
+    Object.keys(CHARS).forEach(id => {
+      const c = CHARS[id] || {};
+      const work = WORKS.find(w => w.id === c.workId);
+      const label = (c.name || id) + (work ? "" : "");
+      chips.appendChild(naiChip(label, id === cid, () => {
+        state.basicCharId = id;
+        const appStr = String((c && c.appearance) || "").toLowerCase();
+        state.basicGender = /\b(1boy|male|boy)\b/.test(appStr) ? "male" : "female";
+        try {
+          localStorage.setItem("pixai_basic_charId", id);
+          localStorage.setItem("pixai_basic_gender", state.basicGender);
+        } catch (e) {}
+        renderBasicTab();
+      }));
+    });
+  }
+  const genderBox = document.getElementById("basicGenderChips");
+  if (genderBox) {
+    genderBox.innerHTML = "";
+    [
+      { id: "female", label: "👩 여성 (1girl, solo)" },
+      { id: "male", label: "👨 남성 (1boy, solo)" }
+    ].forEach(g => {
+      genderBox.appendChild(naiChip(g.label, (state.basicGender || "female") === g.id, () => {
+        state.basicGender = g.id;
+        try { localStorage.setItem("pixai_basic_gender", g.id); } catch (e) {}
+        buildBasicPrompt();
+        renderBasicTab();
+      }));
+    });
+  }
+  basicFillSelect("basicHairColor", BASIC_HAIR_COLORS, state.basicHairColor, "— 머리색 자동 —");
+  basicFillSelect("basicHairLength", BASIC_HAIR_LENGTHS, state.basicHairLength, "— 머리 길이 자동 —");
+  basicFillSelect("basicEyes", BASIC_EYES, state.basicEyes, "— 눈 자동 —");
+  basicFillSelect("basicBody", BASIC_BODY, state.basicBody, "— 체형 자동 —");
+
+  const outfitBox = document.getElementById("basicOutfitChips");
+  if (outfitBox) {
+    outfitBox.innerHTML = "";
+    OUTFITS.forEach(o => {
+      outfitBox.appendChild(naiChip(o.name, state.basicOutfitId === o.id, () => {
+        state.basicOutfitId = o.id;
+        try { localStorage.setItem("pixai_basic_outfitId", o.id); } catch (e) {}
+        renderBasicTab();
+      }));
+    });
+  }
+  const bgBox = document.getElementById("basicBgChips");
+  if (bgBox) {
+    bgBox.innerHTML = "";
+    BGS.forEach(b => {
+      bgBox.appendChild(naiChip(b.name, state.basicBgId === b.id, () => {
+        state.basicBgId = b.id;
+        try { localStorage.setItem("pixai_basic_bgId", b.id); } catch (e) {}
+        renderBasicTab();
+      }));
+    });
+  }
+  const extraInput = document.getElementById("basicExtraLook");
+  if (extraInput) extraInput.value = state.basicExtra || "";
+  buildBasicPrompt();
+}
+
+async function basicRegisterPrimaryFile(file) {
+  const st = document.getElementById("basicPhotoStatus");
+  const say = (msg, err) => {
+    if (!st) return;
+    st.style.display = "block";
+    st.style.color = err ? "var(--accent-2)" : "var(--ok)";
+    st.textContent = msg;
+  };
+  const cid = basicCharId();
+  if (!cid || !CHARS[cid]) { say("캐릭터를 먼저 골라 주세요.", true); return; }
+  if (!file) return;
+  if (!/^image\//i.test(file.type || "image/")) { say("이미지 파일만 넣을 수 있어요.", true); return; }
+  try {
+    say("저장 중…", false);
+    const res = await galleryResizeFile(file);
+    const rec = {
+      id: galleryNewPhotoId(),
+      charId: cid,
+      charName: CHARS[cid] ? CHARS[cid].name : "",
+      workId: CHARS[cid] ? (CHARS[cid].workId || "bluebeard") : "",
+      blob: res.blob,
+      width: res.w,
+      height: res.h,
+      createdAt: Date.now(),
+      fileName: file.name || ""
+    };
+    await galleryPut(rec);
+    setPrimaryPhotoId(cid, rec.id);
+    await refreshCharThumbs();
+    if (appCurrentView === "gallery") renderGallery();
+    try { refreshHomeSummary(); } catch (e) {}
+    say("✅ " + (CHARS[cid].name || cid) + " 대표 이미지로 등록했어요. 노벨AI Precise Reference에 이 사진을 넣으세요.", false);
+  } catch (err) {
+    say("등록하지 못했어요: " + (err && err.message ? err.message : err), true);
+  }
+}
+
+/* ---------- 14. 초기화 · 이벤트 ---------- */
+
+function initNovelAiV20() {
+  // 화풍 · 품질 · 네거티브
+  renderNaiStyleChips();
+  renderNaiQualityChips();
+  renderNaiNegPresetChips();
+  renderNaiTagCats();
+  renderNaiWeights();
+  renderNaiVars();
+  renderUniformPanel();
+
+  const qf = document.getElementById("naiQualityFrontChk");
+  if (qf) {
+    qf.checked = !!state.naiQualityFront;
+    qf.onchange = () => {
+      state.naiQualityFront = !!qf.checked;
+      try { localStorage.setItem("pixai_naiQualityFront", state.naiQualityFront ? "1" : "0"); } catch (e) {}
+      renderNovelAiOutput();
+    };
+  }
+  const cens = document.getElementById("naiCensoredChk");
+  if (cens) {
+    cens.checked = !!state.censored;
+    cens.onchange = () => {
+      state.censored = !!cens.checked;
+      try { localStorage.setItem("pixai_censored", state.censored ? "1" : "0"); } catch (e) {}
+      try { buildPrompt(); } catch (e) {}
+      renderNovelAiOutput();
+    };
+  }
+  const workInput = document.getElementById("naiWorkTagInput");
+  if (workInput) {
+    workInput.value = state.naiWorkTag || "";
+    workInput.oninput = () => {
+      state.naiWorkTag = workInput.value;
+      try { localStorage.setItem("pixai_nai_workTag", state.naiWorkTag); } catch (e) {}
+      renderNovelAiOutput();
+    };
+  }
+  const seedInput = document.getElementById("naiSeedInput");
+  if (seedInput) {
+    seedInput.value = localStorage.getItem("pixai_seed_memo") || "";
+    seedInput.oninput = () => {
+      try { localStorage.setItem("pixai_seed_memo", seedInput.value); } catch (e) {}
+    };
+  }
+  const extraInput = document.getElementById("naiExtraInput");
+  if (extraInput) {
+    extraInput.value = state.naiExtra || "";
+    extraInput.oninput = () => {
+      state.naiExtra = extraInput.value;
+      try { localStorage.setItem("pixai_nai_extra", state.naiExtra); } catch (e) {}
+      renderNovelAiOutput();
+    };
+  }
+
+  // 가중치 도구
+  const wsel = document.getElementById("naiWeightSel");
+  if (wsel) {
+    wsel.innerHTML = "";
+    NAI_WEIGHT_OPS.forEach(op => {
+      const o = document.createElement("option");
+      o.value = op.id;
+      o.textContent = op.label;
+      wsel.appendChild(o);
+    });
+    wsel.value = NAI_WEIGHT_OPS[0].id;
+  }
+  const wadd = document.getElementById("naiWeightAddBtn");
+  if (wadd) {
+    wadd.onclick = () => {
+      const input = document.getElementById("naiWeightTagInput");
+      const tag = input ? input.value.trim() : "";
+      const op = wsel ? wsel.value : "brace";
+      const st = document.getElementById("naiWeightStatus");
+      if (!tag) {
+        if (st) { st.style.display = "block"; st.textContent = "태그를 먼저 적어 주세요."; }
+        return;
+      }
+      const weighted = naiApplyWeight(tag, op);
+      if (weighted && naiWeights.indexOf(weighted) < 0) naiWeights.push(weighted);
+      naiSaveWeights();
+      if (input) input.value = "";
+      if (st) { st.style.display = "block"; st.textContent = "추가: " + weighted; }
+      renderNaiWeights();
+      renderNovelAiOutput();
+    };
+  }
+
+  // 변수
+  const vadd = document.getElementById("naiVarAddBtn");
+  if (vadd) {
+    vadd.onclick = () => {
+      const catEl = document.getElementById("naiVarCat");
+      const keyEl = document.getElementById("naiVarKey");
+      const valEl = document.getElementById("naiVarVal");
+      const rndEl = document.getElementById("naiVarRandomChk");
+      const cat = catEl ? catEl.value.trim() : "";
+      const key = keyEl ? keyEl.value.trim() : "";
+      const values = valEl ? valEl.value.split(",").map(s => s.trim()).filter(Boolean).slice(0, 10) : [];
+      if (!cat || !key || !values.length) return;
+      naiVars = naiVars.filter(v => !(String(v.cat).toLowerCase() === cat.toLowerCase() && String(v.key).toLowerCase() === key.toLowerCase()));
+      naiVars.push({ cat: cat, key: key, values: values, random: !!(rndEl && rndEl.checked) });
+      naiSaveVars();
+      if (catEl) catEl.value = "";
+      if (keyEl) keyEl.value = "";
+      if (valEl) valEl.value = "";
+      if (rndEl) rndEl.checked = false;
+      renderNaiVars();
+      renderNovelAiOutput();
+    };
+  }
+
+  // 교복 파츠
+  const utype = document.getElementById("uniformTypeSel");
+  if (utype) utype.onchange = () => { renderUniformPanel(); };
+  const ubtn = document.getElementById("uniformBuildBtn");
+  if (ubtn) ubtn.onclick = () => { buildUniformOut(); };
+  const ucopy = document.getElementById("uniformCopyBtn");
+  if (ucopy) {
+    ucopy.onclick = () => {
+      const el = document.getElementById("uniformOut");
+      naiCopyText(el ? el.value : "", ucopy);
+    };
+  }
+
+  // 일괄 행동
+  renderNaiBatchCat();
+  renderNaiBatchChips();
+  const brun = document.getElementById("naiBatchRunBtn");
+  if (brun) brun.onclick = () => { runNaiBatch(); };
+  const bcd = document.getElementById("naiBatchCooldown");
+  if (bcd) bcd.onchange = () => { renderNaiBatchList(); };
+  const bcopy = document.getElementById("naiBatchCopyBtn");
+  if (bcopy) {
+    bcopy.onclick = () => {
+      if (!naiBatchResults.length) return;
+      const text = naiBatchResults.map(r => r.name + "\n" + r.text).join("\n\n");
+      naiCopyText(text, bcopy);
+    };
+  }
+
+  // CSV
+  const cexp = document.getElementById("naiCsvExportBtn");
+  if (cexp) cexp.onclick = () => { naiCsvDownload(); };
+  const cimp = document.getElementById("naiCsvImportBtn");
+  const cinput = document.getElementById("naiCsvInput");
+  if (cimp && cinput) {
+    cimp.onclick = () => { cinput.value = ""; cinput.click(); };
+    cinput.onchange = () => {
+      const f = cinput.files && cinput.files[0];
+      if (!f) return;
+      try {
+        const fr = new FileReader();
+        fr.onload = () => naiCsvApply(fr.result);
+        fr.readAsText(f, "utf-8");
+      } catch (e) {
+        const st = document.getElementById("naiCsvStatus");
+        if (st) { st.style.display = "block"; st.textContent = "CSV를 읽지 못했어요."; }
+      }
+    };
+  }
+
+  // V5 · 인페인트
+  const v5copy = document.getElementById("naiV5CopyBtn");
+  if (v5copy) v5copy.onclick = () => naiCopyText(naiV5Text(), v5copy);
+  const icopy = document.getElementById("naiInpaintCopyBtn");
+  if (icopy) {
+    icopy.onclick = () => {
+      const el = document.getElementById("naiInpaintInput");
+      naiCopyText(el ? el.value : "", icopy);
+    };
+  }
+
+  // 노벨AI 출력 복사
+  const copies = [
+    ["naiCopyBaseBtn", "naiBaseOut"],
+    ["naiCopyNegBtn", "naiNegOut"],
+    ["naiCopyChar1Btn", "naiChar1Out"],
+    ["naiCopyChar2Btn", "naiChar2Out"],
+    ["naiCopyChar3Btn", "naiChar3Out"]
+  ];
+  copies.forEach(pair => {
+    const btn = document.getElementById(pair[0]);
+    if (btn) btn.onclick = () => selectAndCopy(pair[1], btn);
+  });
+  const mob = document.getElementById("copyNaiBaseMob");
+  if (mob) mob.onclick = () => selectAndCopy("naiBaseOut", mob);
+
+  // 기본 이미지 탭
+  const bBuild = document.getElementById("basicBuildBtn");
+  if (bBuild) bBuild.onclick = () => { buildBasicPrompt(); };
+  const bPos = document.getElementById("basicCopyPosBtn");
+  if (bPos) bPos.onclick = () => selectAndCopy("basicPosOut", bPos);
+  const bNeg = document.getElementById("basicCopyNegBtn");
+  if (bNeg) bNeg.onclick = () => selectAndCopy("basicNegOut", bNeg);
+  const bInput = document.getElementById("basicExtraLook");
+  if (bInput) {
+    bInput.oninput = () => {
+      state.basicExtra = bInput.value;
+      try { localStorage.setItem("pixai_basic_extra", state.basicExtra); } catch (e) {}
+      buildBasicPrompt();
+    };
+  }
+  [["basicHairColor", "basicHairColor"], ["basicHairLength", "basicHairLength"], ["basicEyes", "basicEyes"], ["basicBody", "basicBody"]].forEach(p => {
+    const el = document.getElementById(p[0]);
+    if (!el) return;
+    el.onchange = () => {
+      state[p[1]] = el.value;
+      try { localStorage.setItem("pixai_" + p[1], el.value); } catch (e) {}
+      buildBasicPrompt();
+    };
+  });
+  const bPhotoBtn = document.getElementById("basicPhotoBtn");
+  const bPhotoInput = document.getElementById("basicPhotoInput");
+  if (bPhotoBtn && bPhotoInput) {
+    bPhotoBtn.onclick = () => { bPhotoInput.value = ""; bPhotoInput.click(); };
+    bPhotoInput.onchange = () => {
+      const f = bPhotoInput.files && bPhotoInput.files[0];
+      if (f) basicRegisterPrimaryFile(f);
+    };
+  }
+  const bBack = document.getElementById("backFromBasicBtn");
+  if (bBack) bBack.onclick = () => setAppView("studio");
+  const hBack = document.getElementById("backFromHelpBtn");
+  if (hBack) hBack.onclick = () => setAppView("studio");
+
+  renderBasicTab();
+  renderNovelAiOutput();
+}
+initNovelAiV20();
 
 applySafeModeUI();
 loadCharFields();
@@ -4690,10 +7133,18 @@ const BACKUP_ENUM_KEYS = {
 const BACKUP_STRING_KEYS = new Set([
   "pixai_actionId", "pixai_outfitId", "pixai_exprId", "pixai_bgId", "pixai_gazeId", "pixai_shotSize",
   "pixai_cameraAngle", "pixai_lightingId", "pixai_threesomeMode", "pixai_domActor", "pixai_subActor",
-  "pixai_workId", "pixai_charId"
+  "pixai_workId", "pixai_charId",
+  // v20: 노벨AI 설정·기본 이미지 탭 선택값
+  "pixai_naiStyle", "pixai_naiNegPreset", "pixai_nai_workTag", "pixai_nai_extra", "pixai_seed_memo",
+  "pixai_basic_charId", "pixai_basic_hairColor", "pixai_basic_hairLength", "pixai_basic_eyes",
+  "pixai_basic_body", "pixai_basic_extra", "pixai_basic_outfitId", "pixai_basic_bgId"
 ]);
-const BACKUP_FLAG_KEYS = new Set(["pixai_multiAction", "pixai_pov", "pixai_headBack", "pixai_maleBlack", "pixai_blackBg", "pixai_threesome", "pixai_safeMode", "pixai_elli_v2_migrated"]);
-const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_effects"]);
+const BACKUP_FLAG_KEYS = new Set(["pixai_multiAction", "pixai_pov", "pixai_headBack", "pixai_maleBlack", "pixai_blackBg", "pixai_threesome", "pixai_safeMode", "pixai_elli_v2_migrated",
+  // v20
+  "pixai_censored", "pixai_naiQualityFront"]);
+const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_effects",
+  // v20
+  "pixai_naiQualityExtra", "pixai_nai_weights"]);
 const BACKUP_ARRAY_KEYS = new Set(["pixai_custom_exprs", "pixai_custom_bgs", "pixai_custom_outfits", "pixai_custom_works"]);
 const BACKUP_BANNED_IDS = new Set(["__proto__", "constructor", "prototype"]);
 // pixai_deleted_items에 담기는 삭제 기록 종류(작품·캐릭터·동작·표정·배경·의상)
@@ -4849,6 +7300,22 @@ function sanitizeBackupStorage(storageObj) {
           if (pid) clean[cid] = pid;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+      }
+    } else if (k === "pixai_nai_vars") {
+      // v20: 변수/랜덤 변수 정의([{cat, key, values[], random}])
+      const arr = backupParseMaybe(raw);
+      if (Array.isArray(arr)) {
+        const clean = [];
+        arr.forEach(v => {
+          if (!backupIsPlainObject(v)) return;
+          const cat = String(v.cat || "").trim().slice(0, 40);
+          const key = String(v.key || "").trim().slice(0, 40);
+          if (!cat || !key || BACKUP_BANNED_IDS.has(cat)) return;
+          const values = backupStrList(v.values);
+          if (!values) return;
+          clean.push({ cat: cat, key: key, values: values.slice(0, 10), random: !!v.random });
+        });
+        if (clean.length) value = JSON.stringify(clean);
       }
     } else if (/^pixai_char_edited_[A-Za-z0-9_\-]+$/.test(k)) {
       if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
@@ -6595,6 +9062,28 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
   let lastPt = null;
   let lassoPts = [];
   let lassoBase = null;
+  let loadedGalleryPhoto = null;
+  const gSaveCharSel = document.getElementById("censorSaveCharSel");
+  const gSaveNewBtn = document.getElementById("censorSaveNewBtn");
+  const gSaveOverwriteBtn = document.getElementById("censorSaveOverwriteBtn");
+  const gSaveStatus = document.getElementById("censorSaveGalleryStatus");
+
+  function refreshCensorSaveChars(preferCharId) {
+    if (!gSaveCharSel) return;
+    const chars = typeof CHARS !== "undefined" ? Object.keys(CHARS).filter(id => !(typeof isItemDeleted === "function" && isItemDeleted("chars", id))).map(id => ({ id, name: CHARS[id].name })) : [];
+    const prev = preferCharId || gSaveCharSel.value;
+    gSaveCharSel.innerHTML = "";
+    chars.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.name;
+      gSaveCharSel.appendChild(opt);
+    });
+    if (prev && chars.some(c => c.id === prev)) gSaveCharSel.value = prev;
+    if (gSaveOverwriteBtn) {
+      gSaveOverwriteBtn.disabled = !(loadedGalleryPhoto && loadedGalleryPhoto.id);
+    }
+  }
 
   if (toolSeg) {
     toolSeg.querySelectorAll("button").forEach(btn => {
@@ -6631,33 +9120,140 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
     sizeVal.textContent = sizeRange.value + "%";
   };
 
+  function loadImageSrc(src, cleanup) {
+    const img = new Image();
+    img.onload = () => {
+      origImg = img;
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      origCanvas.width = canvas.width;
+      origCanvas.height = canvas.height;
+      origCtx.clearRect(0, 0, origCanvas.width, origCanvas.height);
+      origCtx.drawImage(img, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      history = [];
+      pushHistory();
+      controls.style.display = "block";
+      setAutoStatus("");
+      refreshCensorSaveChars(loadedGalleryPhoto && loadedGalleryPhoto.charId);
+      if (gSaveStatus) {
+        gSaveStatus.textContent = loadedGalleryPhoto
+          ? "기존 사진 덮어쓰기 또는 원본 유지(새 사진 저장)를 고를 수 있어요."
+          : "원본을 두고 새 사진으로 캐릭터 갤러리에 저장할 수 있어요.";
+      }
+      if (typeof cleanup === "function") cleanup();
+    };
+    img.onerror = () => {
+      if (typeof cleanup === "function") cleanup();
+    };
+    img.src = src;
+  }
+
   pickBtn.onclick = () => fileInput.click();
   fileInput.onchange = (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    loadedGalleryPhoto = null;
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        origImg = img;
-        canvas.width = img.naturalWidth || img.width;
-        canvas.height = img.naturalHeight || img.height;
-        origCanvas.width = canvas.width;
-        origCanvas.height = canvas.height;
-        origCtx.clearRect(0, 0, origCanvas.width, origCanvas.height);
-        origCtx.drawImage(img, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0);
-        history = [];
-        pushHistory();
-        controls.style.display = "block";
-        setAutoStatus("");
-      };
-      img.src = ev.target.result;
-    };
+    reader.onload = (ev) => loadImageSrc(ev.target.result);
     reader.readAsDataURL(file);
     fileInput.value = "";
   };
+
+  const gPickBtn = document.getElementById("censorGalleryPickBtn");
+  const gPicker = document.getElementById("censorGalleryPicker");
+  const gCharSel = document.getElementById("censorGalleryCharSel");
+  const gGrid = document.getElementById("censorGalleryGrid");
+  const gCloseBtn = document.getElementById("censorGalleryCloseBtn");
+  let gPickUrls = [];
+
+  function revokeGPickUrls() {
+    gPickUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    gPickUrls = [];
+  }
+
+  async function renderCensorGalleryPicker() {
+    if (!gCharSel || !gGrid || typeof galleryGetAll !== "function") return;
+    revokeGPickUrls();
+    gGrid.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">불러오는 중...</div>';
+    let photos = [];
+    try { photos = await galleryGetAll(); } catch (e) { photos = []; }
+    const byChar = {};
+    photos.forEach(p => {
+      const cid = p && p.charId ? p.charId : "unknown";
+      if (!byChar[cid]) byChar[cid] = [];
+      byChar[cid].push(p);
+    });
+    const chars = typeof getAllActiveChars === "function" ? getAllActiveChars() : (typeof CHARS !== "undefined" ? Object.keys(CHARS).map(id => ({ id: id, name: (CHARS[id] && CHARS[id].name) || id })) : []);
+    const knownIds = new Set(chars.map(c => c.id));
+    const options = [{ id: "__all__", name: "전체 캐릭터 (" + photos.length + "장)" }];
+    chars.forEach(c => {
+      const cnt = (byChar[c.id] || []).length;
+      if (cnt > 0) options.push({ id: c.id, name: c.name + " (" + cnt + "장)" });
+    });
+    Object.keys(byChar).forEach(cid => {
+      if (!knownIds.has(cid)) options.push({ id: cid, name: cid + " (" + byChar[cid].length + "장)" });
+    });
+    const prevVal = gCharSel.value || "__all__";
+    gCharSel.innerHTML = "";
+    options.forEach(o => {
+      const opt = document.createElement("option");
+      opt.value = o.id;
+      opt.textContent = o.name;
+      gCharSel.appendChild(opt);
+    });
+    if (options.some(o => o.id === prevVal)) gCharSel.value = prevVal;
+
+    const selId = gCharSel.value || "__all__";
+    const list = (selId === "__all__" ? photos : (byChar[selId] || [])).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    gGrid.innerHTML = "";
+    if (!list.length) {
+      gGrid.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">캐릭터 갤러리에 저장된 사진이 없어요.</div>';
+      return;
+    }
+    list.forEach(p => {
+      const url = p.blob ? URL.createObjectURL(p.blob) : (p.dataUrl || "");
+      if (!url) return;
+      if (p.blob) gPickUrls.push(url);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.style.cssText = "padding:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; aspect-ratio:1/1; background:#111; cursor:pointer;";
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = p.name || "";
+      img.style.cssText = "width:100%; height:100%; object-fit:cover; display:block;";
+      btn.appendChild(img);
+      btn.onclick = () => {
+        loadedGalleryPhoto = { id: p.id, charId: p.charId, name: p.name || "" };
+        if (p.blob) {
+          const loadUrl = URL.createObjectURL(p.blob);
+          loadImageSrc(loadUrl, () => { try { URL.revokeObjectURL(loadUrl); } catch (e) {} });
+        } else if (p.dataUrl) {
+          loadImageSrc(p.dataUrl);
+        }
+        gPicker.style.display = "none";
+        revokeGPickUrls();
+      };
+      gGrid.appendChild(btn);
+    });
+  }
+
+  if (gPickBtn && gPicker) {
+    gPickBtn.onclick = () => {
+      const open = gPicker.style.display === "none";
+      gPicker.style.display = open ? "block" : "none";
+      if (open) renderCensorGalleryPicker();
+      else revokeGPickUrls();
+    };
+  }
+  if (gCharSel) gCharSel.onchange = () => renderCensorGalleryPicker();
+  if (gCloseBtn && gPicker) {
+    gCloseBtn.onclick = () => {
+      gPicker.style.display = "none";
+      revokeGPickUrls();
+    };
+  }
 
   function getPt(e) {
     const rect = canvas.getBoundingClientRect();
@@ -7054,6 +9650,61 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
     a.click();
     document.body.removeChild(a);
   };
+
+  function canvasToGalleryBlob() {
+    return new Promise((resolve, reject) => {
+      try {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("이미지 변환에 실패했어요."));
+        }, "image/jpeg", typeof GALLERY_JPEG_QUALITY === "number" ? GALLERY_JPEG_QUALITY : 0.9);
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  async function saveCensorToGallery(overwrite) {
+    if (!origImg) return;
+    if (typeof galleryPut !== "function") return;
+    const charId = gSaveCharSel ? gSaveCharSel.value : "";
+    if (!charId && !overwrite) {
+      if (gSaveStatus) gSaveStatus.textContent = "저장할 캐릭터를 먼저 골라 주세요.";
+      return;
+    }
+    try {
+      const blob = await canvasToGalleryBlob();
+      const now = Date.now();
+      if (overwrite && loadedGalleryPhoto && loadedGalleryPhoto.id) {
+        const prev = typeof galleryGet === "function" ? await galleryGet(loadedGalleryPhoto.id) : null;
+        if (!prev) {
+          if (gSaveStatus) gSaveStatus.textContent = "원본 사진을 찾지 못해 새 사진으로 저장할게요.";
+          return saveCensorToGallery(false);
+        }
+        await galleryPut(Object.assign({}, prev, { blob, updatedAt: now }));
+        if (gSaveStatus) gSaveStatus.textContent = "✅ 기존 사진을 검열본으로 덮어썼어요!";
+      } else {
+        const newId = "photo_" + now + "_" + Math.random().toString(36).slice(2, 7);
+        const targetChar = charId || (loadedGalleryPhoto && loadedGalleryPhoto.charId) || "charlotte";
+        await galleryPut({ id: newId, charId: targetChar, blob, createdAt: now, name: "censored_" + now + ".jpg" });
+        if (typeof getPrimaryPhotoId === "function" && typeof setPrimaryPhotoId === "function" && !getPrimaryPhotoId(targetChar)) {
+          await setPrimaryPhotoId(targetChar, newId);
+        }
+        loadedGalleryPhoto = { id: newId, charId: targetChar, name: "censored_" + now + ".jpg" };
+        if (gSaveOverwriteBtn) gSaveOverwriteBtn.disabled = false;
+        const cname = (typeof CHARS !== "undefined" && CHARS[targetChar]) ? CHARS[targetChar].name : targetChar;
+        if (gSaveStatus) gSaveStatus.textContent = "✅ " + cname + " 갤러리에 새 사진으로 저장했어요! (원본 유지)";
+      }
+      if (typeof refreshCharThumbs === "function") await refreshCharThumbs();
+      if (typeof renderGallery === "function") await renderGallery();
+      if (typeof refreshHomeSummary === "function") await refreshHomeSummary();
+    } catch (err) {
+      if (gSaveStatus) gSaveStatus.textContent = "❌ 저장 실패: " + (err && err.message ? err.message : err);
+    }
+  }
+
+  if (gSaveNewBtn) gSaveNewBtn.onclick = () => saveCensorToGallery(false);
+  if (gSaveOverwriteBtn) gSaveOverwriteBtn.onclick = () => saveCensorToGallery(true);
 })();
 // v15: 화면 전환은 setAppView() 하나로 통합. 기존 호출 이름은 그대로 동작한다.
 function switchMainView(view) {
