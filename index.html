@@ -793,7 +793,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v20</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v32</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -997,6 +997,13 @@
         <span style="font-size:11px; color:var(--muted);">기본: 검은 배경</span>
       </div>
       <div class="chips" id="bgChips"></div>
+      <div id="solidBgPalette" class="inline-panel" style="display:none; margin-top:8px;">
+        <div class="inline-panel-head">
+          <span>🎨 단색 배경 색깔 선택</span>
+          <button type="button" class="mini-btn" id="closeSolidBgBtn">닫기</button>
+        </div>
+        <div class="chips" id="solidBgChips"></div>
+      </div>
       <div id="addBgBox" class="inline-panel" style="display:none;">
         <div class="inline-panel-head">
           <span>➕ 새 배경 추가</span>
@@ -1012,6 +1019,10 @@
       <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
         <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">🕒 시간대 · 조명</div>
         <div class="chips" id="lightingChips"></div>
+      </div>
+      <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+        <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">🌸 계절 · 날씨</div>
+        <div class="chips" id="seasonChips"></div>
       </div>
       <div id="bgEditBox" class="inline-panel" style="display:none;">
         <div class="inline-panel-head">
@@ -1516,6 +1527,13 @@
 
         <div class="nai-label" style="margin-top:10px;">🖼️ 배경 (기본: 단색·심플)</div>
         <div class="chips" id="basicBgChips"></div>
+        <div id="basicSolidBgPalette" class="inline-panel" style="display:none; margin-top:8px;">
+          <div class="inline-panel-head">
+            <span>🎨 단색 배경 색깔 선택</span>
+            <button type="button" class="mini-btn" id="closeBasicSolidBgBtn">닫기</button>
+          </div>
+          <div class="chips" id="basicSolidBgChips"></div>
+        </div>
 
         <div class="btn-row"><button type="button" class="mini-btn primary" id="basicBuildBtn">다시 조립</button></div>
 
@@ -2156,7 +2174,20 @@ const EXPRS = [
 ];
 
 const BGS = [
-  { id: "black", name: "검은 기본 배경", tags: "simple background, black background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "black", name: "⬛ 검은 기본 배경", tags: "simple background, black background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "white", name: "⬜ 흰색 단색", tags: "simple background, white background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "grey", name: "🔘 회색 단색", tags: "simple background, grey background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "cream", name: "🍦 크림 · 베이지 단색", tags: "simple background, beige background, cream background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_blue", name: "🩵 하늘색 단색", tags: "simple background, light blue background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_pink", name: "🩷 분홍색 단색", tags: "simple background, pink background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_purple", name: "💜 연보라 단색", tags: "simple background, purple background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_green", name: "💚 연두색 단색", tags: "simple background, light green background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_navy", name: "🌌 딥 네이비 단색", tags: "simple background, dark blue background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_red", name: "❤️ 연한 빨강 단색", tags: "simple background, light red background, pastel red background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_orange", name: "🧡 연한 주황 단색", tags: "simple background, light orange background, pastel orange background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_yellow", name: "💛 연한 노랑 단색", tags: "simple background, light yellow background, pastel yellow background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_mint", name: "🌿 민트색 단색", tags: "simple background, mint background, light green background", neg: "scenery, outdoors, indoors, brick wall", black: true },
+  { id: "bg_brown", name: "🤎 연한 갈색 단색", tags: "simple background, light brown background, tan background", neg: "scenery, outdoors, indoors, brick wall", black: true },
   { id: "castle", name: "어두운 성 안", tags: "dim lighting, dark shadow, dark stone brick wall background, medieval castle stone wall, weathered dark bricks", neg: "" },
   { id: "bedroom", name: "침실 · 침대방", tags: "bedroom, on bed, bed, pillow, bedsheet, indoors", neg: "" },
   { id: "dining", name: "식탁", tags: "dining room, dining table, table, chair, indoors, warm lighting", neg: "" },
@@ -2177,7 +2208,22 @@ const BGS = [
   { id: "wedding", name: "결혼식장", tags: "wedding venue, church interior, wedding aisle, floral arch, stained glass, pews, indoors", neg: "on bed, outdoors" },
   { id: "doorway", name: "문 앞 · 문 열기", tags: "open door, doorway, doorframe, standing in doorway, holding doorknob, entering room, indoors", neg: "on bed, outdoors" },
   { id: "library", name: "도서관", tags: "library, bookshelves, books, wooden desk, reading room, indoors", neg: "on bed, outdoors" },
-  { id: "convenience_store", name: "편의점", tags: "convenience store, store shelves, fluorescent lighting, indoors, snacks, drinks", neg: "outdoors, bedroom, on bed" }
+  { id: "convenience_store", name: "편의점", tags: "convenience store, store shelves, fluorescent lighting, indoors, snacks, drinks", neg: "outdoors, bedroom, on bed" },
+  { id: "cyberpunk_city", name: "🌃 사이버펑크 거리", tags: "cyberpunk, futuristic city, neon lights, hologram, night, rain, wet street, skyscraper, sci-fi", neg: "indoors, bedroom, on bed, medieval, fantasy" },
+  { id: "cyberpunk_lab", name: "🧪 SF 연구실 · 랩", tags: "sci-fi, futuristic room, laboratory, hologram screens, glowing lights, metal walls, indoors", neg: "outdoors, bedroom, on bed, medieval" },
+  { id: "fantasy_castle", name: "🏰 판타지 왕성 · 홀", tags: "fantasy, castle interior, grand hall, chandelier, marble floor, stained glass, pillars, indoors", neg: "modern, neon, skyscraper, outdoors, on bed" },
+  { id: "fantasy_forest", name: "🌳 판타지 신비의 숲", tags: "fantasy, enchanted forest, glowing particles, giant trees, sunlight filtering through trees, nature, outdoors", neg: "indoors, bedroom, on bed, modern, city" },
+  { id: "fantasy_tavern", name: "🍺 중세 판타지 선술집", tags: "medieval, tavern, wooden tables, warm fireplace, lanterns, barrels, indoors", neg: "modern, neon, outdoors, on bed" },
+  { id: "fantasy_ruins", name: "🏛️ 고대 유적 · 신전", tags: "fantasy, ancient ruins, stone pillars, temple, overgrown vines, dramatic lighting, outdoors", neg: "modern, neon, bedroom, on bed" },
+  { id: "modern_cafe", name: "☕ 현대 카페", tags: "cafe, coffee shop, wooden table, window, warm lighting, pastries, indoors", neg: "outdoors, bedroom, on bed" },
+  { id: "modern_office", name: "💼 현대 오피스 · 사무실", tags: "office, desk, computer monitor, glass window, city view, indoors", neg: "outdoors, bedroom, on bed" },
+  { id: "modern_rooftop", name: "🏙️ 빌딩 옥상 · 야경", tags: "rooftop, building rooftop, chain-link fence, night sky, city lights, cityscape, outdoors", neg: "indoors, bedroom, on bed" },
+  { id: "modern_subway", name: "🚇 지하철 · 전철 안", tags: "train interior, subway, subway seats, handrails, window, fluorescent lighting, indoors", neg: "outdoors, bedroom, on bed" },
+  { id: "apartment_front", name: "🏢 아파트 앞", tags: "apartment building, residential area, sidewalk, parked cars, trees, street, daylight, outdoors", neg: "indoors, bedroom, on bed" },
+  { id: "schoolyard", name: "🏫 운동장 · 학교 앞", tags: "schoolyard, school building, sports field, running track, school gate, fence, trees, sky, outdoors", neg: "indoors, bedroom, on bed, classroom" },
+  { id: "school_commute", name: "🎒 등굣길", tags: "street, sidewalk, crosswalk, utility poles, trees, morning sunlight, residential area, outdoors", neg: "indoors, bedroom, on bed, night" },
+  { id: "roadside", name: "🛣️ 길가 · 도로변", tags: "roadside, street, pavement, crosswalk, guardrail, streetlight, city street, trees, outdoors", neg: "indoors, bedroom, on bed" },
+  { id: "hotel_room", name: "🏨 호텔 방", tags: "hotel room, luxury bedroom, king bed, dim lighting, warm lighting, large window, city view, indoors", neg: "outdoors, classroom, school" }
 ];
 
 // 저장된 커스텀 항목 및 수정 내역 불러오기
@@ -2335,6 +2381,7 @@ let state = {
   exprId: localStorage.getItem("pixai_exprId") || "auto",
   bgId: localStorage.getItem("pixai_bgId") || "black",
   lightingId: localStorage.getItem("pixai_lightingId") || "auto",
+  seasonId: localStorage.getItem("pixai_seasonId") || "auto",
   gazeId: localStorage.getItem("pixai_gazeId") || "auto",
   pov: localStorage.getItem("pixai_pov") === "1",
   headBack: localStorage.getItem("pixai_headBack") === "1",
@@ -2411,8 +2458,17 @@ const LIGHTINGS = [
   { id: "auto", name: "기본", tags: "" },
   { id: "daylight", name: "☀️ 낮 햇살", tags: "daylight, sunlight, bright lighting, natural light" },
   { id: "sunset", name: "🌅 노을", tags: "sunset, golden hour, orange sky, warm lighting" },
-  { id: "night", name: "🌙 밤 · 어두움", tags: "night, dark, dim lighting, moody lighting, shadows" },
-  { id: "neon", name: "🌆 네온 · 호텔", tags: "neon lights, colorful lighting, moody lighting, night" }
+  { id: "night", name: "🌙 밤 · 어두움", tags: "night, dark, dim lighting, moody lighting, shadows" }
+];
+
+const SEASONS = [
+  { id: "auto", name: "기본(없음)", tags: "" },
+  { id: "spring_sakura", name: "🌸 봄 · 벚꽃", tags: "spring, cherry blossoms, falling petals, soft sunlight" },
+  { id: "summer", name: "🌿 여름 · 맑음", tags: "summer, blue sky, bright sunlight, lush green" },
+  { id: "autumn", name: "🍁 가을 · 단풍", tags: "autumn, autumn leaves, falling leaves, warm sunlight" },
+  { id: "winter_snow", name: "❄️ 겨울 · 눈", tags: "winter, snow, snowfall, cold atmosphere" },
+  { id: "rain", name: "☔ 비 · 빗방울", tags: "rain, raining, raindrop, wet surface, overcast" },
+  { id: "cloudy", name: "☁️ 흐림 · 구름", tags: "cloudy sky, overcast, soft diffused light" }
 ];
 
 const GAZES = [
@@ -2952,6 +3008,22 @@ function renderCameraChips() {
       lEl.appendChild(b);
     });
   }
+  const seasonEl = document.getElementById("seasonChips");
+  if (seasonEl) {
+    seasonEl.innerHTML = "";
+    SEASONS.forEach(item => {
+      const b = document.createElement("button");
+      b.className = "chip" + (state.seasonId === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.onclick = () => {
+        state.seasonId = item.id;
+        localStorage.setItem("pixai_seasonId", item.id);
+        renderCameraChips();
+        buildPrompt();
+      };
+      seasonEl.appendChild(b);
+    });
+  }
   const gEl = document.getElementById("gazeChips");
   if (gEl) {
     gEl.innerHTML = "";
@@ -3062,18 +3134,75 @@ function renderOutfitChips() {
   autoGrowAll();
 }
 
+let solidBgOpen = false;
+let lastSolidBgId = "black";
+let basicSolidBgOpen = false;
+let lastBasicSolidBgId = "black";
+
 function renderBgChips() {
   const el = document.getElementById("bgChips");
   el.innerHTML = "";
   const curBg = BGS.find(b => b.id === state.bgId) || BGS[0];
   state.bgId = curBg.id;
-  BGS.forEach(bItem => {
+  if (curBg.black) lastSolidBgId = curBg.id;
+
+  const solidBgs = BGS.filter(b => !!b.black);
+  const normalBgs = BGS.filter(b => !b.black);
+
+  if (solidBgs.length) {
+    const sb = document.createElement("button");
+    sb.className = "chip" + (curBg.black ? " active" : "");
+    sb.textContent = curBg.black ? ("🎨 단색 · " + curBg.name + (solidBgOpen ? " ▴" : " ▾")) : ("🎨 단색 배경" + (solidBgOpen ? " ▴" : " ▾"));
+    sb.onclick = () => {
+      if (curBg.black) {
+        solidBgOpen = !solidBgOpen;
+      } else {
+        state.bgId = BGS.some(b => b.id === lastSolidBgId && b.black) ? lastSolidBgId : solidBgs[0].id;
+        localStorage.setItem("pixai_bgId", state.bgId);
+        solidBgOpen = true;
+      }
+      renderBgChips();
+      buildPrompt();
+    };
+    el.appendChild(sb);
+  }
+
+  const pal = document.getElementById("solidBgPalette");
+  const palChips = document.getElementById("solidBgChips");
+  const closePalBtn = document.getElementById("closeSolidBgBtn");
+  if (closePalBtn && !closePalBtn._bound) {
+    closePalBtn._bound = true;
+    closePalBtn.onclick = () => { solidBgOpen = false; renderBgChips(); };
+  }
+  if (pal && palChips) {
+    pal.style.display = (solidBgOpen && solidBgs.length) ? "block" : "none";
+    palChips.innerHTML = "";
+    if (solidBgOpen) {
+      solidBgs.forEach(bItem => {
+        const b = document.createElement("button");
+        b.className = "chip" + (state.bgId === bItem.id ? " active" : "");
+        b.textContent = bItem.name;
+        b.onclick = () => {
+          lastSolidBgId = bItem.id;
+          state.bgId = bItem.id;
+          localStorage.setItem("pixai_bgId", bItem.id);
+          solidBgOpen = false;
+          renderBgChips();
+          buildPrompt();
+        };
+        palChips.appendChild(b);
+      });
+    }
+  }
+
+  normalBgs.forEach(bItem => {
     const b = document.createElement("button");
     b.className = "chip" + (state.bgId === bItem.id ? " active" : "");
     b.textContent = bItem.name;
     b.onclick = () => {
       state.bgId = bItem.id;
       localStorage.setItem("pixai_bgId", bItem.id);
+      solidBgOpen = false;
       renderBgChips();
       buildPrompt();
     };
@@ -3334,7 +3463,13 @@ function stripSafeModeLeaks(text) {
   if (!state.safeMode || !text) return text;
   return String(text).split(",").map(t => t.trim()).filter(t => {
     if (!t) return false;
-    const k = t.replace(/^\(+|\)+$/g, "").split(":")[0].trim().toLowerCase();
+    const k = t
+      .replace(/^(?:-?\d+(?:\.\d+)?::)+/g, "")
+      .replace(/::$/g, "")
+      .replace(/^[\(\{\[]+|[\)\}\]]+$/g, "")
+      .split(":")[0]
+      .trim()
+      .toLowerCase();
     if (!k) return false;
     if (SAFE_PROMPT_STRIP.has(k)) return false;
     if (/^(cum|penis|pussy|cock|dick)(\s|$)/.test(k)) return false;
@@ -3693,7 +3828,7 @@ function buildPrompt() {
     outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes, sweat";
   } else {
     outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
-    negExtra.push("clothes, dressed, underwear, panties, bra");
+    negExtra.push("clothes, dressed, dress, coat, fur coat, corset, underwear, panties, bra");
   }
   if (state.effects && state.effects.includes("panties_aside")) {
     outfitPart = outfitPart.split(",").map(t => t.trim()).filter(t => t && t !== "no panties" && t !== "bottomless" && t !== "panties pulled down").join(", ");
@@ -3804,6 +3939,16 @@ function buildPrompt() {
   const lightObj = LIGHTINGS.find(l => l.id === state.lightingId) || LIGHTINGS[0];
   if (lightObj.tags) {
     bg = [bg, lightObj.tags].filter(Boolean).join(", ");
+  }
+  const seasonObj = SEASONS.find(s => s.id === state.seasonId) || SEASONS[0];
+  if (!isBlackBgNow && seasonObj.tags) {
+    let sTags = seasonObj.tags;
+    if (state.lightingId === "night" || state.lightingId === "neon") {
+      sTags = sTags.split(",").map(t => t.trim()).filter(t => t && !/^(soft sunlight|bright sunlight|warm sunlight|blue sky)$/.test(t)).join(", ");
+    } else if (state.lightingId === "sunset") {
+      sTags = sTags.split(",").map(t => t.trim()).filter(t => t && !/^(bright sunlight|blue sky)$/.test(t)).join(", ");
+    }
+    if (sTags) bg = [bg, sTags].filter(Boolean).join(", ");
   }
   const shotObj = SHOT_SIZES.find(x => x.id === state.shotSize) || SHOT_SIZES[0];
   const angleObj = CAMERA_ANGLES.find(x => x.id === state.cameraAngle) || CAMERA_ANGLES[0];
@@ -5675,14 +5820,36 @@ function naiResolveVars(text) {
 
 let NAI_LAST = null;
 
+function naiResolveCharOutfit(baseOutfit) {
+  const curOutfitObj = OUTFITS.find(o => o.id === state.outfitId) || OUTFITS[0];
+  let raw = (curOutfitObj && curOutfitObj.id !== "default" && curOutfitObj.tags) ? curOutfitObj.tags : String(baseOutfit || "");
+  if (state.outfitMode === "underwear") {
+    return "underwear, bra, panties, lingerie";
+  }
+  if (state.outfitMode === "wet_underwear") {
+    return (raw ? raw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, visible bra, visible panties, underwear through clothes, water droplets";
+  }
+  if (state.outfitMode === "wet_no_underwear") {
+    return (raw ? raw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
+  }
+  if (state.outfitMode === "exposed") {
+    return (raw ? raw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes, sweat";
+  }
+  if (state.outfitMode === "nude") {
+    return "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
+  }
+  return raw;
+}
+
 function naiCharacterList(shotId, actionTag, effectPart) {
   const mk = (id) => {
     const d = getSavedCharData(id) || {};
+    const resolvedOutfit = naiResolveCharOutfit(d.outfit || "");
     return {
       id: id,
       name: (CHARS[id] && CHARS[id].name) || id,
       appearance: filterAppearanceByShot(String(d.appearance || ""), shotId, []),
-      outfit: filterOutfitByShot(String(d.outfit || ""), shotId, actionTag, effectPart)
+      outfit: filterOutfitByShot(resolvedOutfit, shotId, actionTag, effectPart)
     };
   };
   const maleBlock = () => ({ id: "male", name: "남자(1boy)", appearance: "1boy, faceless male", outfit: "" });
@@ -5845,7 +6012,7 @@ function buildNovelAiPrompts() {
       stylePart,
       person,
       c ? naiConvertText(c.appearance || "") : naiConvertText(S.appearance || ""),
-      c ? naiConvertText(c.outfit || "") : naiConvertText(S.outfit || ""),
+      naiConvertText(S.outfit !== undefined ? S.outfit : (c ? (c.outfit || "") : "")),
       workPart,
       naiConvertText(S.expr || ""),
       naiConvertText(S.action || ""),
@@ -6684,10 +6851,55 @@ function renderBasicTab() {
   const bgBox = document.getElementById("basicBgChips");
   if (bgBox) {
     bgBox.innerHTML = "";
-    BGS.forEach(b => {
+    const curBasicBg = BGS.find(b => b.id === state.basicBgId) || BGS[0];
+    if (curBasicBg && curBasicBg.black) lastBasicSolidBgId = curBasicBg.id;
+    const solidBgs = BGS.filter(b => !!b.black);
+    const normalBgs = BGS.filter(b => !b.black);
+
+    if (solidBgs.length) {
+      const label = (curBasicBg && curBasicBg.black)
+        ? ("🎨 단색 · " + curBasicBg.name + (basicSolidBgOpen ? " ▴" : " ▾"))
+        : ("🎨 단색 배경" + (basicSolidBgOpen ? " ▴" : " ▾"));
+      bgBox.appendChild(naiChip(label, !!(curBasicBg && curBasicBg.black), () => {
+        if (curBasicBg && curBasicBg.black) {
+          basicSolidBgOpen = !basicSolidBgOpen;
+        } else {
+          state.basicBgId = BGS.some(b => b.id === lastBasicSolidBgId && b.black) ? lastBasicSolidBgId : solidBgs[0].id;
+          try { localStorage.setItem("pixai_basic_bgId", state.basicBgId); } catch (e) {}
+          basicSolidBgOpen = true;
+        }
+        renderBasicTab();
+      }));
+    }
+
+    const bPal = document.getElementById("basicSolidBgPalette");
+    const bPalChips = document.getElementById("basicSolidBgChips");
+    const bCloseBtn = document.getElementById("closeBasicSolidBgBtn");
+    if (bCloseBtn && !bCloseBtn._bound) {
+      bCloseBtn._bound = true;
+      bCloseBtn.onclick = () => { basicSolidBgOpen = false; renderBasicTab(); };
+    }
+    if (bPal && bPalChips) {
+      bPal.style.display = (basicSolidBgOpen && solidBgs.length) ? "block" : "none";
+      bPalChips.innerHTML = "";
+      if (basicSolidBgOpen) {
+        solidBgs.forEach(b => {
+          bPalChips.appendChild(naiChip(b.name, state.basicBgId === b.id, () => {
+            lastBasicSolidBgId = b.id;
+            state.basicBgId = b.id;
+            try { localStorage.setItem("pixai_basic_bgId", b.id); } catch (e) {}
+            basicSolidBgOpen = false;
+            renderBasicTab();
+          }));
+        });
+      }
+    }
+
+    normalBgs.forEach(b => {
       bgBox.appendChild(naiChip(b.name, state.basicBgId === b.id, () => {
         state.basicBgId = b.id;
         try { localStorage.setItem("pixai_basic_bgId", b.id); } catch (e) {}
+        basicSolidBgOpen = false;
         renderBasicTab();
       }));
     });
@@ -7132,7 +7344,7 @@ const BACKUP_ENUM_KEYS = {
 };
 const BACKUP_STRING_KEYS = new Set([
   "pixai_actionId", "pixai_outfitId", "pixai_exprId", "pixai_bgId", "pixai_gazeId", "pixai_shotSize",
-  "pixai_cameraAngle", "pixai_lightingId", "pixai_threesomeMode", "pixai_domActor", "pixai_subActor",
+  "pixai_cameraAngle", "pixai_lightingId", "pixai_seasonId", "pixai_threesomeMode", "pixai_domActor", "pixai_subActor",
   "pixai_workId", "pixai_charId",
   // v20: 노벨AI 설정·기본 이미지 탭 선택값
   "pixai_naiStyle", "pixai_naiNegPreset", "pixai_nai_workTag", "pixai_nai_extra", "pixai_seed_memo",
@@ -7997,7 +8209,12 @@ async function applyKoConvert(inputEl, targetEl, mode, statusEl, saveAfter) {
       setGeminiKeyStatus("키를 입력해 주세요. (발급: aistudio.google.com/apikey)", true);
       return false;
     }
-    const keyToSave = typed === maskGeminiKey(prev).replace(/[\s•…]/g, "") ? prev : typed;
+    const isPrevMasked = !!prev && typed === maskGeminiKey(prev).replace(/[\s•…]/g, "");
+    if (!isPrevMasked && !GEMINI_API_KEY_RE.test(typed)) {
+      setGeminiKeyStatus("⚠️ Gemini API 키 형식(AQ. 또는 AIza...)이 아닌 것 같아 저장하지 않았어요.", true);
+      return false;
+    }
+    const keyToSave = isPrevMasked ? prev : typed;
     try {
       localStorage.setItem(GEMINI_KEY_STORAGE, keyToSave);
     } catch (e) {
