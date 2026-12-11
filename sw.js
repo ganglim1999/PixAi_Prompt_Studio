@@ -28,7 +28,10 @@
 // v30: 배경·장소 및 기본 이미지 탭의 단색 배경 14종을 '🎨 단색 배경' 하나로 통합(누르면 팔레트 펼침)
 // v31: 앱 버전 배지(v31) 동기화, safeMode 가중치/NAI 태그 우회 차단 강화, Gemini 저장 버튼 API 키 형식 검증 추가
 // v32: 검수 수정 — 검열 화면 갤러리 불러오기 오류, 도미넌트 외모 괄호 깨짐 방지
-const CACHE = "pixai-studio-v32";
+// v33: 노벨AI 기본 출력에 눈·손 디테일 태그(beautiful detailed eyes, detailed hands, detailed fingers) 자동 포함,
+//      품질 기본 칩 표시, 감은 눈·중복 태그 예외 처리, 네거티브 기본값에 눈 손상 태그(bad eyes, blurry eyes,
+//      mismatched pupils) 추가 및 Human Focus에도 적용 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v33";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

@@ -793,7 +793,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v32</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v33</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1616,6 +1616,7 @@
             <li>수채/색연필/잉크/마커/펜/파스텔/모노크로 — 고르면 네거티브에서 <code>sketch</code>가 자동으로 빠져요(손그림 느낌 보존).</li>
             <li>네거티브 프리셋은 <b>기본(필수)·강화·간략·블로그 세트·Heavy·Light·Human Focus</b>를 한 목록에서 바로 고를 수 있어요(None 대신 쓸 세트를 직접 고르는 방식). 모든 세트에서 <code>nsfw</code>는 빠져 있고 출력 단계에서도 한 번 더 거릅니다.</li>
             <li>자동 검열 넣기는 기본 OFF예요. ON이면 긍정에 <code>censored, mosaic censoring</code>이 붙고 네거티브의 검열 해제 태그는 빠집니다.</li>
+            <li>품질 태그 앞에는 <code>beautiful detailed eyes, detailed hands, detailed fingers</code>가 기본으로 붙어요(다른 칸에 이미 넣었거나 감은 눈 표정·수면 자세면 겹치지 않게 빠짐). 네거티브 기본 세트에는 눈 손상 태그 <code>bad eyes, blurry eyes, mismatched pupils</code>가 함께 들어갑니다.</li>
             <li>가중치 도구에 태그를 적고 <code>{ }</code> · <code>[ ]</code> · <code>2::</code> · <code>5::</code> · <code>0.5::</code> · <code>-1::</code> 중 하나를 골라 추가하면, 그 표기가 Base의 품질 태그 앞에 붙어요.</li>
             <li>파스텔은 품질 태그를 더 넣으면 파스텔감이 사라지니 적게 쓰세요. <code>high detail</code>·<code>ultra-detailed</code>는 손그림 느낌을 증이고 디지털 인상을 강화해요.</li>
           </ul>
@@ -5504,13 +5505,16 @@ const NAI_STYLE_PRESETS = [
 ];
 
 const NAI_QUALITY_BASIC = ["masterpiece", "best quality", "very aesthetic"];
+// 눈·손 디테일 태그 — 품질 기본값에 항상 붙는다(PixAI STYLE_TAIL과 같은 태그)
+const NAI_DETAIL_TAGS = ["beautiful detailed eyes", "detailed hands", "detailed fingers"];
+const NAI_CLOSED_EYE_TAGS = ["closed eyes", "eyes closed", "eyes shut"];
 const NAI_QUALITY_OPTS = [
   "amazing quality", "absurdres", "official art", "game cg", "official wallpaper",
   "novel illustration", "ultra-detailed", "high resolution", "high detail",
   "very detailed", "finely detailed facial features", "sharp focus", "no text"
 ];
 
-const NAI_NEG_BASE = "worst quality, bad quality, displeasing, lowres, bad anatomy, bad hands, bad feet, extra arms, extra digits, fewer digits, extra legs, missing, mismatched, twisted torso, 3d, blurry, chromatic aberration, abstract, duplicate, clone, fusion, comparison, speech, text, font, ui, glitch, noise, unfinished, artistic error, scan, cropped, third-party edit, jpeg artifacts, logo, sign, signature, watermark, username, name, notice, disfigured, mutation, guro";
+const NAI_NEG_BASE = "worst quality, bad quality, displeasing, lowres, bad eyes, blurry eyes, mismatched pupils, bad anatomy, bad hands, bad feet, extra arms, extra digits, fewer digits, extra legs, missing, mismatched, twisted torso, 3d, blurry, chromatic aberration, abstract, duplicate, clone, fusion, comparison, speech, text, font, ui, glitch, noise, unfinished, artistic error, scan, cropped, third-party edit, jpeg artifacts, logo, sign, signature, watermark, username, name, notice, disfigured, mutation, guro";
 const NAI_NEG_STRONG = NAI_NEG_BASE + ", very displeasing, long body, monochrome, doujinshi, sketch, jaggy lines, graffiti, retro artstyle, old, ugly, fat, obese, chibi, mascot, parody, meme, historical, futanari, tentacles, scar, skeleton, skull, vomit, suicide, death, dirty";
 const NAI_NEG_BRIEF = "worst quality, bad quality, displeasing, lowres, {bad}, extra, fewer, missing, mismatched, twisted, 3d, blurry, duplicate, clone, fusion, comparison, speech, text, glitch, unfinished, artistic error, scan, cropped, third-party edit, jpeg artifacts, logo, signature, watermark, username, name, notice, guro";
 const NAI_NEG_BLOG = "lowres, low quality, blurry, jpeg artifacts, grainy, bad anatomy, bad proportions, inaccurate limbs, missing limbs, extra limbs, mutated limbs, extra legs, extra arms, bad hands, mutated hand, mutated fingers, fused fingers, mutated digits, missing fingers, extra digits, few digit, monochrome, grayscale, watermark, text, logo";
@@ -5523,7 +5527,7 @@ const NAI_NEG_PRESETS = [
   { id: "blog", name: "블로그 세트", tags: NAI_NEG_BLOG },
   { id: "heavy", name: "Heavy", tags: "lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, unfinished, displeasing, chromatic aberration, signature, extra digits, artistic error, username, scan, abstract" },
   { id: "light", name: "Light", tags: "lowres, jpeg artifacts, worst quality, watermark, blurry, very displeasing" },
-  { id: "human", name: "Human Focus", tags: "lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, unfinished, displeasing, chromatic aberration, signature, extra digits, artistic error, username, scan, abstract, bad anatomy, bad hands, @_@, mismatched pupils, heart-shaped pupils, glowing eyes" }
+  { id: "human", name: "Human Focus", tags: "lowres, {bad}, error, fewer, extra, missing, worst quality, jpeg artifacts, bad quality, watermark, unfinished, displeasing, chromatic aberration, signature, extra digits, artistic error, username, scan, abstract, bad anatomy, bad hands, bad eyes, blurry eyes, @_@, mismatched pupils, heart-shaped pupils, glowing eyes" }
 ];
 
 // 태그 사전 — 고르면 "추가 태그" 칸에 그대로 들어가고 Base 품질 태그 앞에 붙는다
@@ -5946,10 +5950,22 @@ function naiWeightBg(text) {
   return "0.8::" + t + " ::";
 }
 
+// 이미 넣은 태그(외모·표정·커스텀 등)와 겹치는 디테일 태그는 빼고, 감은 눈이면 eyes만 빠진다
+function naiDetailTagsFor(ctx) {
+  const cores = new Set(naiSplitTags(ctx || "").map(t => naiCoreOf(t)).filter(Boolean));
+  const closed = NAI_CLOSED_EYE_TAGS.some(t => cores.has(t));
+  return NAI_DETAIL_TAGS.filter(t => !cores.has(t) && !(closed && t === "beautiful detailed eyes"));
+}
+
 function naiQualityText(style) {
   if (style && style.quality) return style.quality;
   const extra = Array.isArray(state.naiQualityExtra) ? state.naiQualityExtra : [];
   return NAI_QUALITY_BASIC.concat(extra).filter(Boolean).join(", ");
+}
+
+// 눈·손 디테일 섹션 — 품질 바로 앞에 붙고, 이미 넣은 태그·감은 눈은 빠진다
+function naiDetailText(ctx) {
+  return naiConvertText(naiDetailTagsFor(ctx).join(", "));
 }
 
 function naiStyleObj() {
@@ -5960,7 +5976,6 @@ function buildNovelAiPrompts() {
   const S = NAI_LAST || { person: "", appearance: "", outfit: "", action: "", expr: "", effect: "", camera: "", bg: "", negExtra: [], chars: [] };
   const style = naiStyleObj();
   const stylePart = style ? naiConvertText(style.tags) : "";
-  const quality = naiConvertText(naiQualityText(style));
   const extraRaw = [String(state.naiExtra || ""), naiWeights.join(", ")].filter(Boolean).join(", ");
   const extraPart = naiConvertText(naiResolveVars(extraRaw));
   const workPart = naiConvertText(naiResolveVars(state.naiWorkTag || ""));
@@ -5971,6 +5986,13 @@ function buildNovelAiPrompts() {
   const camera = naiConvertText(S.camera || "");
   const bg = naiWeightBg(naiConvertText(S.bg || ""));
   const effect = naiConvertText(S.effect || "");
+  // 눈·손 디테일 태그가 이미 다른 칸에 들어 있으면 중복해서 붙이지 않는다
+  const qualityCtx = [S.person, S.appearance, S.outfit, S.expr, S.action, String(state.naiExtra || ""),
+    naiWeights.join(", "), state.naiWorkTag || "", S.camera, S.bg]
+    .concat(chars.map(c => [c.appearance, c.outfit].filter(Boolean).join(", ")))
+    .filter(Boolean).join(", ");
+  const quality = naiConvertText(naiQualityText(style));
+  const detailPart = naiDetailText(qualityCtx);
   const qualityFirst = !!state.naiQualityFront;
 
   let base = "";
@@ -5985,6 +6007,7 @@ function buildNovelAiPrompts() {
       bg,
       extraPart,
       censoredPart,
+      detailPart,
       qualityFirst ? "" : quality
     ]);
     chars.forEach((c, idx) => {
@@ -6021,6 +6044,7 @@ function buildNovelAiPrompts() {
       bg,
       extraPart,
       censoredPart,
+      detailPart,
       qualityFirst ? "" : quality
     ]);
   }
@@ -6112,6 +6136,12 @@ function renderNaiQualityChips() {
   if (!box) return;
   box.innerHTML = "";
   NAI_QUALITY_BASIC.forEach(t => {
+    const b = naiChip(t + " (기본)", true, () => {});
+    b.disabled = true;
+    b.style.opacity = "0.9";
+    box.appendChild(b);
+  });
+  NAI_DETAIL_TAGS.forEach(t => {
     const b = naiChip(t + " (기본)", true, () => {});
     b.disabled = true;
     b.style.opacity = "0.9";
