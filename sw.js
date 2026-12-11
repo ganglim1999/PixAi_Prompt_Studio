@@ -33,7 +33,9 @@
 //      mismatched pupils) 추가 및 Human Focus에도 적용
 // v34: 표정 5종(아헤가오·절정·발정·흥분·입 가리며 부끄러움·턱 들고 혀 내밀기)의 웃음 네거티브(smile, happy) 해제
 //      (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v34";
+// v35: 단색 배경 남색 이름·태그 명확화(남색 (네이비) — navy blue background), 짙은 청록(엘리 배경색) 단색 추가
+//      (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v35";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
