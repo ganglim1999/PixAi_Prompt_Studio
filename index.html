@@ -793,7 +793,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v33</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v34</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -2144,8 +2144,8 @@ const EXPRS = [
   { id: "sad", name: "슬픔", tags: "sad expression, crying, tears, streaming tears, furrowed eyebrows, downcast eyes, trembling lips, wiping tears, hand near eye", noSmile: true },
   { id: "seductive", name: "유혹", tags: "seductive smile, bedroom eyes, half-closed eyes, parted lips, heavy blush, biting lower lip, head tilt, finger to lips", noSmile: false },
   { id: "seductive_oral", name: "유혹(펠라유도)", tags: "oral invitation, fellatio gesture, hand near mouth, curled fingers, open mouth, tongue out, saliva, looking up, bedroom eyes, half-closed eyes, seductive smile, heavy blush", noSmile: false },
-  { id: "ecstasy", name: "절정", tags: "ecstasy, overwhelmed, half-closed eyes, unfocused eyes, parted lips, open mouth, heavy blush, sweat, trembling, panting", noSmile: true },
-  { id: "ahegao", name: "아헤가오", tags: "ahegao, rolling eyes, eyes rolled up, tongue out, drooling, saliva, saliva string, open mouth, heavy blush, sweat, overwhelmed", noSmile: true },
+  { id: "ecstasy", name: "절정", tags: "ecstasy, overwhelmed, half-closed eyes, unfocused eyes, parted lips, open mouth, heavy blush, sweat, trembling, panting", noSmile: false },
+  { id: "ahegao", name: "아헤가오", tags: "ahegao, rolling eyes, eyes rolled up, tongue out, drooling, saliva, saliva string, open mouth, heavy blush, sweat, overwhelmed", noSmile: false },
   { id: "flustered", name: "당황", tags: "flustered, embarrassed, wide eyes, sweatdrop, heavy blush, parted lips, nervous smile, waving hands, hands up", noSmile: true },
   { id: "suspicious", name: "의심", tags: "suspicious, squinting, narrowed eyes, raised one eyebrow, pursed lips, side glance, skeptical, hand on chin, tilted head", noSmile: true },
   { id: "happy", name: "행복", tags: "happy, big bright smile, closed-eye smile, cheerful, light blush, joyful, clasped hands, tilted head", noSmile: false },
@@ -2157,7 +2157,7 @@ const EXPRS = [
   { id: "anxious", name: "불안", tags: "nervous, anxious, worried, furrowed eyebrows, sweatdrop, biting lip, uneasy, averted gaze, clasped hands, fidgeting, hand on chest", noSmile: true },
   { id: "laughing", name: "웃음", tags: "laughing, happy, wide smile, open mouth, closed-eye smile, cheerful, joyful, hand on cheek, tilted head", noSmile: false },
   { id: "kissing", name: "키스", tags: "coming in for a kiss, eyes closed, parted lips, open mouth, tongue out, leaning forward, tilted head, blush, saliva", noSmile: false },
-  { id: "chin_up_tongue", name: "턱 들고 혀 내밀기", tags: "head back, arched neck, chin up, tongue out, open mouth, saliva, drooling, looking down, heavy blush, parted lips", noSmile: true },
+  { id: "chin_up_tongue", name: "턱 들고 혀 내밀기", tags: "head back, arched neck, chin up, tongue out, open mouth, saliva, drooling, looking down, heavy blush, parted lips", noSmile: false },
   { id: "surprised", name: "놀람", tags: "surprised, shocked, wide eyes, open mouth, raised eyebrows, blush, hands over mouth, hands up", noSmile: true },
   { id: "despair", name: "절망", tags: "despair, hopeless, empty eyes, lifeless eyes, pale face, furrowed eyebrows, trembling, tears, shadow over face, dark aura, hands on head, slumped shoulders", noSmile: true },
   { id: "pleading", name: "부탁 (손 모으기)", tags: "pleading, begging, clasped hands, hands together in front of chest, upturned eyes, puppy eyes, furrowed eyebrows, teary eyes, parted lips", noSmile: true },
@@ -2166,11 +2166,11 @@ const EXPRS = [
   { id: "relieved", name: "안심", tags: "relieved, sigh, gentle smile, relaxed, soft expression, closed eyes, peaceful, sweatdrop, hand on chest", noSmile: false },
   { id: "embarrassed", name: "부끄러움", tags: "embarrassed, shy, heavy blush, averted gaze, looking down, parted lips, fidgeting, covering face with hands, peeking through fingers", noSmile: true },
   { id: "indifferent", name: "정색 · 무관심", tags: "expressionless, deadpan, indifferent, cold stare, unimpressed, flat mouth, closed mouth, emotionless, arms crossed", noSmile: true },
-  { id: "aroused", name: "발정 · 흥분", tags: "aroused, lustful, horny, heavy breathing, half-closed eyes, dilated pupils, heavy blush, parted lips, open mouth, panting, sweat", noSmile: true },
+  { id: "aroused", name: "발정 · 흥분", tags: "aroused, lustful, horny, heavy breathing, half-closed eyes, dilated pupils, heavy blush, parted lips, open mouth, panting, sweat", noSmile: false },
   { id: "shushing", name: "쉿 (비밀)", tags: "shushing, index finger raised, finger to mouth, quiet gesture, secret, smirk, looking at viewer", noSmile: false },
   { id: "enduring", name: "절정 참기", tags: "enduring, holding back orgasm, wince, eyes tightly closed, clenched teeth, biting lip, furrowed eyebrows, trembling, heavy blush, sweat", noSmile: true },
   { id: "forced_smile_tears", name: "눈물 고인 억지 미소", tags: "forced smile, strained smile, tears in eyes, crying while smiling, trembling, blush, heartbroken, wiping tears, hand on chest", noSmile: false },
-  { id: "cover_mouth_shy", name: "입 가리며 부끄러움", tags: "hand over mouth, covering mouth, embarrassed, shy, heavy blush, widened eyes, averted gaze", noSmile: true },
+  { id: "cover_mouth_shy", name: "입 가리며 부끄러움", tags: "hand over mouth, covering mouth, embarrassed, shy, heavy blush, widened eyes, averted gaze", noSmile: false },
   { id: "mind_break", name: "멘붕 · 붕괴", tags: "mind break, empty eyes, lifeless eyes, blank stare, slack jaw, open mouth, drooling, dark shadow over eyes, trembling", noSmile: true }
 ];
 
