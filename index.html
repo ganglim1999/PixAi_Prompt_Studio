@@ -793,7 +793,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v35</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v36</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1345,7 +1345,7 @@
         <button class="btn btn-primary" id="copyPosDesk">📋 긍정 전체 선택·복사</button>
         <button class="btn btn-secondary" id="copyNegDesk">🚫 네거티브 선택·복사</button>
       </div>
-      <div class="hint">PixAI용: 모델 WAI-NSFW-illustrious-SDXL v15 · LoRA: Ratatatat74 / Quality Booster / gok.油光 (각 0.7) · Euler a / 28 / CFG 6</div>
+      <div class="hint">PixAI용: 모델 Tsubaki.3 (pro) · LoRA: Ratatatat74 Style (Mk.1) 0.4 / Quality Booster：DiT.3 0.5 / Webtoon style 0.6 · Euler / Prompt Helper OFF</div>
     </section>
 
     <!-- v20: 노벨AI 출력 (Base / 캐릭터별 / 네거티브) -->
@@ -1882,8 +1882,8 @@
 </div>
 
 <script>
-const TRIGGERS = "high-res, gok.youguang, ratt74, masterpiece, best quality, amazing quality";
-const STYLE_TAIL = "clean anime lineart, thick crisp dark outlines, bold defined contours, delicate expressive linework, flat cel shading, hard-edged shadows, clean color blocking, minimal gradients, matte anime coloring, defined hair strands, short segmented colored highlights, restrained hair shine, clear facial features, polished 2D anime illustration, defined contours, smooth cel shading, smooth skin shading, glossy skin, dewy skin highlights, smooth hair shading, glossy hair, bright hair highlights, polished anime illustration, anime illustration, bold lineart, painterly shading, glossy body, beautiful detailed eyes, detailed pupils, detailed hands, detailed fingers";
+const TRIGGERS = "masterpiece, best quality, amazing quality";
+const STYLE_TAIL = "clean anime lineart, thick crisp dark outlines, bold defined contours, delicate expressive linework, flat cel shading, hard-edged shadows, clean color blocking, minimal gradients, matte anime coloring, defined hair strands, short segmented colored highlights, restrained hair shine, clear facial features, polished 2D anime illustration, defined contours, smooth cel shading, smooth skin shading, dewy skin highlights, smooth hair shading, bright hair highlights, polished anime illustration, anime illustration, bold lineart, painterly shading, beautiful detailed eyes, detailed pupils, detailed hands, detailed fingers, manwha style, webtoon style, 8k quality, ultra detailed, dramatic lighting, glowing highlights, ratatatat74, ratatatat, anime, heavy stylization, bad ending party";
 const BASE_NEG = "lowres, (bad quality, worst quality:1.2), bad lineart, bad anatomy, bad hands, extra digits, fewer digits, blurry eyes, ugly eyes, sketch, jpeg artifacts, ugly, poorly drawn, blurry, watermark, blush stickers";
 
 /* ===== v16: 프롬프트 박스 자동 높이 =====
@@ -1951,8 +1951,8 @@ const CHARS = {
   stepsister: {
     workId: "bluebeard",
     name: "엘리 (의붓 여동생)",
-    appearance: "20yo, young adult woman, pretty, noble lady, brown hair, medium hair, slightly wavy hair, hair curving inward, hairclip, x hair ornament, bang, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, small breasts",
-    outfit: "white off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset dress, lace choker with red ribbon, red pumps, red heels",
+    appearance: "20yo, young adult woman, pretty, brown hair, medium hair, fluffy hair, slightly wavy hair, hair curving inward, hairclip, white x hair ornament, blunt bangs, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, medium breasts",
+    outfit: "pale mint off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset, lace choker with red ribbon, red pumps, red heels",
     bg: "bedroom, indoors"
   }
 };
@@ -2506,6 +2506,9 @@ let threesomeAuto = false;
 
 // 엘리(의붓 여동생) 기본값 마이그레이션은 1회만, 사용자가 직접 수정한 뒤에는 다시 덮어쓰지 않는다
 const ELLI_MIGRATED_KEY = "pixai_elli_v2_migrated";
+const ELLI_MIGRATED_V3_KEY = "pixai_elli_v3_migrated";
+const ELLI_DEFAULT_APPEARANCE = "20yo, young adult woman, pretty, brown hair, medium hair, fluffy hair, slightly wavy hair, hair curving inward, hairclip, white x hair ornament, blunt bangs, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, medium breasts";
+const ELLI_DEFAULT_OUTFIT = "pale mint off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset, lace choker with red ribbon, red pumps, red heels";
 function elliMigrationAllowed() {
   try {
     if (localStorage.getItem(ELLI_MIGRATED_KEY) === "1") return false;
@@ -2515,6 +2518,16 @@ function elliMigrationAllowed() {
 }
 function markElliMigrated() {
   try { localStorage.setItem(ELLI_MIGRATED_KEY, "1"); } catch (e) {}
+}
+function elliV3MigrationAllowed() {
+  try {
+    if (localStorage.getItem(ELLI_MIGRATED_V3_KEY) === "1") return false;
+    if (localStorage.getItem("pixai_char_edited_stepsister") === "1") return false;
+  } catch (e) { return false; }
+  return true;
+}
+function markElliV3Migrated() {
+  try { localStorage.setItem(ELLI_MIGRATED_V3_KEY, "1"); } catch (e) {}
 }
 
 function getSavedCharData(id) {
@@ -2549,6 +2562,29 @@ function getSavedCharData(id) {
           localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
         } catch (e) {}
         markElliMigrated();
+      }
+      if (id === "stepsister" && elliV3MigrationAllowed()) {
+        // v36 1회성 마이그레이션: g2 계정 기준 새 엘리 기본값으로 한 번만 교체
+        try {
+          let touched = false;
+          const ap = parsed.appearance || "";
+          const oldAppearance = ap.includes("small breasts") || ap.includes("noble lady") || (ap.includes("x hair ornament") && !ap.includes("white x hair ornament")) || /(^|,\s*)bang(\s*,|$)/.test(ap);
+          if (oldAppearance) {
+            parsed.appearance = ELLI_DEFAULT_APPEARANCE;
+            touched = true;
+          }
+          const of = parsed.outfit || "";
+          if (of.includes("white off-shoulder dress") || of.includes("white corset dress")) {
+            parsed.outfit = ELLI_DEFAULT_OUTFIT;
+            touched = true;
+          }
+          if ((parsed.bg || "").includes("brick wall")) {
+            parsed.bg = "bedroom, indoors";
+            touched = true;
+          }
+          if (touched) localStorage.setItem("pixai_char_" + id, JSON.stringify(parsed));
+        } catch (e) {}
+        markElliV3Migrated();
       }
       if (id === "charlotte" && parsed.appearance && parsed.appearance.includes("white skin")) {
         parsed.appearance = parsed.appearance

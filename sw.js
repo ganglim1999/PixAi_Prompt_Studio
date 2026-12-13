@@ -35,7 +35,10 @@
 //      (캐시를 올려 즉시 교체)
 // v35: 단색 배경 남색 이름·태그 명확화(남색 (네이비) — navy blue background), 짙은 청록(엘리 배경색) 단색 추가
 //      (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v35";
+// v36: g2 계정 새 화풍 반영 — 모델 Tsubaki.3 + Ratatatat74 Style(Mk.1) 0.4 / Quality Booster:DiT.3 0.5 /
+//      Webtoon style 0.6, 트리거에서 gok.youguang·high-res 제거, STYLE_TAIL에서 glossy 3종 제거 및
+//      웹툰·만화풍 꼬리 태그 추가, 엘리 기본값 갱신과 1회성 마이그레이션 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v36";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
