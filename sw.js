@@ -38,7 +38,12 @@
 // v36: g2 계정 새 화풍 반영 — 모델 Tsubaki.3 + Ratatatat74 Style(Mk.1) 0.4 / Quality Booster:DiT.3 0.5 /
 //      Webtoon style 0.6, 트리거에서 gok.youguang·high-res 제거, STYLE_TAIL에서 glossy 3종 제거 및
 //      웹툰·만화풍 꼬리 태그 추가, 엘리 기본값 갱신과 1회성 마이그레이션 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v36";
+// v37: 성적인 상황·표정·의상이면 긍정 프롬프트에 시청등급 태그 자동 삽입 — 직접 성행위·성기 노출은
+//      nsfw, explicit / 유혹 표정·노출 의상·노출 포즈·일반 애무는 nsfw / 일상 상태는 없음,
+//      19금 묘사 숨기기(safeMode) ON이면 항상 없음 (PixAI posOut + 노벨AI Base, 네거티브 제외)
+//      + 마무리: 멘붕(mind_break)은 단독 선택 시 nsfw 없음, 탭 제목·상단 주석 v37 통일,
+//        safeMode에서 직접 입력한 nsfw·explicit도 제거 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v37";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

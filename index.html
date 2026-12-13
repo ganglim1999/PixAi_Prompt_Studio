@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  노벨AI 프롬프트 조합기 v20 (v19 PixAI 조합기 기반 대규모 개편) — 앱 표시 이름: PivelAi 조합기
+  PivelAi 조합기 v37 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -25,7 +25,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v20</title>
+<title>PivelAi 조합기 v37</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -793,7 +793,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v36</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v37</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -3495,7 +3495,9 @@ const SAFE_PROMPT_STRIP = new Set([
   "spread pussy", "spreading pussy", "pussy juice", "dildo", "sex toy", "vibrator", "fuck", "fucking", "bare breasts",
   "breasts out", "topless", "nude", "naked", "no bra", "no panties", "underboob", "sideboob", "handjob", "fellatio",
   "paizuri", "cunnilingus", "masturbation", "bondage", "bdsm", "1boy", "2boys", "male", "faceless male", "muscular male",
-  "male hand", "male on top", "heterosexual", "cock", "dick"
+  "male hand", "male on top", "heterosexual", "cock", "dick",
+  // v37: 사용자가 직접 입력한 시청등급 태그도 19금 묘사 숨기기(safeMode)에서는 걷어낸다
+  "nsfw", "explicit"
 ]);
 function stripSafeModeLeaks(text) {
   if (!state.safeMode || !text) return text;
@@ -3511,8 +3513,99 @@ function stripSafeModeLeaks(text) {
     if (!k) return false;
     if (SAFE_PROMPT_STRIP.has(k)) return false;
     if (/^(cum|penis|pussy|cock|dick)(\s|$)/.test(k)) return false;
+    if (/^(nsfw|explicit)(\s|$)/.test(k)) return false;
     return true;
   }).join(", ");
+}
+
+/* ===== v37: 성적인 상황·표정·의상이면 긍정 프롬프트에 nsfw를 자동으로 넣는다 =====
+   - 2단계: 직접적인 성행위·성기 노출·삽입 씬 → "nsfw, explicit"
+   - 1단계: 성적인 표정 · 노출/선정적 의상 · 노출 포즈 · 일반 애무 → "nsfw"
+   - 0단계: 일반 포즈 + 일반 의상 + 일반 표정 → 아무것도 붙이지 않는다
+   19금 묘사 숨기기(safeMode)가 켜져 있으면 항상 0단계다.
+   PixAI(posOut)와 노벨AI Base(naiBaseOut)가 같은 판정을 쓰고, 네거티브에는 절대 넣지 않는다. */
+const NSFW_EXPLICIT_CATS = new Set(["sex", "genital", "dominant"]);
+// 백합·쓰리썸은 카테고리만으로 단정하지 않고, 고른 동작이 실제 성행위일 때만 explicit
+const NSFW_SEXISH_CATS = new Set(["yuri", "threesome"]);
+// 성적인 카테고리 안에 섞여 있는 비성적 동작 — 이 동작만 골랐으면 카테고리 판정을 낮춘다
+const NSFW_NONEXPLICIT_ACTION_IDS = new Set([
+  "threesome_walk", "yuri_kiss", "yuri_deepkiss", "yuri_bodypress", "yuri_breast",
+  "kiss", "deep_kiss", "headpatting", "getting_headpat", "hug", "back_hug", "lap_pillow"
+]);
+// 직접 성기·성행위·체액 키워드 → explicit
+const NSFW_EXPLICIT_WORDS = new Set([
+  "sex", "penis", "pussy", "vaginal", "anal", "fellatio", "handjob", "paizuri", "footjob",
+  "titfuck", "masturbation", "cum", "ejaculation", "orgasm", "dildo", "strap", "creampie",
+  "fingering", "cunnilingus"
+]);
+// 노출·선정적 키워드(동작·효과 태그) → nsfw만
+const NSFW_SUGGESTIVE_WORDS = new Set([
+  "nude", "naked", "nipples", "nipple", "bra", "panties", "condom", "ecstasy", "ahegao", "topless"
+]);
+const NSFW_POSE_IDS = new Set(["show_bra", "show_panties", "condom_in_mouth", "crawling_dog"]);
+// 성적인 표정 → nsfw만
+const NSFW_EXPR_IDS = new Set([
+  "seductive", "seductive_oral", "ecstasy", "ahegao", "chin_up_tongue", "aroused", "enduring"
+]);
+// 노출·선정적 의상 → nsfw만
+const NSFW_OUTFIT_IDS = new Set(["nude", "naked", "lingerie", "underwear", "towel", "swimsuit", "bikini", "reverse_bunny"]);
+const NSFW_OUTFIT_WORDS = new Set(["nude", "naked", "nipples", "topless", "pussy", "lingerie", "underwear", "towel", "bathrobe", "pasties", "panties", "bra", "bikini", "swimwear"]);
+
+// 태그 한 덩어리(가중치 문법 포함)에서 단어 토큰만 뽑아 키워드와 대조한다.
+// 'braid'·'bracelet'처럼 'bra'가 들어간 평범한 단어를 nsfw로 오인하지 않도록 단어 단위로 본다.
+function nsfwTokenMatch(tags, words) {
+  if (!tags) return false;
+  return String(tags).split(",").some(raw => {
+    const core = raw
+      .replace(/^-?\d+(?:\.\d+)?\s*::/, "")
+      .replace(/::$/, "")
+      .replace(/[{}()\[\]]/g, "")
+      .split(":")[0]
+      .trim()
+      .toLowerCase();
+    if (!core) return false;
+    return core.split(/[^a-z]+/).some(w => !!w && words.has(w));
+  });
+}
+
+/* 지금 조합 상태의 자동 시청등급 태그를 돌려준다.
+   반환: [] · ["nsfw"] · ["nsfw", "explicit"]
+   인자로 넘기지 않은 값은 state에서 읽는다. */
+function getAutoRatingTags(o) {
+  const s = o || {};
+  if (state.safeMode || s.safeMode) return [];
+  const cat = s.cat != null ? s.cat : (state.cat || "");
+  const ids = (Array.isArray(s.actionIds) && s.actionIds.length)
+    ? s.actionIds.slice()
+    : (state.multiAction && Array.isArray(state.actionIds) && state.actionIds.length ? state.actionIds.slice() : [state.actionId]);
+  const actionTags = s.action || "";
+  const effectTags = s.effect || "";
+  const exprId = s.exprId != null ? s.exprId : state.exprId;
+  const intensity = s.intensity != null ? s.intensity : state.intensity;
+  const outfitId = String((s.outfitId != null ? s.outfitId : state.outfitId) || "").toLowerCase();
+  const outfitMode = s.outfitMode != null ? s.outfitMode : state.outfitMode;
+  const anySexualAction = ids.length ? ids.some(id => !NSFW_NONEXPLICIT_ACTION_IDS.has(id)) : true;
+  const explicitByTag = nsfwTokenMatch(actionTags, NSFW_EXPLICIT_WORDS) || nsfwTokenMatch(effectTags, NSFW_EXPLICIT_WORDS);
+
+  // 2단계 — 직접적인 성행위·성기 노출·삽입
+  if (explicitByTag) return ["nsfw", "explicit"];
+  if (intensity === "climax" || intensity === "male_cum") return ["nsfw", "explicit"];
+  if (NSFW_EXPLICIT_CATS.has(cat)) return ["nsfw", "explicit"];
+  if (NSFW_SEXISH_CATS.has(cat) && anySexualAction) return ["nsfw", "explicit"];
+
+  // 1단계 — 성적인 표정 · 노출/선정적 의상 · 노출 포즈 · 일반 애무
+  if (NSFW_EXPR_IDS.has(exprId)) return ["nsfw"];
+  if (cat === "touch" && anySexualAction) return ["nsfw"];
+  if (ids.some(id => NSFW_POSE_IDS.has(id))) return ["nsfw"];
+  if (nsfwTokenMatch(actionTags, NSFW_SUGGESTIVE_WORDS) || nsfwTokenMatch(effectTags, NSFW_SUGGESTIVE_WORDS)) return ["nsfw"];
+  if (outfitId && outfitId !== "default" && NSFW_OUTFIT_IDS.has(outfitId)) return ["nsfw"];
+  if (outfitMode && outfitMode !== "normal") return ["nsfw"];
+  if (nsfwTokenMatch(s.outfitTags, NSFW_OUTFIT_WORDS)) return ["nsfw"];
+  return [];
+}
+
+function isNsfwPromptState(o) {
+  return getAutoRatingTags(o).length > 0;
 }
 
 /* ===== v18: 카메라 구도(SHOT_SIZES)별 의상·외모 태그 정리 + 네거티브 보강 =====
@@ -4036,8 +4129,21 @@ function buildPrompt() {
   negExtra = negExtra.concat(shotFraming.neg);
 
   // 중요도 순서대로 조립:
-  // 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
+  // 0) 자동 시청등급(v37) -> 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
+  // v37: 성적인 상황·표정·의상이면 긍정 프롬프트 맨 앞에 nsfw(직접 성행위면 nsfw, explicit)를 자동으로 넣는다
+  const ratingTags = getAutoRatingTags({
+    cat: state.cat,
+    actionIds: selectedActions.map(a => a.id),
+    action: actionTag,
+    effect: effectPart,
+    intensity: state.intensity,
+    exprId: exprObj.id,
+    outfitId: curOutfitObj.id,
+    outfitMode: state.outfitMode,
+    outfitTags: outfitPart
+  });
   const parts = [
+    ratingTags.join(", "),
     TRIGGERS,
     personTag,
     appearance,
@@ -5777,6 +5883,12 @@ function naiConvertText(text) {
 function naiStripNsfw(text) {
   return naiSplitTags(text).filter(t => !/^nsfw\b/i.test(naiCoreOf(t))).join(", ");
 }
+// v37: 같은 태그가 이미 프롬프트 안에 있으면(가중치 문법 포함) 자동 태그를 또 넣지 않는다
+function naiTagPresent(text, tag) {
+  if (!text || !tag) return false;
+  const want = String(tag).trim().toLowerCase();
+  return String(text).split(/[,\n]/).some(part => naiCoreOf(part) === want);
+}
 function naiRemoveSketch(text) {
   return naiSplitTags(text).filter(t => naiCoreOf(t) !== "sketch").join(", ");
 }
@@ -6090,6 +6202,20 @@ function buildNovelAiPrompts() {
     base = stripSafeModeLeaks(base);
     charParts.forEach(cp => { cp.text = stripSafeModeLeaks(cp.text); });
   }
+
+  // v37: 성적인 상황이면 Base 맨 앞(시청등급 자리)에 nsfw(·explicit)를 한 번만 넣는다
+  const ratingTags = getAutoRatingTags({
+    cat: state.cat,
+    actionIds: (state.multiAction && Array.isArray(state.actionIds) && state.actionIds.length) ? state.actionIds : [state.actionId],
+    action: S.action || "",
+    effect: S.effect || "",
+    intensity: state.intensity,
+    exprId: state.exprId,
+    outfitId: state.outfitId,
+    outfitMode: state.outfitMode,
+    outfitTags: S.outfit || ""
+  }).filter(t => !naiTagPresent(base, t));
+  if (ratingTags.length) base = [ratingTags.join(", "), base].filter(Boolean).join(",\n");
 
   return { base: base, chars: charParts, negative: buildNovelAiNegative(), multi: multi };
 }
