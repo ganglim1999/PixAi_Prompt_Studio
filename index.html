@@ -5947,8 +5947,8 @@ const lbLabelInput = document.getElementById("lbLabelInput");
 if (lbLabelInput) {
   lbLabelInput.onkeydown = (e) => {
     if (!e) return;
-    if (e.key === "Enter") { if (e.preventDefault) e.preventDefault(); saveLightboxLabel(true); }
-    else if (e.key === "Escape") { if (e.preventDefault) e.preventDefault(); saveLightboxLabel(false); }
+    if (e.key === "Enter") { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); saveLightboxLabel(true); }
+    else if (e.key === "Escape") { if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); saveLightboxLabel(false); }
   };
   lbLabelInput.onblur = () => saveLightboxLabel(true);
 }

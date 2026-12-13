@@ -47,6 +47,7 @@
 //      새 사진은 파일명에서 확장자를 뗀 이름이 기본 라벨, 기존 사진은 원본 파일명으로 표시,
 //      캐릭터별 접기/펼치기(localStorage pixai_gallery_collapsed 유지), 사진 이름을 파일 백업에도 보존,
 //      크게 보기에서 이름을 바꾸면 그리드 카드 라벨도 저장 후 함께 갱신,
+//      이름 입력에서 Esc는 이름만 취소하고 크게 보기는 유지,
 //      표정 「메스가키」 추가(일반 0단계) (캐시를 올려 즉시 교체)
 const CACHE = "pixai-studio-v38";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
