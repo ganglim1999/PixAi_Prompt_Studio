@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v38 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v39 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -26,12 +26,24 @@
     v37 이하에서 저장한 사진은 원본 파일명을 그대로 라벨로 보여 주고 바로 고칠 수 있음
   · 🖼️ 캐릭터별 접기/펼치기(헤더 정보 영역·접기 버튼, 상태는 localStorage pixai_gallery_collapsed에 유지)
   · 표정 「메스가키」 추가(일반 0단계 표정, NSFW_EXPR_IDS 아님)
+  [v39]
+  · ⌨️ 한글·태그 입력 칸을 여러 줄 textarea로 — 글 쓰는 대로 위아래로 늘어나고(자동 높이),
+    오른쪽 아래 손잡이로 직접 늘릴 수도 있음(resize: vertical). 변환 버튼은 칸 위쪽에 고정.
+    대상: 새 캐릭터 추가(외모·의상 한글/태그), 새 의상·의상 수정 한글 칸, 커마 한글 칸 2개, 기본 이미지 ‘추가 외모 태그’
+  · ⌨️ 여러 줄 칸에서는 Enter가 줄바꿈, 변환은 Ctrl/⌘+Enter(한 줄 칸은 예전처럼 Enter)
+  · 📚 내장 한글→단부루 사전 보강: 순한 실눈·실눈·웃는 실눈·사슴상, 오른쪽/왼쪽/눈 아래 점,
+    씨스루뱅·시스루뱅, 다크브라운, 슬렌더체형, 작은 엉덩이, 아담한 키, 발마칸 코트(갈색·검정·베이지),
+    베이지 니트, 색을 붙인 짧은 치마, 검정 롱부츠, 약지 반지·커플링·반지
+  · 📚 B컵·D컵, 키 158·158cm처럼 숫자·영문이 섞인 표현도 사전이 읽도록 미리 한글 말로 바꿔 변환
+  · ↔️ 기본 이미지(PixAI) ↔ 조합기(노벨AI) 양방향 캐릭터 연동 —
+    기본 이미지 탭에 「➕ 새 캐릭터 추가」(이름·한글 변환·추가 저장)와 「🎨 조합기(노벨AI)로 가져가기」,
+    조합기에 「🧍 PixAI 기본 이미지로 보내기」. 양쪽에서 만든 캐릭터가 어느 탭에서나 바로 보임
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v38</title>
+<title>PivelAi 조합기 v39</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -404,11 +416,14 @@
     color: var(--muted);
   }
   /* v16: 프롬프트 textarea는 내용 높이만큼 자동으로 늘어나고 내부 스크롤이 없다 */
+  /* v39: 입력용 textarea는 손으로 위아래 크기를 조절할 수도 있다(읽기 전용 결과창은 그대로 고정) */
   textarea.auto-grow {
-    resize: none;
     max-height: none;
     overflow-y: hidden;
     min-height: 40px;
+  }
+  textarea.auto-grow:not(.output-box):not([readonly]) {
+    resize: vertical;
   }
   .btn-row {
     display: grid;
@@ -706,10 +721,36 @@
   .cst-ko-card { border:1px solid var(--border); border-radius:12px; background:var(--surface-2); padding:10px; margin-bottom:10px; min-width:0; }
   .cst-ko-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:800; margin-bottom:8px; }
   .cst-ko-head .cst-ko-tag { font-size:10px; font-weight:800; color:var(--accent); background:var(--accent-soft); border-radius:999px; padding:2px 7px; white-space:nowrap; }
-  .cst-ko-row { display:flex; gap:6px; align-items:center; min-width:0; }
+  .cst-ko-row { display:flex; gap:6px; align-items:flex-start; min-width:0; }
   .cst-ko-row + .cst-ko-row { margin-top:8px; }
   .cst-ko-row input { flex:1; min-width:0; background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:8px 10px; color:var(--text); font-size:12px; font-family:inherit; }
   .cst-ko-row .mini-btn { flex-shrink:0; }
+  /* v39: 한글·태그 입력 칸을 여러 줄 textarea로 — 글 쓰는 대로 늘어나고 손으로도 늘릴 수 있음 */
+  .cst-ko-row textarea,
+  .nai-row textarea,
+  .ko-inline-row textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-family: inherit;
+    line-height: 1.45;
+    min-height: 40px;
+    resize: vertical;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+  .cst-ko-row .mini-btn,
+  .ko-inline-row .mini-btn { flex-shrink: 0; align-self: flex-start; margin-top: 2px; }
+  .ko-inline-row { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 5px; min-width: 0; }
+  .ko-inline-row textarea { flex: 1 1 0%; width: auto; }
+  .cst-ko-row textarea { flex: 1 1 0%; width: auto; }
+  .nai-row textarea { flex: 1 1 100%; }
   .cst-ko-tip { font-size:10.5px; color:var(--muted); line-height:1.55; margin-top:7px; word-break:keep-all; }
   .cst-ko-tip code { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:0 3px; }
   /* 커마 결과 태그 칩 (원터치 1.0 ↔ 1.2 강조) */
@@ -817,7 +858,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v38</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v39</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -907,6 +948,9 @@
         <span id="charMultiHint" style="font-size:11px; color:var(--muted);">보기 모드</span>
       </div>
       <div class="chips" id="charChips"></div>
+      <div class="nai-row" style="margin-top:8px;">
+        <button type="button" class="mini-btn" id="studioToBasicBtn" style="flex:1 1 auto; min-width:0;">🧍 PixAI 기본 이미지로 보내기</button>
+      </div>
       <div id="addCharBox" class="inline-panel" style="display:none;">
         <div class="inline-panel-head">
           <span>➕ 새 캐릭터 추가</span>
@@ -921,8 +965,8 @@
         <div class="field"><label>캐릭터 이름</label><input id="newCharName" type="text" placeholder="예: 하치와레"></div>
         <div class="field">
           <label>외모 · 체형 태그 (한글로 적고 변환 가능)</label>
-          <div style="display:flex; gap:6px; margin-bottom:5px;">
-            <input id="newCharAppKo" type="text" placeholder="한글 예: 긴 은발, 보라색 눈, 슬렌더, 고양이 귀" style="flex:1;">
+          <div class="ko-inline-row">
+            <textarea id="newCharAppKo" rows="2" placeholder="한글 예: 긴 은발, 보라색 눈, 슬렌더, 고양이 귀"></textarea>
             <button type="button" class="mini-btn" id="newCharAppKoBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="app" data-target="newCharAppKo"></div>
@@ -930,12 +974,12 @@
         </div>
         <div class="field">
           <label>의상 태그 (한글로 적고 변환 가능)</label>
-          <div style="display:flex; gap:6px; margin-bottom:5px;">
-            <input id="newCharOutfitKo" type="text" placeholder="한글 예: 검은 정장, 흰 셔츠, 하이힐" style="flex:1;">
+          <div class="ko-inline-row">
+            <textarea id="newCharOutfitKo" rows="2" placeholder="한글 예: 검은 정장, 흰 셔츠, 하이힐"></textarea>
             <button type="button" class="mini-btn" id="newCharOutfitKoBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="outfit" data-target="newCharOutfitKo"></div>
-          <input id="newCharOutfit" type="text" placeholder="casual clothes, ...">
+          <textarea id="newCharOutfit" rows="2" placeholder="casual clothes, ..."></textarea>
         </div>
         <div id="newCharKoStatus" class="hint" style="display:none; margin-top:6px;"></div>
         <div class="field"><label>기본 배경 태그</label><input id="newCharBg" type="text" placeholder="bedroom, indoors"></div>
@@ -975,8 +1019,8 @@
         <div class="field"><label>의상 이름</label><input id="newOutfitName" type="text" placeholder="예: 교복"></div>
         <div class="field">
           <label>의상 태그 (한글로 적고 변환 가능)</label>
-          <div style="display:flex; gap:6px; margin-bottom:5px;">
-            <input id="newOutfitKo" type="text" placeholder="한글 예: 세라복, 주름치마, 오버니삭스" style="flex:1;">
+          <div class="ko-inline-row">
+            <textarea id="newOutfitKo" rows="2" placeholder="한글 예: 세라복, 주름치마, 오버니삭스"></textarea>
             <button type="button" class="mini-btn" id="newOutfitKoBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="outfit" data-target="newOutfitKo"></div>
@@ -995,8 +1039,8 @@
         <div class="field"><label>의상 이름</label><input id="editOutfitName" type="text"></div>
         <div class="field">
           <label>의상 태그 (한글로 적고 변환 가능)</label>
-          <div style="display:flex; gap:6px; margin-bottom:5px;">
-            <input id="editOutfitKo" type="text" placeholder="한글 예: 흰 블라우스, 검은 롱스커트" style="flex:1;">
+          <div class="ko-inline-row">
+            <textarea id="editOutfitKo" rows="2" placeholder="한글 예: 흰 블라우스, 검은 롱스커트"></textarea>
             <button type="button" class="mini-btn" id="editOutfitKoBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="outfit" data-target="editOutfitKo"></div>
@@ -1432,13 +1476,13 @@
         <div class="cst-ko-card">
           <div class="cst-ko-head"><span>✨ 한글 설명 → 커마 자동 정렬</span><span class="cst-ko-tag">Gemini</span></div>
           <div class="cst-ko-row">
-            <input id="cstKoAppInput" type="text" placeholder="외모 예: 금발(강조) 긴 생머리, 적안, 왼쪽 눈 아래 점 꼭">
+            <textarea id="cstKoAppInput" rows="2" placeholder="외모 예: 금발(강조) 긴 생머리, 적안, 왼쪽 눈 아래 점 꼭"></textarea>
             <button type="button" class="mini-btn primary" id="cstKoAppBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="app" data-target="cstKoAppInput"></div>
           <div id="cstKoAppStatus" class="hint" style="display:none;"></div>
           <div class="cst-ko-row">
-            <input id="cstKoOutfitInput" type="text" placeholder="의상 예: 빨간색(강조) 플리츠 미니스커트, 레이스 달린 하얀 치마">
+            <textarea id="cstKoOutfitInput" rows="2" placeholder="의상 예: 빨간색(강조) 플리츠 미니스커트, 레이스 달린 하얀 치마"></textarea>
             <button type="button" class="mini-btn primary" id="cstKoOutfitBtn">변환</button>
           </div>
           <div class="ko-helper" data-kind="outfit" data-target="cstKoOutfitInput"></div>
@@ -1535,6 +1579,41 @@
 
         <div class="nai-label">🧑 캐릭터 (고르면 외모·의상이 자동으로 채워져요)</div>
         <div class="chips" id="basicCharChips"></div>
+        <div class="nai-row" style="margin-top:8px;">
+          <button type="button" class="mini-btn primary" id="basicAddCharBtn" style="flex:1 1 auto; min-width:0;">➕ 새 캐릭터 추가</button>
+          <button type="button" class="mini-btn" id="basicToStudioBtn" style="flex:1 1 auto; min-width:0;">🎨 조합기(노벨AI)로 가져가기</button>
+        </div>
+        <div id="basicAddCharBox" class="inline-panel" style="display:none;">
+          <div class="inline-panel-head">
+            <span>➕ 새 캐릭터 추가 (기본 이미지)</span>
+            <button type="button" class="mini-btn" id="basicCancelNewCharBtn">닫기</button>
+          </div>
+          <div class="field"><label>캐릭터 이름</label><input id="basicNewCharName" type="text" placeholder="예: 서연"></div>
+          <div class="field">
+            <label>외모 · 체형 태그 (한글로 적고 변환 가능)</label>
+            <div class="ko-inline-row">
+              <textarea id="basicNewCharAppKo" rows="2" placeholder="한글 예: 키 158, 다크브라운 긴머리, 순한 실눈, 슬렌더체형"></textarea>
+              <button type="button" class="mini-btn" id="basicNewCharAppKoBtn">변환</button>
+            </div>
+            <div class="ko-helper" data-kind="app" data-target="basicNewCharAppKo"></div>
+            <textarea id="basicNewCharApp" rows="2" placeholder="1girl, ..."></textarea>
+          </div>
+          <div class="field">
+            <label>의상 태그 (한글로 적고 변환 가능)</label>
+            <div class="ko-inline-row">
+              <textarea id="basicNewCharOutfitKo" rows="2" placeholder="한글 예: 갈색 발마칸 코트, 베이지 니트, 검정 짧은 치마"></textarea>
+              <button type="button" class="mini-btn" id="basicNewCharOutfitKoBtn">변환</button>
+            </div>
+            <div class="ko-helper" data-kind="outfit" data-target="basicNewCharOutfitKo"></div>
+            <textarea id="basicNewCharOutfit" rows="2" placeholder="casual clothes, ..."></textarea>
+          </div>
+          <div id="basicNewCharStatus" class="hint" style="display:none; margin-top:6px;"></div>
+          <div class="field"><label>기본 배경 태그</label><input id="basicNewCharBg" type="text" placeholder="bedroom, indoors"></div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="mini-btn primary" id="basicSaveNewCharBtn">추가 저장</button>
+          </div>
+        </div>
+        <div id="basicCharStatus" class="hint" style="display:none; margin-top:6px;"></div>
         <div class="chips" id="basicGenderChips" style="margin-top:6px;"></div>
         <div class="nai-row" style="margin-top:8px;">
           <select id="basicHairColor" class="nai-select" style="flex:1 1 118px;"></select>
@@ -1543,7 +1622,7 @@
           <select id="basicBody" class="nai-select" style="flex:1 1 118px;"></select>
         </div>
         <div class="nai-row">
-          <input id="basicExtraLook" type="text" placeholder="추가 외모 태그 (예: mole under eye, ahoge)" style="flex:1;">
+          <textarea id="basicExtraLook" rows="2" placeholder="추가 외모 태그 (예: mole under eye, ahoge)"></textarea>
         </div>
 
         <div class="nai-label" style="margin-top:8px;">👗 의상</div>
@@ -1929,8 +2008,12 @@ function autoGrowTextarea(el) {
   if (el.style) el.style.height = "auto";
   const sh = el.scrollHeight;
   if (typeof sh === "number" && isFinite(sh) && sh > 0) {
+    // v39: 손으로 늘려 둔 높이(dataset.manualHeight)보다 작아지지 않는다
+    const manual = parseFloat((el.dataset && el.dataset.manualHeight) || "0") || 0;
+    const target = Math.max(sh + 2, manual);
+    el._autoHeight = sh + 2;
     if (el.style) {
-      el.style.height = (sh + 2) + "px";
+      el.style.height = target + "px";
       el.style.overflowY = "hidden";
       el.style.maxHeight = "none";
     }
@@ -1954,6 +2037,21 @@ function autoGrowAll() {
   try {
     document.addEventListener("input", handler, true);
     document.addEventListener("change", handler, true);
+  } catch (e) {}
+  // v39: 사용자가 오른쪽 아래 손잡이로 늘린 높이를 기억해 둔다
+  const noteManual = (e) => {
+    const t = e && e.target;
+    if (!t || String(t.tagName || "").toUpperCase() !== "TEXTAREA") return;
+    if (!t.dataset) return;
+    const auto = t._autoHeight || 0;
+    const h = t.offsetHeight || 0;
+    if (!auto || !h) return;
+    if (h > auto + 4) t.dataset.manualHeight = String(h);
+    else if (t.dataset.manualHeight) delete t.dataset.manualHeight;
+  };
+  try {
+    document.addEventListener("mouseup", noteManual, true);
+    document.addEventListener("touchend", noteManual, true);
   } catch (e) {}
   try {
     window.addEventListener("resize", () => setTimeout(autoGrowAll, 60));
@@ -2727,8 +2825,12 @@ function renderCharChips() {
   addBtn.onclick = () => {
     const box = document.getElementById("addCharBox");
     box.style.display = (box.style.display === "none") ? "block" : "none";
+    // v39: 숨겨진 동안 측정하지 못한 입력 칸 높이를 펴는 순간 맞춘다
+    if (box.style.display === "block") autoGrowAll();
   };
   el.appendChild(addBtn);
+  // v39: 기본 이미지(PixAI) 탭의 캐릭터 칩도 항상 같이 맞춘다
+  try { refreshBasicCharacterList(); } catch (e) {}
 }
 
 function toggleCharSelection(id) {
@@ -3190,6 +3292,7 @@ function renderOutfitChips() {
   addOutfitBtn.onclick = () => {
     const box = document.getElementById("addOutfitBox");
     box.style.display = (box.style.display === "none") ? "block" : "none";
+    if (box.style.display === "block") autoGrowAll();
   };
   el.appendChild(addOutfitBtn);
 
@@ -4398,33 +4501,28 @@ document.getElementById("saveNewCharBtn").onclick = () => {
   const name = document.getElementById("newCharName").value.trim();
   const app = document.getElementById("newCharApp").value.trim();
   if (!name || !app) return;
-  const id = "custom_char_" + Date.now();
-  const data = {
+  const id = createCustomChar({
     workId: state.workId || "bluebeard",
-    name,
+    name: name,
     appearance: app,
     outfit: document.getElementById("newCharOutfit").value.trim(),
-    bg: document.getElementById("newCharBg").value.trim() || "bedroom, indoors"
-  };
-  CHARS[id] = data;
-  try {
-    const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
-    cc[id] = data;
-    localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
-  } catch(e) {}
-  localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
+    bg: document.getElementById("newCharBg").value.trim()
+  });
+  if (!id) return;
   state.charIds = [id];
   state.charId = id;
   localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
   localStorage.setItem("pixai_charId", id);
-  document.getElementById("newCharName").value = "";
-  document.getElementById("newCharApp").value = "";
-  document.getElementById("newCharOutfit").value = "";
-  document.getElementById("newCharBg").value = "";
+  ["newCharName", "newCharApp", "newCharOutfit", "newCharBg", "newCharAppKo", "newCharOutfitKo"].forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = "";
+  });
   document.getElementById("addCharBox").style.display = "none";
+  autoGrowAll();
   loadCharFields();
   renderCharChips();
   buildPrompt();
+  try { refreshBasicCharacterList(); } catch (e) {}
   // 새 캐릭터가 갤러리 카드·홈 목록에 바로 보이게 한다
   try { refreshHomeSummary(); if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
   // 갤러리의 ‘+ 캐릭터 추가’로 들어온 경우에는 갤러리로 돌아간다
@@ -5878,6 +5976,7 @@ if (galleryAddCharBtn) {
     setAppView("studio");
     const box = document.getElementById("addCharBox");
     if (box) box.style.display = "block";
+    try { if (box) autoGrowAll(); } catch (e) {}
     try { closeWorkDrawer(); } catch (e) {}
     setTimeout(() => {
       if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -7305,13 +7404,13 @@ function buildBasicPrompt() {
   const outfitObj = OUTFITS.find(o => o.id === state.basicOutfitId);
   const outfit = (outfitObj && outfitObj.id !== "default" && outfitObj.tags) ? outfitObj.tags : String(d.outfit || "");
   const bgObj = BGS.find(b => b.id === state.basicBgId) || BGS[0];
-  const FIXED = "full body, front facing, standing, neutral expression, looking at viewer";
+  const FIXED = "full body, front facing, standing, eye level, straight-on, front view, neutral expression, looking at viewer";
   const isMale = state.basicGender === "male";
   const person = isMale ? "1boy, solo" : "1girl, solo";
   const pos = [TRIGGERS, person, baseLook, look, outfit, FIXED, bgObj.tags, STYLE_TAIL]
     .map(s => String(s || "").trim()).filter(Boolean).join(", ");
   const neg = [BASE_NEG, bgObj.neg || "",
-    "smile, happy, open mouth, grin, laughing, blush, dynamic pose, from side, from behind, cowboy shot, upper body, portrait, cropped, sit"]
+    "smile, happy, open mouth, grin, laughing, blush, dynamic pose, from side, from behind, from above, high angle, cowboy shot, upper body, portrait, cropped, sit"]
     .map(s => String(s || "").trim()).filter(Boolean).join(", ");
   naiSetValue("basicPosOut", naiDedupeParts(pos));
   naiSetValue("basicNegOut", naiDedupeParts(neg));
@@ -7337,6 +7436,203 @@ function naiDedupeParts(text) {
   return out.join(", ");
 }
 
+/* ---------- v39: 기본 이미지 캐릭터 칩 · 양방향 캐릭터 추가/이동 ---------- */
+// 기본 이미지 탭의 캐릭터 칩만 다시 그린다(다른 탭에서 추가·수정·삭제해도 항상 최신)
+function renderBasicCharChips() {
+  const chips = document.getElementById("basicCharChips");
+  if (!chips) return;
+  const cid = basicCharId();
+  chips.innerHTML = "";
+  Object.keys(CHARS).forEach(id => {
+    const c = CHARS[id] || {};
+    chips.appendChild(naiChip(c.name || id, id === cid, () => {
+      state.basicCharId = id;
+      const appStr = String((c && c.appearance) || "").toLowerCase();
+      state.basicGender = /\b(1boy|male|boy)\b/.test(appStr) ? "male" : "female";
+      try {
+        localStorage.setItem("pixai_basic_charId", id);
+        localStorage.setItem("pixai_basic_gender", state.basicGender);
+      } catch (e) {}
+      renderBasicTab();
+    }));
+  });
+}
+
+// 다른 화면에서 캐릭터를 만들고·고치고·지웠을 때 기본 이미지 칩을 맞춘다
+function refreshBasicCharacterList() {
+  try { renderBasicCharChips(); } catch (e) {}
+}
+
+// 캐릭터를 하나 만들어 pixai_custom_chars·pixai_char_<id>에 저장하고 id를 돌려준다
+let customCharSeq = 0;
+function createCustomChar(info) {
+  const src = info || {};
+  const name = String(src.name || "").trim();
+  const appearance = String(src.appearance || "").trim();
+  if (!name || !appearance) return "";
+  customCharSeq += 1;
+  const id = "custom_char_" + Date.now() + "_" + customCharSeq;
+  const data = {
+    workId: src.workId || state.workId || "bluebeard",
+    name,
+    appearance,
+    outfit: String(src.outfit || "").trim(),
+    bg: String(src.bg || "").trim() || "bedroom, indoors"
+  };
+  CHARS[id] = data;
+  try {
+    const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+    cc[id] = data;
+    localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+  } catch (e) {}
+  try { localStorage.setItem("pixai_char_" + id, JSON.stringify(data)); } catch (e) {}
+  return id;
+}
+
+// 쉼표 태그 목록에 없는 토큰만 뒤에 붙인다(대소문자 무시 중복 방지)
+function mergeTagTokens(baseText, extraTokens) {
+  const list = String(baseText || "").split(",").map(t => t.trim()).filter(Boolean);
+  const seen = new Set(list.map(t => t.toLowerCase()));
+  (extraTokens || []).forEach(raw => {
+    const t = String(raw || "").trim();
+    if (!t) return;
+    const k = t.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    list.push(t);
+  });
+  return list.join(", ");
+}
+
+// 기본 이미지 탭에서 고른 머리색·길이·눈·체형·추가 태그·의상 선택을 토큰으로 만든다
+function basicLookTokens() {
+  const out = [];
+  if (state.basicHairColor) out.push(state.basicHairColor + " hair");
+  if (state.basicHairLength) out.push(state.basicHairLength);
+  if (state.basicEyes) out.push(state.basicEyes + " eyes");
+  if (state.basicBody) out.push(state.basicBody);
+  String(state.basicExtra || "").split(",").forEach(t => { const c = t.trim(); if (c) out.push(c); });
+  return out;
+}
+
+function basicOutfitTokens() {
+  const o = OUTFITS.find(x => x.id === state.basicOutfitId);
+  if (!o || o.id === "default" || !o.tags) return [];
+  return String(o.tags).split(",").map(t => t.trim()).filter(Boolean);
+}
+
+function setBasicCharStatus(msg, isErr) {
+  const el = document.getElementById("basicCharStatus");
+  if (!el) return;
+  el.style.display = msg ? "block" : "none";
+  el.style.color = isErr ? "var(--accent-2)" : "var(--ok)";
+  el.textContent = msg || "";
+}
+
+// 기본 이미지(PixAI) → 조합기(노벨AI): 지금 고른 캐릭터와 보정값을 그대로 넘긴다
+function sendBasicToStudio() {
+  const cid = basicCharId();
+  if (!cid || !CHARS[cid]) { setBasicCharStatus("캐릭터를 먼저 골라 주세요.", true); return; }
+  const lookExtra = basicLookTokens();
+  const outfitExtra = basicOutfitTokens();
+  let merged = 0;
+  if (lookExtra.length || outfitExtra.length) {
+    const base = getSavedCharData(cid) || { ...(CHARS[cid] || {}) };
+    const data = {
+      workId: base.workId || (CHARS[cid] && CHARS[cid].workId) || state.workId || "bluebeard",
+      name: base.name || (CHARS[cid] && CHARS[cid].name) || cid,
+      appearance: mergeTagTokens(base.appearance, lookExtra),
+      outfit: mergeTagTokens(base.outfit, outfitExtra),
+      bg: base.bg || "bedroom, indoors"
+    };
+    try { localStorage.setItem("pixai_char_" + cid, JSON.stringify(data)); } catch (e) {}
+    CHARS[cid] = { ...(CHARS[cid] || {}), ...data };
+    merged = lookExtra.length + outfitExtra.length;
+  }
+  state.charIds = [cid];
+  state.charId = cid;
+  try {
+    localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+    localStorage.setItem("pixai_charId", cid);
+  } catch (e) {}
+  loadCharFields();
+  renderCharChips();
+  buildPrompt();
+  setAppView("studio");
+  setBasicCharStatus("🎨 「" + ((CHARS[cid] && CHARS[cid].name) || cid) + "」 캐릭터로 조합기를 열었어요."
+    + (merged ? " 외모·의상 보정 " + merged + "개도 함께 저장했어요." : ""), false);
+  try { refreshHomeSummary(); } catch (e) {}
+  return merged;
+}
+
+// 조합기(노벨AI) → 기본 이미지(PixAI): 지금 캐릭터를 기본 이미지 탭에서 바로 조립한다
+function sendStudioToBasic() {
+  if (isEditMode) {
+    try { saveAllEdits(); } catch (e) { try { saveCharData(); } catch (e2) {} }
+  }
+  const cid = (state.charIds && state.charIds[0]) || state.charId || "";
+  if (!cid || !CHARS[cid]) {
+    try { setAppView("basic"); } catch (e) {}
+    setBasicCharStatus("조합기에 캐릭터가 없어요. 먼저 캐릭터를 골라 주세요.", true);
+    return;
+  }
+  state.basicCharId = cid;
+  const appStr = String((getSavedCharData(cid) || {}).appearance || (CHARS[cid] && CHARS[cid].appearance) || "").toLowerCase();
+  state.basicGender = /\b(1boy|male|boy)\b/.test(appStr) ? "male" : "female";
+  try {
+    localStorage.setItem("pixai_basic_charId", cid);
+    localStorage.setItem("pixai_basic_gender", state.basicGender);
+  } catch (e) {}
+  setAppView("basic");
+  setBasicCharStatus("🧍 " + ((CHARS[cid] && CHARS[cid].name) || cid) + " 캐릭터로 기본 이미지를 조립했어요. 외모·의상을 고쳐 다시 조립할 수 있어요.", false);
+}
+
+// 기본 이미지 탭에서 바로 캐릭터를 만든다(한글 변환 포함)
+function basicSaveNewCharacter() {
+  const st = document.getElementById("basicNewCharStatus");
+  const say = (msg, err) => {
+    if (!st) return;
+    st.style.display = msg ? "block" : "none";
+    st.style.color = err ? "var(--accent-2)" : "var(--ok)";
+    st.textContent = msg || "";
+  };
+  const name = (document.getElementById("basicNewCharName") || {}).value || "";
+  const app = (document.getElementById("basicNewCharApp") || {}).value || "";
+  if (!String(name).trim() || !String(app).trim()) {
+    say("캐릭터 이름과 외모 태그를 먼저 적어 주세요. 한글로 적고 ‘변환’을 누르면 태그로 바뀍니다.", true);
+    return;
+  }
+  const id = createCustomChar({
+    workId: state.workId || "bluebeard",
+    name: name,
+    appearance: app,
+    outfit: (document.getElementById("basicNewCharOutfit") || {}).value || "",
+    bg: (document.getElementById("basicNewCharBg") || {}).value || ""
+  });
+  if (!id) { say("캐릭터를 만들지 못했어요.", true); return; }
+  state.basicCharId = id;
+  const appStr = String(app || "").toLowerCase();
+  state.basicGender = /\b(1boy|male|boy)\b/.test(appStr) ? "male" : "female";
+  try {
+    localStorage.setItem("pixai_basic_charId", id);
+    localStorage.setItem("pixai_basic_gender", state.basicGender);
+  } catch (e) {}
+  ["basicNewCharName", "basicNewCharApp", "basicNewCharOutfit", "basicNewCharBg", "basicNewCharAppKo", "basicNewCharOutfitKo"].forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.value = "";
+  });
+  const box = document.getElementById("basicAddCharBox");
+  if (box) box.style.display = "none";
+  autoGrowAll();
+  renderBasicTab();
+  // 조합기 칩·갤러리·홈 요약도 바로 갱신한다
+  try { renderCharChips(); } catch (e) {}
+  try { refreshCharThumbs(); } catch (e) {}
+  try { refreshHomeSummary(); } catch (e) {}
+  try { if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
+  say("✅ ‘" + String(name).trim() + "’ 캐릭터를 추가했어요. 조합기(노벨AI)에서도 그대로 보입니다.", false);
+}
+
 function renderBasicTab() {
   const cid = basicCharId();
   if (cid && state.basicCharId !== cid) {
@@ -7344,24 +7640,7 @@ function renderBasicTab() {
     try { localStorage.setItem("pixai_basic_charId", cid); } catch (e) {}
   }
   const chips = document.getElementById("basicCharChips");
-  if (chips) {
-    chips.innerHTML = "";
-    Object.keys(CHARS).forEach(id => {
-      const c = CHARS[id] || {};
-      const work = WORKS.find(w => w.id === c.workId);
-      const label = (c.name || id) + (work ? "" : "");
-      chips.appendChild(naiChip(label, id === cid, () => {
-        state.basicCharId = id;
-        const appStr = String((c && c.appearance) || "").toLowerCase();
-        state.basicGender = /\b(1boy|male|boy)\b/.test(appStr) ? "male" : "female";
-        try {
-          localStorage.setItem("pixai_basic_charId", id);
-          localStorage.setItem("pixai_basic_gender", state.basicGender);
-        } catch (e) {}
-        renderBasicTab();
-      }));
-    });
-  }
+  if (chips) renderBasicCharChips();
   const genderBox = document.getElementById("basicGenderChips");
   if (genderBox) {
     genderBox.innerHTML = "";
@@ -8354,13 +8633,16 @@ const KO_APP_DICT = [
   ["땋은 머리", "braid"], ["양갈래 땋은 머리", "twin braids"], ["올림머리", "hair bun"], ["만두머리", "double bun"],
   ["생머리", "straight hair"], ["직모", "straight hair"], ["웨이브 머리", "wavy hair"], ["웨이브", "wavy hair"],
   ["곱슬머리", "curly hair"], ["곱슬", "curly hair"], ["뻗친 머리", "messy hair"], ["흐트러진 머리", "messy hair"],
-  ["앞머리 없음", "no bangs, forehead"], ["시스루 뱅", "see-through bangs"], ["사이드 뱅", "swept bangs"], ["앞머리", "bangs"], ["더듬이 머리", "ahoge"],
+  ["앞머리 없음", "no bangs, forehead"], ["시스루 뱅", "wispy bangs"], ["씨스루 뱅", "wispy bangs"], ["시스루뱅", "wispy bangs"], ["씨스루뱅", "wispy bangs"], ["사이드 뱅", "swept bangs"], ["앞머리", "bangs"], ["더듬이 머리", "ahoge"],
   ["옆머리", "sidelocks"], ["히메컷", "hime cut"], ["울프컷", "wolf cut"], ["레이어드 컷", "layered hair"],
   // 머리 색
   ["검은 긴 머리", "black hair, long hair"], ["긴 흑발", "long hair, black hair"], ["흑발", "black hair"], ["검은 머리", "black hair"], ["검정 머리", "black hair"],
   ["긴 은발", "long hair, silver hair"], ["은발", "silver hair"], ["백금발", "platinum blonde hair"], ["백발", "white hair"], ["하얀 머리", "white hair"], ["흰 머리", "white hair"],
   ["긴 금발", "long hair, blonde hair"], ["금발", "blonde hair"], ["노란 머리", "blonde hair"],
   ["긴 갈발", "long hair, brown hair"], ["갈발", "brown hair"], ["갈색 머리", "brown hair"], ["밤색 머리", "brown hair"], ["연갈색 머리", "light brown hair"],
+  // v39: 다크브라운·긴머리 같은 최근 묘사
+  ["다크브라운 머리", "dark brown hair"], ["다크브라운머리", "dark brown hair"], ["다크 브라운", "dark brown hair"], ["다크브라운", "dark brown hair"],
+  ["긴머리", "long hair"],
   ["붉은 머리", "red hair"], ["빨간 머리", "red hair"], ["적발", "red hair"], ["와인색 머리", "burgundy hair"],
   ["남색 머리", "dark blue hair"], ["진한 파란 머리", "dark blue hair"], ["파란 머리", "blue hair"], ["청발", "blue hair"], ["하늘색 머리", "light blue hair"], ["청록색 머리", "teal hair"],
   ["연분홍 머리", "light pink hair"], ["분홍 머리", "pink hair"], ["핑크 머리", "pink hair"], ["분홍색 머리", "pink hair"],
@@ -8379,6 +8661,10 @@ const KO_APP_DICT = [
   ["검은 눈", "black eyes"], ["흑안", "black eyes"], ["갈색 눈", "brown eyes"], ["분홍 눈", "pink eyes"], ["회색 눈", "grey eyes"], ["은안", "silver eyes"],
   ["오드아이", "heterochromia"], ["삼백안", "sanpaku"],
   ["처진 눈", "tareme"], ["강아지상", "tareme, cute"], ["고양이 눈", "tsurime"], ["고양이상", "tsurime, cat-like"], ["여우상", "tsurime, fox-like"], ["날카로운 눈매", "tsurime"], ["무표정한 눈", "jitome"],
+  // v39: 순한 실눈·사슴상 같은 인상 묘사
+  ["순한 실눈", "narrowed eyes, tareme, gentle smile"], ["순한실눈", "narrowed eyes, tareme, gentle smile"],
+  ["웃는 실눈", "closed eyes, ^_^, smile"], ["웃는실눈", "closed eyes, ^_^, smile"], ["실눈", "narrowed eyes"],
+  ["사슴상", "gentle face, soft features"], ["사슴 눈", "doe eyes"], ["사슴눈", "doe eyes"],
   ["긴 속눈썹", "long eyelashes"], ["짙은 눈썹", "thick eyebrows"], ["붉은 입술", "red lips"], ["도톰한 입술", "full lips"],
   ["동그란 안경", "round eyewear, glasses"], ["선글라스", "sunglasses"], ["반테 안경", "semi-rimless eyewear"], ["뿔테 안경", "black-framed eyewear"], ["안경", "glasses"],
   // 체형 · 가슴 · 피부 · 신체 특징
@@ -8389,8 +8675,16 @@ const KO_APP_DICT = [
   ["슬렌더", "slender"], ["마른 체형", "slim"], ["날씬한", "slender"], ["탄탄한 몸매", "toned, athletic"], ["근육질", "muscular"], ["복근", "abs"],
   ["꿀벅지", "thick thighs"], ["굵은 허벅지", "thick thighs"], ["넓은 골반", "wide hips"], ["잘록한 허리", "narrow waist"], ["긴 다리", "long legs"],
   ["키 큰", "tall"], ["장신", "tall"], ["아담한", "petite"], ["키 작은", "petite"],
+  // v39: 슬렌더체형·작은 엉덩이·아담한 키
+  ["슬렌더체형", "slender"], ["슬렌더 체형", "slender"], ["작은 엉덩이", "narrow hips"], ["작은엉덩이", "narrow hips"],
+  ["엉덩이 작고", "narrow hips"], ["엉덩이작고", "narrow hips"], ["엉덩이 작은", "narrow hips"], ["엉덩이작은", "narrow hips"],
+  ["아담한 키", "petite"], ["아담한키", "petite"], ["작은 키", "petite"], ["작은키", "petite"],
   ["백옥 피부", "pale skin"], ["하얀 피부", "pale skin"], ["창백한 피부", "pale skin"], ["태닝 피부", "tanned skin"], ["구릿빛 피부", "dark skin"], ["갈색 피부", "dark skin"],
   ["눈 밑 점", "mole under eye"], ["눈물점", "mole under eye"], ["입가 점", "mole under mouth"], ["가슴 점", "mole on breast"], ["점", "mole"],
+  // v39: 점 위치(오른쪽·왼쪽·눈 아래)
+  ["오른쪽 눈 아래 점", "mole under right eye"], ["오른쪽 눈아래 점", "mole under right eye"], ["오른쪽 눈 아래점", "mole under right eye"], ["오른쪽 눈아래점", "mole under right eye"], ["오른쪽 눈 밑 점", "mole under right eye"], ["오른쪽 눈밑 점", "mole under right eye"],
+  ["왼쪽 눈 아래 점", "mole under left eye"], ["왼쪽 눈아래 점", "mole under left eye"], ["왼쪽 눈 아래점", "mole under left eye"], ["왼쪽 눈아래점", "mole under left eye"], ["왼쪽 눈 밑 점", "mole under left eye"], ["왼쪽 눈밑 점", "mole under left eye"],
+  ["눈 아래 점", "mole under eye"], ["눈아래 점", "mole under eye"], ["눈 아래점", "mole under eye"], ["눈아래점", "mole under eye"], ["눈 밑 점", "mole under eye"], ["눈밑 점", "mole under eye"],
   ["주근깨", "freckles"], ["흉터", "scar"], ["문신", "tattoo"], ["타투", "tattoo"],
   ["고양이 귀", "cat ears, animal ears"], ["여우 귀", "fox ears, animal ears"], ["강아지 귀", "dog ears, animal ears"], ["토끼 귀", "rabbit ears"],
   ["뾰족귀", "pointy ears"], ["엘프 귀", "pointy ears"], ["악마 뿔", "demon horns"], ["뿔", "horns"], ["날개", "wings"], ["천사 날개", "angel wings"], ["악마 날개", "demon wings"], ["꼬리", "tail"]
@@ -8400,12 +8694,22 @@ const KO_OUTFIT_DICT = [
   // 상의 · 아우터
   ["흰 셔츠", "white shirt"], ["하얀 셔츠", "white shirt"], ["검은 셔츠", "black shirt"], ["와이셔츠", "dress shirt"], ["셔츠", "shirt"],
   ["시스루 블라우스", "see-through blouse"], ["흰 블라우스", "white blouse"], ["블라우스", "blouse"], ["반팔 티셔츠", "t-shirt"], ["티셔츠", "t-shirt"],
-  ["오버핏 후드", "oversized hoodie"], ["후드티", "hoodie"], ["후드", "hoodie"], ["맨투맨", "sweatshirt"], ["니트", "sweater"], ["스웨터", "sweater"], ["목폴라", "turtleneck"], ["터틀넥", "turtleneck"],
+  ["오버핏 후드", "oversized hoodie"], ["후드티", "hoodie"], ["후드", "hoodie"], ["맨투맨", "sweatshirt"], ["니트", "knit sweater"], ["스웨터", "sweater"], ["목폴라", "turtleneck"], ["터틀넥", "turtleneck"],
+  // v39: 베이지 니트
+  ["베이지 니트", "beige knit sweater"], ["베이지니트", "beige knit sweater"], ["검정 니트", "black knit sweater"], ["검정니트", "black knit sweater"],
   ["가디건", "cardigan"], ["트위드 자켓", "tweed jacket"], ["가죽 자켓", "leather jacket"], ["청자켓", "denim jacket"], ["자켓", "jacket"], ["블레이저", "blazer"], ["롱코트", "long coat"], ["코트", "coat"], ["트렌치코트", "trench coat"],
+  // v39: 발마칸 코트(단밸로 태그가 약해 long coat + open coat로) — 띄어쓰기·붙여쓰기 둘 다
+  ["갈색 발마칸 코트", "brown long coat, open coat"], ["갈색발마칸코트", "brown long coat, open coat"],
+  ["검정 발마칸 코트", "black long coat, open coat"], ["검정발마칸코트", "black long coat, open coat"],
+  ["베이지 발마칸 코트", "beige long coat, open coat"], ["베이지발마칸코트", "beige long coat, open coat"],
+  ["발마칸 코트", "long coat, open coat"], ["발마칸코트", "long coat, open coat"],
   ["타이트한", "tight"], ["오버핏", "oversized"], ["가죽", "leather"], ["레이스", "lace"], ["시스루", "see-through"], ["H라인 치마", "pencil skirt"],
   ["오프숄더 드레스", "off-shoulder dress"], ["오프숄더", "off shoulder"], ["크롭탑", "crop top"], ["민소매", "sleeveless"], ["나시", "tank top"], ["탱크톱", "tank top"], ["캐미솔", "camisole"], ["튜브톱", "tube top"],
   // 하의 · 원피스 · 세트
-  ["초미니스커트", "microskirt"], ["미니스커트", "miniskirt"], ["짧은 치마", "miniskirt"], ["주름치마", "pleated skirt"], ["플리츠 스커트", "pleated skirt"],
+  ["초미니스커트", "microskirt"], ["미니스커트", "miniskirt"], ["짧은 치마", "miniskirt"],
+  // v39: 색을 붙인 짧은 치마·치마
+  ["검정 짧은 치마", "black miniskirt"], ["검정짧은치마", "black miniskirt"], ["짧은치마", "miniskirt"],
+  ["검정 치마", "black skirt"], ["검정치마", "black skirt"], ["검은 치마", "black skirt"], ["검은치마", "black skirt"], ["주름치마", "pleated skirt"], ["플리츠 스커트", "pleated skirt"],
   ["롱스커트", "long skirt"], ["긴 치마", "long skirt"], ["연필 치마", "pencil skirt"], ["H라인 스커트", "pencil skirt"], ["치마", "skirt"], ["스커트", "skirt"],
   ["청바지", "jeans, denim"], ["반바지", "shorts"], ["핫팬츠", "short shorts"], ["돌핀팬츠", "dolphin shorts"], ["슬랙스", "slacks"], ["정장 바지", "dress pants"], ["가죽 바지", "leather pants"], ["바지", "pants"],
   ["트레이닝복", "tracksuit"], ["추리닝", "tracksuit"], ["레깅스", "leggings"], ["요가복", "yoga pants, sports bra"],
@@ -8424,15 +8728,18 @@ const KO_OUTFIT_DICT = [
   ["검은 브라", "black bra"], ["흰 브라", "white bra"], ["스포츠 브라", "sports bra"], ["브라", "bra"], ["가터벨트", "garter belt"],
   ["잠옷", "pajamas"], ["파자마", "pajamas"], ["목욕 가운", "bathrobe"], ["바스타올", "towel, bath towel"], ["수건", "towel"], ["앞치마", "apron"],
   // 양말 · 스타킹 · 신발 · 장신구
-  ["망사 스타킹", "fishnets"], ["검은 스타킹", "black pantyhose"], ["살색 스타킹", "pantyhose"], ["스타킹", "pantyhose"],
+  ["망사 스타킹", "fishnets"], ["검은 스타킹", "black pantyhose"], ["검정 스타킹", "black pantyhose"], ["검정스타킹", "black pantyhose"], ["검은스타킹", "black pantyhose"], ["살색 스타킹", "pantyhose"], ["스타킹", "pantyhose"],
   ["오버니삭스", "thighhighs"], ["오버 니삭스", "thighhighs"], ["사이하이 삭스", "thighhighs"], ["사이하이", "thighhighs"],
   // 단부루 태그: 니삭스는 thighhighs가 아니라 'kneehighs'(무릎까지 오는 양말), 색은 'black socks'/'white socks'로
   ["니삭스", "kneehighs"], ["검은 니삭스", "black socks, kneehighs"], ["흰 니삭스", "white socks, kneehighs"],
   ["흰 양말", "white socks"], ["검은 양말", "black socks"], ["양말", "socks"],
-  ["하이힐", "high heels"], ["롱부츠", "knee boots"], ["부츠", "boots"], ["운동화", "sneakers"], ["스니커즈", "sneakers"], ["로퍼", "loafers"], ["구두", "shoes"], ["맨발", "barefoot"],
+  ["하이힐", "high heels"], ["롱부츠", "knee boots"], ["검정 롱부츠", "black knee boots"], ["검정롱부츠", "black knee boots"], ["검은 롱부츠", "black knee boots"], ["검은롱부츠", "black knee boots"], ["부츠", "boots"], ["운동화", "sneakers"], ["스니커즈", "sneakers"], ["로퍼", "loafers"], ["구두", "shoes"], ["맨발", "barefoot"],
   ["가죽 초커", "leather choker"], ["레이스 초커", "lace choker"], ["초커", "choker"], ["목걸이", "necklace"], ["귀걸이", "earrings"],
   ["머리핀", "hairpin"], ["머리띠", "hairband"], ["리본", "ribbon"], ["베레모", "beret"], ["모자", "hat"],
-  ["넥타이", "necktie"], ["나비넥타이", "bowtie"], ["장갑", "gloves"], ["팔찌", "bracelet"], ["벨트", "belt"]
+  ["넥타이", "necktie"], ["나비넥타이", "bowtie"], ["장갑", "gloves"], ["팔찌", "bracelet"], ["벨트", "belt"],
+  // v39: 반지 종류
+  ["약지 반지", "ring on ring finger"], ["약지반지", "ring on ring finger"], ["커플링", "silver ring, wedding band"],
+  ["결혼반지", "wedding band, ring"], ["결혼 반지", "wedding band, ring"], ["반지", "ring"]
 ];
 
 function escapeKoRegExp(s) {
@@ -8458,7 +8765,7 @@ function normalizeKoText(raw, protect) {
       }
       return " ";
     })
-    .replace(/(가진|있는|입은|입고|걸친|신은|쓴|낀|끼고|같은|듯한|느낌|매우|아주|조금|살짝|정말|완전|엄청)(?=\s|$|,|\.)/g, " ")
+    .replace(/(가진|있는|입은|입고|걸친|신은|쓴|낀|끼고|같은|듯한|느낌|매우|아주|조금|살짝|정말|완전|엄청|약간|좀|정도|쯤|가량|꽤|상당히|너무|꼭|있고|있음|있으며|있어|있습니다|이고|이며)(?=\s|$|,|\.)/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   return { ko, engMatches };
@@ -8484,6 +8791,26 @@ function maskNegatedKo(text, keys) {
   return s;
 }
 
+// v39: "B컵"·"키 158"처럼 숫자·영문이 섞인 표현은 사전이 읽을 수 있게 한글 말로 먼저 바꿔 둔다
+const KO_CUP_TERMS = { a: "빈유", b: "작은 가슴", c: "보통 가슴", d: "거유", e: "거유", f: "폭유", g: "폭유", h: "초거유" };
+function expandKoNumbers(text) {
+  let s = String(text || "");
+  // 컵 사이즈: B컵 · b 컵 · D컵 (앞에 붙은 ‘가슴’도 함께 삭제)
+  s = s.replace(/(?:가슴\s*)?([a-hA-H])\s*컵/g, (m, c) => " " + (KO_CUP_TERMS[String(c).toLowerCase()] || "") + " ");
+  const heightKo = (h) => {
+    const n = parseFloat(h);
+    if (!isFinite(n) || n <= 0) return "";
+    if (n < 163) return " 아담한 키 ";
+    if (n >= 170) return " 키 큰 ";
+    return " ";
+  };
+  // 158cm · 170센치
+  s = s.replace(/(\d{3}(?:\.\d)?)\s*(?:cm|센티미터|센치|센티)/gi, (m, h) => heightKo(h));
+  // 키 158 · 키가 170 정도
+  s = s.replace(/(?:키\s*(?:가|는|도)?\s*)(\d{3}(?:\.\d)?)\s*(?:정도|쯤|대)?/g, (m, h) => heightKo(h));
+  return s;
+}
+
 function convertKoToDanbooru(text, mode) {
   const dict = mode === "app" ? [...KO_APP_DICT, ...KO_OUTFIT_DICT] : [...KO_OUTFIT_DICT, ...KO_APP_DICT];
   const sorted = [...dict].sort((a, b) => b[0].length - a[0].length);
@@ -8493,7 +8820,7 @@ function convertKoToDanbooru(text, mode) {
     const kc = d[0].replace(/\s+/g, "");
     for (let i = 1; i <= kc.length; i++) protect.add(kc.slice(0, i));
   });
-  const { ko, engMatches } = normalizeKoText(text, protect);
+  const { ko, engMatches } = normalizeKoText(expandKoNumbers(text), protect);
 
   let work = " " + maskNegatedKo(ko, sorted.map(d => d[0])) + " ";
   const hits = []; // { pos, tags }
@@ -8539,7 +8866,8 @@ function convertKoToDanbooru(text, mode) {
   });
   engMatches.forEach(em => {
     const clean = em.trim();
-    if (clean) matched.push(clean);
+    // v39: 괄호만 있는 조각(() 같은)은 태그로 내보내지 않는다
+    if (clean && /[A-Za-z0-9]/.test(clean)) matched.push(clean);
   });
 
   // 남은 미매칭 한글 정리
@@ -8704,6 +9032,9 @@ async function geminiTranslateKo(raw, mode) {
 
 function applyKoResult(inputEl, targetEl, result, saveAfter) {
   if (targetEl) targetEl.value = result;
+  // v39: 변환 결과가 여러 줄이어도 잘리지 않게 높이를 맞춘다
+  if (inputEl) autoGrowTextarea(inputEl);
+  if (targetEl) autoGrowTextarea(targetEl);
   if (saveAfter && typeof saveCharData === "function" && state.charIds.length === 1) {
     saveCharData();
     buildPrompt();
@@ -8822,7 +9153,13 @@ const bindKoConvert = (btnId, inputId, targetId, mode, statusId, onEnter) => {
   btn.onclick = () => {
     applyKoConvert(document.getElementById(inputId), document.getElementById(targetId), mode, document.getElementById(statusId));
   };
-  if (onEnter !== false && input) {
+  // v39: 여러 줄 입력 칸에서는 Enter가 줄바꿈이고, Ctrl/⌘+Enter로 변환한다
+  const isMulti = String((input && input.tagName) || "").toUpperCase() === "TEXTAREA";
+  if (input && isMulti) {
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); btn.click(); }
+    });
+  } else if (onEnter !== false && input) {
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); btn.click(); }
     });
@@ -8872,6 +9209,7 @@ function mountKoHelpers() {
         if (!target) return;
         const cur = (target.value || "").trim();
         target.value = cur ? cur.replace(/[,\s]+$/, "") + ", " + word : word;
+        try { autoGrowTextarea(target); } catch (e) {}
         try { target.focus(); target.setSelectionRange(target.value.length, target.value.length); } catch (e) {}
       };
       chips.appendChild(chip);
@@ -9493,6 +9831,7 @@ function cstFillNewChar() {
   switchMainView("studio");
   const box = document.getElementById("addCharBox");
   if (box) box.style.display = "block";
+  autoGrowAll();
   closeWorkDrawer();
   if (box && box.scrollIntoView) setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
 }
@@ -9713,6 +10052,7 @@ async function photoExtractRun(btn, input, canvas, statusId, mode) {
     autoGrowAll();
     const box = document.getElementById("addCharBox");
     if (box) box.style.display = "block";
+    if (box) autoGrowAll();
     photoStatus(statusId, "✅ " + used + " 추출 완료 — 외모 " + photoCountTags(out.appearance) + "개 · 의상 "
       + photoCountTags(out.outfit) + "개를 채웠어요. 필요 없는 태그는 지워 주세요.", false);
   } catch (e) {
@@ -9792,11 +10132,13 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
   if (koOutfitBtn) koOutfitBtn.onclick = () => cstKoRun("outfit");
   const koAppInput = document.getElementById("cstKoAppInput");
   if (koAppInput) koAppInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); cstKoRun("look"); }
+    const multi = String(koAppInput.tagName || "").toUpperCase() === "TEXTAREA";
+    if (e.key === "Enter" && (multi ? (e.ctrlKey || e.metaKey) : true)) { e.preventDefault(); cstKoRun("look"); }
   });
   const koOutfitInput = document.getElementById("cstKoOutfitInput");
   if (koOutfitInput) koOutfitInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { e.preventDefault(); cstKoRun("outfit"); }
+    const multi = String(koOutfitInput.tagName || "").toUpperCase() === "TEXTAREA";
+    if (e.key === "Enter" && (multi ? (e.ctrlKey || e.metaKey) : true)) { e.preventDefault(); cstKoRun("outfit"); }
   });
 })();
 
@@ -10487,6 +10829,28 @@ const backIdeaBtn = document.getElementById("backFromIdeaBtn");
 if (backIdeaBtn) backIdeaBtn.onclick = () => setAppView("studio");
 const homeBackBtnEl = document.getElementById("homeBackBtn");
 if (homeBackBtnEl) homeBackBtnEl.onclick = () => setAppView("home");
+// v39: 기본 이미지 ↔ 조합기 양방향 캐릭터 추가·이동
+(function initCharSyncV39() {
+  const addBtn = document.getElementById("basicAddCharBtn");
+  const box = document.getElementById("basicAddCharBox");
+  if (addBtn && box) {
+    addBtn.onclick = () => {
+      const open = box.style.display === "none";
+      box.style.display = open ? "block" : "none";
+      if (open) autoGrowAll();
+    };
+  }
+  const cancelBtn = document.getElementById("basicCancelNewCharBtn");
+  if (cancelBtn && box) cancelBtn.onclick = () => { box.style.display = "none"; };
+  const saveBtn = document.getElementById("basicSaveNewCharBtn");
+  if (saveBtn) saveBtn.onclick = () => basicSaveNewCharacter();
+  const toStudio = document.getElementById("basicToStudioBtn");
+  if (toStudio) toStudio.onclick = () => sendBasicToStudio();
+  const toBasic = document.getElementById("studioToBasicBtn");
+  if (toBasic) toBasic.onclick = () => sendStudioToBasic();
+  bindKoConvert("basicNewCharAppKoBtn", "basicNewCharAppKo", "basicNewCharApp", "app", "basicNewCharStatus");
+  bindKoConvert("basicNewCharOutfitKoBtn", "basicNewCharOutfitKo", "basicNewCharOutfit", "outfit", "basicNewCharStatus");
+})();
 // v16: 첫 렌더가 끝난 뒤 모든 textarea 높이를 한 번 맞춘다
 setTimeout(autoGrowAll, 0);
 </script>
