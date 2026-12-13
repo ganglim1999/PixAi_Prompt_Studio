@@ -5384,8 +5384,9 @@ function saveLightboxLabel(save) {
   if (!save || next === previous) return;
   applyGalleryPhotoLabel(photo, next);
   syncLightboxLabel(photo);
-  renderGallery();
+  // IndexedDB 저장이 끝난 뒤 그리드를 다시 그려야 카드 라벨도 새 이름으로 맞는다
   galleryUpdatePhotoLabel(photo.id, next).then(() => {
+    renderGallery();
     gallerySetStatus(next ? "✅ 사진 이름을 저장했어요." : "사진 이름을 비웠어요.", false);
   }).catch(err => {
     applyGalleryPhotoLabel(photo, previous);
