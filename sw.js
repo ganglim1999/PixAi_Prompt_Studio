@@ -43,7 +43,11 @@
 //      19금 묘사 숨기기(safeMode) ON이면 항상 없음 (PixAI posOut + 노벨AI Base, 네거티브 제외)
 //      + 마무리: 멘붕(mind_break)은 단독 선택 시 nsfw 없음, 탭 제목·상단 주석 v37 통일,
 //        safeMode에서 직접 입력한 nsfw·explicit도 제거 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v37";
+// v38: 갤러리 UX — 사진 아래에 이름(라벨) 표시·직접 입력·수정(카드 라벨 바 + 크게 보기),
+//      새 사진은 파일명에서 확장자를 뗀 이름이 기본 라벨, 기존 사진은 원본 파일명으로 표시,
+//      캐릭터별 접기/펼치기(localStorage pixai_gallery_collapsed 유지), 사진 이름을 파일 백업에도 보존,
+//      표정 「메스가키」 추가(일반 0단계) (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v38";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
