@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v39 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v40 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -38,12 +38,19 @@
   · ↔️ 기본 이미지(PixAI) ↔ 조합기(노벨AI) 양방향 캐릭터 연동 —
     기본 이미지 탭에 「➕ 새 캐릭터 추가」(이름·한글 변환·추가 저장)와 「🎨 조합기(노벨AI)로 가져가기」,
     조합기에 「🧍 PixAI 기본 이미지로 보내기」. 양쪽에서 만든 캐릭터가 어느 탭에서나 바로 보임
+  [v40]
+  · 🩷 유륜 크기 선택 — 기본(안 넣음)·작음(small areolae)·보통(medium areolae)·큼(large areolae)·아주 큼(huge areolae)
+  · 🎨 유륜 색깔 선택 — 연핑크(light pink areolae, pink nipples)·핑크(pink areolae, pink nipples)·
+    연한 갈색(light brown areolae)·갈색(brown areolae, dark nipples)·진한 갈색(dark brown areolae, dark nipples)
+  · 🔻 함몰유두 토글 ON → inverted nipples 자동 추가, 동작·기본 태그의 erect nipples는 자동 제거
+  · 🛡️ 자동 안전장치 — 선택 UI는 항상 보이고 고른 값은 그대로 저장·유지. 최종 프롬프트에는 세이프 모드 OFF이고
+    노출 단계(젖음·반탈의·알몸)이거나 가슴 노출·유두 관련 동작일 때만 자동으로 들어감
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v39</title>
+<title>PivelAi 조합기 v40</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -858,7 +865,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v39</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v40</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1242,6 +1249,17 @@
         <div class="chips" id="gazeChips"></div>
         <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">💧 체액 · 연출 토글 (중복 선택)</div>
         <div class="chips" id="effectChips"></div>
+        <!-- v40: 유륜 크기·색깔·함몰유두 (선택 UI는 세이프 모드에서도 항상 보이고, 최종 프롬프트 출력만 자동으로 거른다) -->
+        <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+          <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">🩷 유륜 크기 <span style="font-weight:400;">(노출 컷에서만 최종 프롬프트에 출력)</span></div>
+          <div class="chips" id="areolaSizeChips"></div>
+          <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">🎨 유륜 색깔 · 유두 색</div>
+          <div class="chips" id="areolaColorChips"></div>
+          <div class="toggle-row" style="margin-top:8px;">
+            <label class="toggle-pill" id="invertedNipplesWrap"><input type="checkbox" id="optInvertedNipples"> 🔻 함몰유두 (inverted nipples)</label>
+          </div>
+          <div class="hint" id="areolaGateHint" style="margin-top:4px;">유륜 크기·색깔·함몰유두를 고르면, 세이프 모드 OFF + 노출 컷(젖음·반탈의·알몸)이나 가슴·유두 노출 동작에서 최종 프롬프트에 자동으로 들어가요.</div>
+        </div>
       </div>
     </section>
 
@@ -2489,6 +2507,29 @@ const OUTFITS = [
 ];
 loadCustomAndEdits();
 
+// v40: 유륜 크기·색깔·함몰유두 선택 목록 — 선택 UI는 항상 보이고 고른 값은 그대로 저장·유지된다.
+//      최종 영문 프롬프트에 넣을지는 areolaDetailsAllowed()가 세이프 모드·노출 여부로 판단한다.
+const AREOLA_SIZES = [
+  { id: "", name: "기본 (안 넣음)", tags: "" },
+  { id: "small", name: "작음", tags: "small areolae" },
+  { id: "medium", name: "보통", tags: "medium areolae" },
+  { id: "large", name: "큼", tags: "large areolae" },
+  { id: "huge", name: "아주 큼", tags: "huge areolae" }
+];
+const AREOLA_COLORS = [
+  { id: "", name: "기본 (안 넣음)", tags: "" },
+  { id: "light_pink", name: "연핑크", tags: "light pink areolae, pink nipples" },
+  { id: "pink", name: "핑크", tags: "pink areolae, pink nipples" },
+  { id: "light_brown", name: "연한 갈색", tags: "light brown areolae" },
+  { id: "brown", name: "갈색", tags: "brown areolae, dark nipples" },
+  { id: "dark_brown", name: "진한 갈색", tags: "dark brown areolae, dark nipples" }
+];
+const INVERTED_NIPPLE_TAG = "inverted nipples";
+const ERECT_NIPPLE_TAG = "erect nipples";
+function areolaOptionValue(list, value) {
+  return list.some(x => x.id === value) ? value : "";
+}
+
 let state = {
   safeMode: localStorage.getItem("pixai_safeMode") === "1",
   charIds: (() => {
@@ -2533,6 +2574,10 @@ let state = {
       return Array.isArray(arr) ? arr : [];
     } catch(e) { return []; }
   })(),
+  // v40: 유륜 크기·색깔·함몰유두 (세이프 모드에서도 선택값은 유지하고 최종 프롬프트만 거른다)
+  areolaSize: areolaOptionValue(AREOLA_SIZES, localStorage.getItem("pixai_areolaSize") || ""),
+  areolaColor: areolaOptionValue(AREOLA_COLORS, localStorage.getItem("pixai_areolaColor") || ""),
+  invertedNipples: localStorage.getItem("pixai_invertedNipples") === "1",
   // v20: 노벨AI 개편 설정 (검열 토글 기본 OFF · 화풍·품질·네거티브 프리셋 · 작품명/시드/추가 태그)
   censored: localStorage.getItem("pixai_censored") === "1",
   naiStyle: localStorage.getItem("pixai_naiStyle") || "none",
@@ -3266,6 +3311,7 @@ function renderCameraChips() {
       eEl.appendChild(b);
     });
   }
+  renderAreolaControls();
 }
 
 function renderOutfitChips() {
@@ -3650,6 +3696,7 @@ function stripSafeModeLeaks(text) {
     if (SAFE_PROMPT_STRIP.has(k)) return false;
     if (/^(cum|penis|pussy|cock|dick)(\s|$)/.test(k)) return false;
     if (/^(nsfw|explicit)(\s|$)/.test(k)) return false;
+    if (/(^|\s)(areola|areolae|nipples?)(\s|$)/.test(k)) return false; // v40: 유륜·유두 묘사도 세이프 모드에서는 숨긴다
     return true;
   }).join(", ");
 }
@@ -3742,6 +3789,119 @@ function getAutoRatingTags(o) {
 
 function isNsfwPromptState(o) {
   return getAutoRatingTags(o).length > 0;
+}
+
+/* ===== v40: 유륜 크기·색깔·함몰유두 자동 안전장치 =====
+   - 선택 UI와 state 값은 항상 유지되고, 숨기는 것은 최종 영문 프롬프트 텍스트뿐이다.
+   - 세이프 모드(19금 필터) ON      → 최종 프롬프트에 넣지 않는다.
+   - 세이프 모드 OFF + 노출 단계      → 넣는다 (젖음·반탈의·알몸: wet_underwear / wet_no_underwear / exposed / nude).
+   - 일반 착장이어도 가슴 노출·유두 관련 동작·효과 태그가 있으면 넣는다.
+   PixAI(posOut)와 노벨AI(Base)가 같은 판정을 쓴다. */
+const AREOLA_EXPOSURE_MODES = new Set(["wet_underwear", "wet_no_underwear", "exposed", "nude"]);
+// 단어 토큰만으로 잡는 유두·노출 키워드
+const AREOLA_DIRECT_WORDS = new Set(["nipple", "nipples", "areola", "areolae", "topless", "pasties", "underboob", "sideboob", "undressing"]);
+// 구절로 잡는 가슴 노출 키워드 — 'breasts pressed together'(옷 입은 몸 맞대기)처럼 노출 없는 구도는 뺀다
+const AREOLA_BREAST_EXPOSURE_PHRASES = [
+  /\bbreasts? out\b/, /\bbare breasts\b/, /\bhanging breasts\b/, /\bbreasts hanging\b/,
+  /\bbreast (?:sucking|grab|smother|bondage|feeding)\b/,
+  /\b(?:grabbing|squeezing|groping|sucking|licking|pinching|tweaking|mutual|stretched|stimulation)\b[^,]*\bbreasts?\b/,
+  /\bhands? on (?:her )?breasts?\b/, /\bbetween (?:her |the )?breasts\b/, /\bcum on (?:breasts|cleavage|chest)\b/,
+  /\bpaizuri\b/, /\btitfuck\b/, /\btitjob\b/
+];
+function areolaTokenIsExposure(rawTag) {
+  const core = String(rawTag || "")
+    .replace(/^-?\d+(?:\.\d+)?\s*::/, "")
+    .replace(/::$/, "")
+    .replace(/^[{[]+|[{}[\]]+$/g, "")
+    .split(":")[0]
+    .trim()
+    .toLowerCase();
+  if (!core) return false;
+  const words = core.split(/[^a-z]+/).filter(Boolean);
+  if (words.some(w => AREOLA_DIRECT_WORDS.has(w))) return true;
+  return AREOLA_BREAST_EXPOSURE_PHRASES.some(re => re.test(core));
+}
+function areolaDetailsAllowed(o) {
+  const s = o || {};
+  const safe = s.safeMode != null ? !!s.safeMode : !!state.safeMode;
+  if (safe) return false;
+  const outfitMode = s.outfitMode != null ? s.outfitMode : state.outfitMode;
+  if (AREOLA_EXPOSURE_MODES.has(outfitMode)) return true;
+  const tags = [s.action, s.effect].filter(Boolean).join(", ");
+  return String(tags).split(",").some(t => areolaTokenIsExposure(t));
+}
+function areolaDetailTags(sizeId, colorId, inverted) {
+  const out = [];
+  const sizeObj = AREOLA_SIZES.find(x => x.id === sizeId);
+  if (sizeObj && sizeObj.tags) sizeObj.tags.split(",").forEach(t => { const v = t.trim(); if (v) out.push(v); });
+  const colorObj = AREOLA_COLORS.find(x => x.id === colorId);
+  if (colorObj && colorObj.tags) colorObj.tags.split(",").forEach(t => { const v = t.trim(); if (v) out.push(v); });
+  if (inverted) out.push(INVERTED_NIPPLE_TAG);
+  return out.filter(Boolean);
+}
+let AREOLA_LAST_ALLOWED = null;
+function areolaGateHintText(allowed) {
+  const picked = areolaDetailTags(state.areolaSize, state.areolaColor, state.invertedNipples);
+  if (!picked.length) return "유륜 크기·색깔·함몰유두를 고르면, 세이프 모드 OFF + 노출 컷(젖음·반탈의·알몸)이나 가슴·유두 노출 동작에서 최종 프롬프트에 자동으로 들어가요.";
+  if (state.safeMode) return "🛡️ 세이프 모드 ON — 고른 값은 저장돼 있고, 최종 프롬프트에는 들어가지 않아요.";
+  if (!allowed) return "지금은 일반 착장 컷(노출 동작 없음)이라 최종 프롬프트에서 빠져 있어요. 노출 단계나 가슴·유두 동작을 고르면 자동으로 들어가요.";
+  return "✅ 지금 컷에는 유륜 디테일이 최종 프롬프트에 들어가요: " + picked.join(", ");
+}
+function updateAreolaGateHint(allowed) {
+  if (allowed !== undefined) AREOLA_LAST_ALLOWED = !!allowed;
+  const el = document.getElementById("areolaGateHint");
+  if (el) el.textContent = areolaGateHintText(AREOLA_LAST_ALLOWED);
+}
+function renderAreolaControls() {
+  const sizeEl = document.getElementById("areolaSizeChips");
+  if (sizeEl) {
+    sizeEl.innerHTML = "";
+    AREOLA_SIZES.forEach(item => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.areolaSize === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.dataset.val = item.id;
+      b.onclick = () => {
+        state.areolaSize = item.id;
+        if (item.id) localStorage.setItem("pixai_areolaSize", item.id);
+        else localStorage.removeItem("pixai_areolaSize");
+        renderAreolaControls();
+        buildPrompt();
+      };
+      sizeEl.appendChild(b);
+    });
+  }
+  const colorEl = document.getElementById("areolaColorChips");
+  if (colorEl) {
+    colorEl.innerHTML = "";
+    AREOLA_COLORS.forEach(item => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (state.areolaColor === item.id ? " active" : "");
+      b.textContent = item.name;
+      b.dataset.val = item.id;
+      b.onclick = () => {
+        state.areolaColor = item.id;
+        if (item.id) localStorage.setItem("pixai_areolaColor", item.id);
+        else localStorage.removeItem("pixai_areolaColor");
+        renderAreolaControls();
+        buildPrompt();
+      };
+      colorEl.appendChild(b);
+    });
+  }
+  const chk = document.getElementById("optInvertedNipples");
+  if (chk) {
+    chk.checked = !!state.invertedNipples;
+    chk.onchange = () => {
+      state.invertedNipples = !!chk.checked;
+      localStorage.setItem("pixai_invertedNipples", state.invertedNipples ? "1" : "0");
+      updateAreolaGateHint();
+      buildPrompt();
+    };
+  }
+  updateAreolaGateHint();
 }
 
 /* ===== v18: 카메라 구도(SHOT_SIZES)별 의상·외모 태그 정리 + 네거티브 보강 =====
@@ -4255,7 +4415,7 @@ function buildPrompt() {
     actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !HAND_CONFLICT.has(t)).join(", ");
   }
   const activeEffects = EFFECT_OPTS.filter(item => state.effects.includes(item.id));
-  const effectPart = activeEffects.map(item => item.tags).filter(Boolean).join(", ");
+  let effectPart = activeEffects.map(item => item.tags).filter(Boolean).join(", ");
   activeEffects.forEach(item => { if (item.negTags) negExtra.push(item.negTags); });
 
   // v18: 고른 카메라 구도에 맞춰 의상·외모 태그를 정리하고, 엉뚱한 구도 태그는 네거티브로 눌러 준다
@@ -4263,6 +4423,23 @@ function buildPrompt() {
   outfitPart = shotFraming.outfit;
   appearance = shotFraming.appearance;
   negExtra = negExtra.concat(shotFraming.neg);
+
+  // v40: 유륜 크기·색깔·함몰유두 — 자동 안전장치를 통과한 컷에서만 최종 프롬프트에 넣는다
+  const areolaAllowed = areolaDetailsAllowed({ safeMode: state.safeMode, outfitMode: state.outfitMode, action: actionTag, effect: effectPart });
+  let areolaPart = "";
+  if (areolaAllowed) {
+    areolaPart = areolaDetailTags(state.areolaSize, state.areolaColor, state.invertedNipples).join(", ");
+    if (areolaPart && state.invertedNipples) {
+      // 함몰유두(inverted nipples)와 모순되는 'erect nipples'는 최종 조립 조각에서 자동 제거
+      const stripErect = txt => String(txt || "").split(",").map(t => t.trim()).filter(t => t && t.toLowerCase() !== ERECT_NIPPLE_TAG).join(", ");
+      actionTag = stripErect(actionTag);
+      exprTags = stripErect(exprTags);
+      effectPart = stripErect(effectPart);
+      outfitPart = stripErect(outfitPart);
+      appearance = stripErect(appearance);
+    }
+  }
+  updateAreolaGateHint(areolaAllowed);
 
   // 중요도 순서대로 조립:
   // 0) 자동 시청등급(v37) -> 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
@@ -4284,6 +4461,7 @@ function buildPrompt() {
     personTag,
     appearance,
     outfitPart,
+    areolaPart,
     actionTag,
     cameraPart,
     exprTags,
@@ -4321,6 +4499,8 @@ function buildPrompt() {
       person: personTag,
       appearance: appearance,
       outfit: outfitPart,
+      areola: areolaPart,
+      invertedNipples: !!(areolaAllowed && state.invertedNipples),
       action: actionTag,
       expr: exprTags,
       effect: effectPart,
@@ -6334,6 +6514,10 @@ function naiConvertText(text) {
 function naiStripNsfw(text) {
   return naiSplitTags(text).filter(t => !/^nsfw\b/i.test(naiCoreOf(t))).join(", ");
 }
+// v40: 함몰유두(inverted nipples)와 모순되는 erect nipples를 섹션 줄바꿈을 유지한 채 덜어낸다
+function naiDropErectNipples(text) {
+  return String(text || "").split("\n").map(line => naiSplitTags(line).filter(t => naiCoreOf(t) !== ERECT_NIPPLE_TAG).join(", ")).filter(Boolean).join(",\n");
+}
 // v37: 같은 태그가 이미 프롬프트 안에 있으면(가중치 문법 포함) 자동 태그를 또 넣지 않는다
 function naiTagPresent(text, tag) {
   if (!text || !tag) return false;
@@ -6481,6 +6665,8 @@ function naiSnapshot(o) {
     person: o.person || "",
     appearance: o.appearance || "",
     outfit: o.outfit || "",
+    areola: o.areola || "",
+    invertedNipples: !!o.invertedNipples,
     action: o.action || "",
     expr: o.expr || "",
     effect: o.effect || "",
@@ -6573,7 +6759,7 @@ function naiStyleObj() {
 }
 
 function buildNovelAiPrompts() {
-  const S = NAI_LAST || { person: "", appearance: "", outfit: "", action: "", expr: "", effect: "", camera: "", bg: "", negExtra: [], chars: [] };
+  const S = NAI_LAST || { person: "", appearance: "", outfit: "", areola: "", invertedNipples: false, action: "", expr: "", effect: "", camera: "", bg: "", negExtra: [], chars: [] };
   const style = naiStyleObj();
   const stylePart = style ? naiConvertText(style.tags) : "";
   const extraRaw = [String(state.naiExtra || ""), naiWeights.join(", ")].filter(Boolean).join(", ");
@@ -6622,6 +6808,7 @@ function buildNovelAiPrompts() {
         text: naiJoinSections([
           naiConvertText(c.appearance || ""),
           naiConvertText(c.outfit || ""),
+          idx === 0 ? naiConvertText(S.areola || "") : "",
           idx === 0 ? workPart : "",
           expr,
           [action, pose].filter(Boolean).join(", ")
@@ -6636,6 +6823,7 @@ function buildNovelAiPrompts() {
       person,
       c ? naiConvertText(c.appearance || "") : naiConvertText(S.appearance || ""),
       naiConvertText(S.outfit !== undefined ? S.outfit : (c ? (c.outfit || "") : "")),
+      naiConvertText(S.areola || ""),
       workPart,
       naiConvertText(S.expr || ""),
       naiConvertText(S.action || ""),
@@ -6652,6 +6840,11 @@ function buildNovelAiPrompts() {
   if (state.safeMode && typeof stripSafeModeLeaks === "function") {
     base = stripSafeModeLeaks(base);
     charParts.forEach(cp => { cp.text = stripSafeModeLeaks(cp.text); });
+  }
+  // v40: 함몰유두가 실제로 출력되는 컷이면 노벨AI 출력 어디에든 erect nipples를 덜어낸다
+  if (S.invertedNipples) {
+    base = naiDropErectNipples(base);
+    charParts.forEach(cp => { cp.text = naiDropErectNipples(cp.text); });
   }
 
   // v37: 성적인 상황이면 Base 맨 앞(시청등급 자리)에 nsfw(·explicit)를 한 번만 넣는다
@@ -8167,7 +8360,10 @@ const BACKUP_ENUM_KEYS = {
   pixai_cat: ["pose", "sex", "genital", "touch", "dominant", "yuri", "threesome"],
   pixai_outfitMode: ["normal", "underwear", "wet_underwear", "wet_no_underwear", "exposed", "nude"],
   pixai_intensity: ["base", "before", "climax", "male_cum", "after"],
-  pixai_maleType: ["normal", "alpha", "beta", "fat"]
+  pixai_maleType: ["normal", "alpha", "beta", "fat"],
+  // v40: 유륜 크기·색깔 (기본 ""은 저장하지 않으므로 빈 값은 목록에 없다)
+  pixai_areolaSize: ["small", "medium", "large", "huge"],
+  pixai_areolaColor: ["light_pink", "pink", "light_brown", "brown", "dark_brown"]
 };
 const BACKUP_STRING_KEYS = new Set([
   "pixai_actionId", "pixai_outfitId", "pixai_exprId", "pixai_bgId", "pixai_gazeId", "pixai_shotSize",
@@ -8180,7 +8376,9 @@ const BACKUP_STRING_KEYS = new Set([
 ]);
 const BACKUP_FLAG_KEYS = new Set(["pixai_multiAction", "pixai_pov", "pixai_headBack", "pixai_maleBlack", "pixai_blackBg", "pixai_threesome", "pixai_safeMode", "pixai_elli_v2_migrated",
   // v20
-  "pixai_censored", "pixai_naiQualityFront"]);
+  "pixai_censored", "pixai_naiQualityFront",
+  // v40
+  "pixai_invertedNipples"]);
 const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_effects",
   // v20
   "pixai_naiQualityExtra", "pixai_nai_weights"]);

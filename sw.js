@@ -55,7 +55,11 @@
 //      내장 한글→단부루 사전 보강(순한 실눈·사슴상·씨스루뱅·다크브라운·슬렌더체형·발마칸 코트·베이지 니트·
 //      짧은 치마·검정 롱부츠·반지 등)과 B컵·키 158 같은 숫자·영문 표현 변환,
 //      기본 이미지(PixAI) ↔ 조합기(노벨AI) 양방향 캐릭터 추가·이동 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v39";
+// v40: 유륜 크기 선택(small/medium/large/huge areolae) · 유륜 색깔 선택(light pink/pink/light brown/brown/dark brown areolae),
+//      함몰유두 토글(inverted nipples 자동 추가, erect nipples 자동 제거),
+//      세이프 모드 ON이거나 일반 착장(노출 동작 없음)이면 최종 프롬프트에서 자동 제외(선택값은 유지),
+//      노출 단계(젖음·반탈의·알몸)이거나 가슴·유두 노출 동작일 때만 출력 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v40";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
