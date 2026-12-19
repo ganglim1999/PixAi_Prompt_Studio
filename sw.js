@@ -61,7 +61,10 @@
 //      노출 단계(젖음·반탈의·알몸)이거나 가슴·유두 노출 동작일 때만 출력 (캐시를 올려 즉시 교체)
 // v41: 학교 배경 3종 추가 — 🚶 학교 복도(school_hallway) · 🗂️ 교무실(teachers_office) · 🧑‍🏫 교탁 앞 (칠판)(classroom_podium),
 //      조합기·기본 이미지 탭 배경 목록에 노출 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v41";
+// v42: detailed hands·detailed fingers 손동작 조건부 출력, 노벨AI Base/캐릭터·PixAI(posOut·기본 이미지)
+//      중복 태그 제거(1girl, solo · gentle smile · looking at viewer 등), 단수 반지 positive 시 multiple rings 자동 네거티브,
+//      캐릭터별 부정 프롬프트(char.neg) 입력·자동 병합
+const CACHE = "pixai-studio-v42";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

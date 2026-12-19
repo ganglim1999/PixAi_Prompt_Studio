@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v41 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v42 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -49,12 +49,23 @@
   · 🏫 학교 배경 3종 추가(조합기·기본 이미지 탭의 「3. 배경 · 장소」 공용 목록)
     — 🚶 학교 복도(school_hallway) · 🗂️ 교무실(teachers_office) · 🧑‍🏫 교탁 앞 (칠판)(classroom_podium)
     기존 school·schoolyard·school_commute 항목은 그대로 두고 보조 배경으로 추가
+  [v42]
+  · ✋ detailed hands, detailed fingers 조건부 출력 — 실제 손·팔 동작 태그(hand over mouth, chin rest, holding,
+    arms crossed, wiping tears, peace sign, heart hands 등)가 있을 때만 붙이고, 손동작 없는 기본 표정·정적 포즈
+    (gentle smile, arms down, hands at sides, upper body 등)에서는 자동 제외
+  · 🧹 노벨AI Base / Character 1~3 · PixAI(posOut·기본 이미지) 중복 태그 제거 — 1girl, solo · gentle smile ·
+    looking at viewer처럼 인원·표정·구도·캐릭터가 겹쳐 두 번 나오던 태그를 한 번만 출력
+  · 💍 단수 반지(single ring, silver ring, wedding ring, engagement ring, ring on left ring finger 등)가 긍정에
+    있고 복수 의도가 아니면 네거티브에 multiple rings 자동 추가(이미 있으면 중복 없이, multiple rings 긍정 시 생략)
+  · 🚫 캐릭터별 부정 프롬프트(char.neg) — 조합기 새 캐릭터 추가(newCharNeg)·수정 모드(editCharNeg)·기본 이미지 탭
+    새 캐릭터 추가(basicNewCharNeg)에 입력 칸 추가. 선택한 캐릭터 1의 neg를 PixAI negOut·노벨AI
+    Undesired Content·기본 이미지 negOut에 자동 병합(중복 제거, 다인은 캐릭터 1만 적용)
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v41</title>
+<title>PivelAi 조합기 v42</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -869,7 +880,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v41</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v42</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -992,6 +1003,10 @@
           <div class="ko-helper" data-kind="outfit" data-target="newCharOutfitKo"></div>
           <textarea id="newCharOutfit" rows="2" placeholder="casual clothes, ..."></textarea>
         </div>
+        <div class="field">
+          <label>캐릭터 부정 프롬프트 (선택)</label>
+          <textarea id="newCharNeg" rows="2" placeholder="예: thick eyebrows, long pointy ears"></textarea>
+        </div>
         <div id="newCharKoStatus" class="hint" style="display:none; margin-top:6px;"></div>
         <div class="field"><label>기본 배경 태그</label><input id="newCharBg" type="text" placeholder="bedroom, indoors"></div>
         <div style="margin-top:8px; display:flex; justify-content:flex-end;">
@@ -1003,6 +1018,10 @@
         <div style="display:flex; gap:6px; align-items:center;">
           <input id="charNameInput" type="text" style="flex:1;">
           <button type="button" class="mini-btn danger" id="deleteCharBtn" style="display:none;">삭제</button>
+        </div>
+        <div style="margin-top:8px;">
+          <label>캐릭터 부정 프롬프트 (선택)</label>
+          <textarea id="editCharNeg" rows="2" placeholder="예: thick eyebrows, long pointy ears"></textarea>
         </div>
       </div>
       <div class="field">
@@ -1629,6 +1648,10 @@
             <div class="ko-helper" data-kind="outfit" data-target="basicNewCharOutfitKo"></div>
             <textarea id="basicNewCharOutfit" rows="2" placeholder="casual clothes, ..."></textarea>
           </div>
+          <div class="field">
+            <label>캐릭터 부정 프롬프트 (선택)</label>
+            <textarea id="basicNewCharNeg" rows="2" placeholder="예: thick eyebrows, long pointy ears"></textarea>
+          </div>
           <div id="basicNewCharStatus" class="hint" style="display:none; margin-top:6px;"></div>
           <div class="field"><label>기본 배경 태그</label><input id="basicNewCharBg" type="text" placeholder="bedroom, indoors"></div>
           <div style="margin-top:8px; display:flex; justify-content:flex-end;">
@@ -1741,7 +1764,7 @@
             <li>수채/색연필/잉크/마커/펜/파스텔/모노크로 — 고르면 네거티브에서 <code>sketch</code>가 자동으로 빠져요(손그림 느낌 보존).</li>
             <li>네거티브 프리셋은 <b>기본(필수)·강화·간략·블로그 세트·Heavy·Light·Human Focus</b>를 한 목록에서 바로 고를 수 있어요(None 대신 쓸 세트를 직접 고르는 방식). 모든 세트에서 <code>nsfw</code>는 빠져 있고 출력 단계에서도 한 번 더 거릅니다.</li>
             <li>자동 검열 넣기는 기본 OFF예요. ON이면 긍정에 <code>censored, mosaic censoring</code>이 붙고 네거티브의 검열 해제 태그는 빠집니다.</li>
-            <li>품질 태그 앞에는 <code>beautiful detailed eyes, detailed hands, detailed fingers</code>가 기본으로 붙어요(다른 칸에 이미 넣었거나 감은 눈 표정·수면 자세면 겹치지 않게 빠짐). 네거티브 기본 세트에는 눈 손상 태그 <code>bad eyes, blurry eyes, mismatched pupils</code>가 함께 들어갑니다.</li>
+            <li>품질 태그 앞에는 <code>beautiful detailed eyes, detailed hands, detailed fingers</code>가 기본으로 붙어요(손동작이 있는 표정·동작일 때만 <code>detailed hands, detailed fingers</code>가 붙고, 손동작 없는 기본 표정·정적 포즈에서는 빠져요. 다른 칸에 이미 넣었거나 감은 눈 표정·수면 자세면 겹치지 않게 빠짐). 네거티브 기본 세트에는 눈 손상 태그 <code>bad eyes, blurry eyes, mismatched pupils</code>가 함께 들어갑니다.</li>
             <li>가중치 도구에 태그를 적고 <code>{ }</code> · <code>[ ]</code> · <code>2::</code> · <code>5::</code> · <code>0.5::</code> · <code>-1::</code> 중 하나를 골라 추가하면, 그 표기가 Base의 품질 태그 앞에 붙어요.</li>
             <li>파스텔은 품질 태그를 더 넣으면 파스텔감이 사라지니 적게 쓰세요. <code>high detail</code>·<code>ultra-detailed</code>는 손그림 느낌을 증이고 디지털 인상을 강화해요.</li>
           </ul>
@@ -2019,6 +2042,83 @@ const TRIGGERS = "masterpiece, best quality, amazing quality";
 const STYLE_TAIL = "clean anime lineart, thick crisp dark outlines, bold defined contours, delicate expressive linework, flat cel shading, hard-edged shadows, clean color blocking, minimal gradients, matte anime coloring, defined hair strands, short segmented colored highlights, restrained hair shine, clear facial features, polished 2D anime illustration, defined contours, smooth cel shading, smooth skin shading, dewy skin highlights, smooth hair shading, bright hair highlights, polished anime illustration, anime illustration, bold lineart, painterly shading, beautiful detailed eyes, detailed pupils, detailed hands, detailed fingers, manwha style, webtoon style, 8k quality, ultra detailed, dramatic lighting, glowing highlights, ratatatat74, ratatatat, anime, heavy stylization, bad ending party";
 const BASE_NEG = "lowres, (bad quality, worst quality:1.2), bad lineart, bad anatomy, bad hands, extra digits, fewer digits, blurry eyes, ugly eyes, sketch, jpeg artifacts, ugly, poorly drawn, blurry, watermark, blush stickers";
 
+/* ===== v42: 손동작 감지 · 단수 반지 자동 네거티브 · 중복 태그 제거 ===== */
+// 가중치·괄호를 떼고 비교하기 위한 공통 핵심 태그
+function tagCoreLoose(tag) {
+  let t = String(tag || "").trim();
+  const m = t.match(/^\(([\s\S]*):([\d.]+)\)$/);
+  if (m) t = m[1];
+  t = t.replace(/^(-?[\d.]+)\s*::\s*/, "").replace(/\s*::$/, "");
+  t = t.replace(/^[{[]+/, "").replace(/[}\]]+$/, "");
+  return t.replace(/_/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+// 손·팔 동작이 아닌(정적 포즈·소품·의상·피부 묘사) 태그 — detailed hands 제외 대상
+const HAND_NON_ACTION_TAGS = {
+  "arms down": 1, "hands at sides": 1, "hands behind back": 1, "hands behind own back": 1, "arms behind back": 1,
+  "hands in pockets": 1, "hands in pocket": 1, "hand in pocket": 1,
+  "detailed hands": 1, "detailed fingers": 1, "upper body": 1,
+  "hand visible": 1, "hands visible": 1,
+  "arm warmers": 1, "armband": 1, "arm bands": 1, "arm strap": 1, "arm straps": 1,
+  "wristband": 1, "wristbands": 1, "wrist cuff": 1, "wrist cuffs": 1,
+  "handcuffs": 1, "bound wrists": 1, "wrists tied": 1, "hands tied": 1, "hands bound": 1,
+  "handrail": 1, "handrails": 1, "headrest": 1, "armrest": 1, "armrests": 1, "hand rest": 1,
+  "holding back orgasm": 1, "holding back": 1, "lips touching": 1,
+  "penis covering eyes": 1, "covered eyes": 1, "covered mouth": 1,
+  "palm tree": 1, "palm trees": 1, "palm leaf": 1, "palm leaves": 1
+};
+const HAND_ACTION_NOUN_RE = /\b(hands?|arms?|fingers?|fists?|thumbs?|palms?|wrists?)\b/i;
+const HAND_ACTION_VERB_RE = /\b(waving|holding|holds?|touching|touches|touched|grabbing|grabs|grab|grabbed|groping|gropes|groped|caress|caressing|caresses|caressed|rubbing|rubs|rubbed|pointing|points|pointed|wiping|wipes|wiped|covering|clapping|claps|clap|salute|saluting|hugging|hugs|hug|hugged|petting|petted|stroking|strokes|stroked|patting|pats|headpat|headpats|headpatting|slapping|slaps|slap|poking|pokes|poked|pinching|pinches|pinched|punching|punches|punch|peace sign|ok sign|x arms|heart hands|making heart|thumbs up|thumbs down|middle finger|flipping off|v sign|double v|chin rest|cheek rest|propping|clasped hands|clenched fist|clenched fists|clenched hand|clenched hands|fidgeting|peeking through fingers|index finger|fingering|fingered|handjob|double handjob|anal fingering|finger in ass|finger in pussy|breast grab|ass grab|hair pulling|hair tuck|hair tucking|tucking hair|mutual breast grab|on all fours|crawling|being petted|gentle touch|shushing|shush)\b/i;
+const HAND_ACTION_BLOCK_RE = /\bholding back\b|\bpalm (?:tree|trees|leaf|leaves)\b|\bwrist cuffs?\b|\barm warmers\b|\bwristbands?\b|\barmbands?\b|\bring on\b[^,]*\bfinger\b/i;
+function isHandGestureTag(tag) {
+  const t = tagCoreLoose(tag);
+  if (!t || HAND_NON_ACTION_TAGS[t] || HAND_ACTION_BLOCK_RE.test(t)) return false;
+  return HAND_ACTION_NOUN_RE.test(t) || HAND_ACTION_VERB_RE.test(t);
+}
+// 실제 손·팔 제스처/행동 태그가 하나라도 있으면 true (가중 그룹 0.8::a, b :: 안쪽도 검사)
+function hasHandGesture(text) {
+  const tags = naiSplitTags(String(text || ""));
+  for (let i = 0; i < tags.length; i++) {
+    const tok = String(tags[i] || "").trim();
+    if (!tok) continue;
+    const m = tok.match(/^(-?[\d.]+)\s*::\s*([\s\S]*?)\s*::$/);
+    if (m) {
+      if (hasHandGesture(m[2])) return true;
+      continue;
+    }
+    if (isHandGestureTag(tok)) return true;
+  }
+  return false;
+}
+// 자동 디테일 꼬리(STYLE_TAIL)에서 손 태그 두 개만 뺀다
+function withoutHandDetailTags(text) {
+  return String(text || "").split(",").map(t => t.trim())
+    .filter(t => t && t.toLowerCase() !== "detailed hands" && t.toLowerCase() !== "detailed fingers")
+    .join(", ");
+}
+// 단수 반지 표현만 있고 복수 의도가 아니면 "multiple rings" 네거티브를 돌려준다
+const RING_SINGULAR_RE = /\b(single ring|silver ring|gold ring|rose gold ring|wedding ring|wedding band|engagement ring|diamond ring|promise ring|couple ring|ring on (?:left |right )?(?:ring |little |pinky |index |middle )?finger|ring on (?:left |right )?hand|ring)\b/i;
+const RING_PLURAL_RE = /\b(multiple rings|rings|two rings|pair of rings|stacked rings|ring set|rings on both|ring on both hands|ring on each)\b/i;
+function multipleRingsNegFor(positiveText) {
+  const raw = naiSplitTags(String(positiveText || ""));
+  let singular = false;
+  for (let i = 0; i < raw.length; i++) {
+    const subs = tagCoreLoose(raw[i]).split(",").map(s => s.trim()).filter(Boolean);
+    for (let j = 0; j < subs.length; j++) {
+      if (RING_PLURAL_RE.test(subs[j])) return "";
+      if (RING_SINGULAR_RE.test(subs[j])) singular = true;
+    }
+  }
+  return singular ? "multiple rings" : "";
+}
+// v42: 지금 고른 캐릭터 1(charIds[0])의 부정 프롬프트(char.neg). 다인 모드에서도 캐릭터 1만 쓴다 —
+//      네거티브가 모두에게 함께 걸려 캐릭터 2의 neg가 캐릭터 1의 외모를 누르지 않게 하기 위함
+function selectedCharNegText() {
+  const id = (state.charIds && state.charIds[0]) || state.charId || "";
+  if (!id || !CHARS[id]) return "";
+  const d = getSavedCharData(id) || {};
+  return String(d.neg || "").trim();
+}
+
 /* ===== v16: 프롬프트 박스 자동 높이 =====
    textarea 높이를 내용(줄 수)에 맞춰 늘려 내부 스크롤 없이 한눈에 다 보이게 한다. */
 function autoGrowTextarea(el) {
@@ -2098,14 +2198,16 @@ const CHARS = {
     name: "샬럿 (푸른수염)",
     appearance: "mature female, milf, dark blue hair, long hair, wavy hair, parted bangs, swept bangs, sidelocks, orange eyes, fair skin, huge breasts, mole on breast, wide hips, thick thighs, thin waist",
     outfit: "dark blue corset dress, slit dress, white thighhighs, garter belt, white mink fur coat, black choker with orange diamond-shaped jewel",
-    bg: "medieval castle bedroom, indoors"
+    bg: "medieval castle bedroom, indoors",
+    neg: ""
   },
   stepsister: {
     workId: "bluebeard",
     name: "엘리 (의붓 여동생)",
     appearance: "20yo, young adult woman, pretty, brown hair, medium hair, fluffy hair, slightly wavy hair, hair curving inward, hairclip, white x hair ornament, blunt bangs, sidelocks, yellowish green eyes, large eyes, fair skin, slender, slim waist, medium breasts",
     outfit: "pale mint off-shoulder dress, frilled dress, lace trim, spaghetti straps, white corset, lace choker with red ribbon, red pumps, red heels",
-    bg: "bedroom, indoors"
+    bg: "bedroom, indoors",
+    neg: ""
   }
 };
 try {
@@ -2788,11 +2890,15 @@ function saveCharData() {
   const prev = getSavedCharData(id);
   const newName = document.getElementById("charNameInput").value.trim() || CHARS[id].name;
   CHARS[id].name = newName;
+  // v42: 캐릭터 부정 프롬프트(char.neg) 저장 — 입력 칸이 없으면 기존 값 유지
+  const negEl = document.getElementById("editCharNeg");
+  const newNeg = negEl ? String(negEl.value || "").trim() : String(prev.neg || "");
   const data = {
     name: newName,
     appearance: document.getElementById("charAppearance").value.trim(),
     outfit: document.getElementById("charOutfit").value.trim(),
-    bg: prev.bg || "bedroom, indoors"
+    bg: prev.bg || "bedroom, indoors",
+    neg: newNeg
   };
   localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
   // 사용자가 직접 수정한 캐릭터는 기본값 마이그레이션이 덮어쓰지 않도록 표시
@@ -2819,6 +2925,9 @@ function loadCharFields() {
   if (canEdit) {
     nameWrap.style.display = "block";
     document.getElementById("charNameInput").value = CHARS[state.charIds[0]].name;
+    // v42: 선택한 캐릭터의 부정 프롬프트(char.neg) 로드
+    const editNegEl = document.getElementById("editCharNeg");
+    if (editNegEl) editNegEl.value = String((getSavedCharData(state.charIds[0]) || {}).neg || "");
     const curW = (CHARS[state.charIds[0]].workId || "bluebeard");
     const sameWorkCount = Object.keys(CHARS).filter(k => (CHARS[k].workId || "bluebeard") === curW).length;
     delCharBtn.style.display = sameWorkCount > 1 ? "inline-block" : "none";
@@ -4462,7 +4571,8 @@ function buildPrompt() {
     outfitMode: state.outfitMode,
     outfitTags: outfitPart
   });
-  const parts = [
+  // v42: 실제 손·팔 동작 태그가 있을 때만 detailed hands, detailed fingers를 붙인다
+  const stemParts = [
     ratingTags.join(", "),
     TRIGGERS,
     personTag,
@@ -4473,9 +4583,10 @@ function buildPrompt() {
     cameraPart,
     exprTags,
     effectPart,
-    bg,
-    STYLE_TAIL
+    bg
   ].filter(Boolean);
+  const handGestureOn = hasHandGesture(stemParts.join(", "));
+  const parts = stemParts.concat([handGestureOn ? STYLE_TAIL : withoutHandDetailTags(STYLE_TAIL)]);
 
   function dedupeTagList(arr) {
     const seen = new Set();
@@ -4483,7 +4594,7 @@ function buildPrompt() {
     arr.join(",").split(",").forEach(t => {
       const clean = t.trim();
       if (!clean) return;
-      const key = clean.toLowerCase();
+      const key = tagCoreLoose(clean) || clean.toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
         out.push(clean);
@@ -4497,6 +4608,14 @@ function buildPrompt() {
   const withCensor = state.censored ? dedupeTagList([outText, "censored, mosaic censoring"]) : outText;
   document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(withCensor) : withCensor;
   if (state.safeMode) negExtra.push("nsfw, nude, nipples, pussy, penis, sex");
+  // v42: 단수 반지 표현이 긍정에 있고 복수 의도가 아니면 네거티브에 multiple rings를 자동으로 넣는다
+  const ringNegText = multipleRingsNegFor([outText, withCensor, state.naiExtra || "", state.naiWorkTag || ""].join(", "));
+  if (ringNegText && !negExtra.some(n => String(n || "").split(",").some(t => t.trim().toLowerCase() === ringNegText))) {
+    negExtra.push(ringNegText);
+  }
+  // v42: 선택한 캐릭터 1의 부정 프롬프트(char.neg)를 네거티브에 자동 병합(dedupeTagList가 중복 제거)
+  const charNegText = selectedCharNegText();
+  if (charNegText) negExtra.push(charNegText);
   const negText = dedupeTagList([BASE_NEG, ...negExtra]);
   document.getElementById("negOut").value = state.censored ? stripCensorConflict(negText) : negText;
 
@@ -4693,6 +4812,7 @@ document.getElementById("saveNewCharBtn").onclick = () => {
     name: name,
     appearance: app,
     outfit: document.getElementById("newCharOutfit").value.trim(),
+    neg: (document.getElementById("newCharNeg") || {}).value ? document.getElementById("newCharNeg").value.trim() : "",
     bg: document.getElementById("newCharBg").value.trim()
   });
   if (!id) return;
@@ -4700,7 +4820,7 @@ document.getElementById("saveNewCharBtn").onclick = () => {
   state.charId = id;
   localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
   localStorage.setItem("pixai_charId", id);
-  ["newCharName", "newCharApp", "newCharOutfit", "newCharBg", "newCharAppKo", "newCharOutfitKo"].forEach(k => {
+  ["newCharName", "newCharApp", "newCharOutfit", "newCharNeg", "newCharBg", "newCharAppKo", "newCharOutfitKo"].forEach(k => {
     const el = document.getElementById(k);
     if (el) el.value = "";
   });
@@ -6521,6 +6641,37 @@ function naiConvertText(text) {
 function naiStripNsfw(text) {
   return naiSplitTags(text).filter(t => !/^nsfw\b/i.test(naiCoreOf(t))).join(", ");
 }
+// v42: 섹션 줄바꿈을 유지한 채 같은 핵심 태그가 두 번 나오지 않게 정리한다(인원·표정·구도·캐릭터 중복)
+//       가중 그룹(0.8::a, b ::)은 껍데기를 유지하고 안쪽 태그를 하나씩 검사한다
+function naiDedupeText(text) {
+  const seen = new Set();
+  const outLines = [];
+  String(text || "").split("\n").forEach(line => {
+    const kept = [];
+    naiSplitTags(line).forEach(tok => {
+      const raw = String(tok || "").trim();
+      if (!raw) return;
+      const m = raw.match(/^(-?[\d.]+)\s*::\s*([\s\S]*?)\s*::$/);
+      if (m) {
+        const innerKept = [];
+        naiSplitTags(m[2]).forEach(part => {
+          const core = naiCoreOf(part);
+          if (!core || seen.has(core)) return;
+          seen.add(core);
+          innerKept.push(String(part || "").trim());
+        });
+        if (innerKept.length) kept.push(m[1] + "::" + innerKept.join(", ") + " ::");
+        return;
+      }
+      const core = naiCoreOf(raw);
+      if (!core || seen.has(core)) return;
+      seen.add(core);
+      kept.push(raw);
+    });
+    if (kept.length) outLines.push(kept.join(", "));
+  });
+  return outLines.join(",\n");
+}
 // v40: 함몰유두(inverted nipples)와 모순되는 erect nipples를 섹션 줄바꿈을 유지한 채 덜어낸다
 function naiDropErectNipples(text) {
   return String(text || "").split("\n").map(line => naiSplitTags(line).filter(t => naiCoreOf(t) !== ERECT_NIPPLE_TAG).join(", ")).filter(Boolean).join(",\n");
@@ -6744,10 +6895,14 @@ function naiWeightBg(text) {
 }
 
 // 이미 넣은 태그(외모·표정·커스텀 등)와 겹치는 디테일 태그는 빼고, 감은 눈이면 eyes만 빠진다
+// v42: 손·팔 동작 태그가 있을 때만 detailed hands, detailed fingers를 붙인다
 function naiDetailTagsFor(ctx) {
   const cores = new Set(naiSplitTags(ctx || "").map(t => naiCoreOf(t)).filter(Boolean));
   const closed = NAI_CLOSED_EYE_TAGS.some(t => cores.has(t));
-  return NAI_DETAIL_TAGS.filter(t => !cores.has(t) && !(closed && t === "beautiful detailed eyes"));
+  const handOn = hasHandGesture(ctx || "");
+  return NAI_DETAIL_TAGS.filter(t => !cores.has(t)
+    && !(closed && t === "beautiful detailed eyes")
+    && !(!handOn && (t === "detailed hands" || t === "detailed fingers")));
 }
 
 function naiQualityText(style) {
@@ -6867,6 +7022,10 @@ function buildNovelAiPrompts() {
     outfitTags: S.outfit || ""
   }).filter(t => !naiTagPresent(base, t));
   if (ratingTags.length) base = [ratingTags.join(", "), base].filter(Boolean).join(",\n");
+
+  // v42: Base·캐릭터 칸 전체에서 같은 태그가 두 번 나오지 않게 정리 (1girl, solo · gentle smile · looking at viewer 등)
+  base = naiDedupeText(base);
+  charParts.forEach(cp => { cp.text = naiDedupeText(cp.text); });
 
   return { base: base, chars: charParts, negative: buildNovelAiNegative(), multi: multi };
 }
@@ -7607,10 +7766,17 @@ function buildBasicPrompt() {
   const FIXED = "full body, front facing, standing, eye level, straight-on, front view, neutral expression, looking at viewer";
   const isMale = state.basicGender === "male";
   const person = isMale ? "1boy, solo" : "1girl, solo";
-  const pos = [TRIGGERS, person, baseLook, look, outfit, FIXED, bgObj.tags, STYLE_TAIL]
+  // v42: 실제 손·팔 동작 태그가 있을 때만 detailed hands, detailed fingers를 붙인다
+  const basicStem = [TRIGGERS, person, baseLook, look, outfit, FIXED, bgObj.tags]
     .map(s => String(s || "").trim()).filter(Boolean).join(", ");
+  const basicTail = hasHandGesture(basicStem) ? STYLE_TAIL : withoutHandDetailTags(STYLE_TAIL);
+  const pos = [basicStem, basicTail].filter(Boolean).join(", ");
+  const basicRingNeg = multipleRingsNegFor(basicStem);
+  // v42: 기본 이미지 탭에도 선택 캐릭터의 부정 프롬프트(char.neg)를 병합
+  const basicCharNeg = String((getSavedCharData(cid) || {}).neg || "").trim();
   const neg = [BASE_NEG, bgObj.neg || "",
-    "smile, happy, open mouth, grin, laughing, blush, dynamic pose, from side, from behind, from above, high angle, cowboy shot, upper body, portrait, cropped, sit"]
+    "smile, happy, open mouth, grin, laughing, blush, dynamic pose, from side, from behind, from above, high angle, cowboy shot, upper body, portrait, cropped, sit",
+    basicRingNeg, basicCharNeg]
     .map(s => String(s || "").trim()).filter(Boolean).join(", ");
   naiSetValue("basicPosOut", naiDedupeParts(pos));
   naiSetValue("basicNegOut", naiDedupeParts(neg));
@@ -7628,7 +7794,7 @@ function naiDedupeParts(text) {
   String(text || "").split(",").forEach(t => {
     const clean = t.trim();
     if (!clean) return;
-    const key = clean.toLowerCase();
+    const key = tagCoreLoose(clean) || clean.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
     out.push(clean);
@@ -7677,6 +7843,7 @@ function createCustomChar(info) {
     name,
     appearance,
     outfit: String(src.outfit || "").trim(),
+    neg: String(src.neg || "").trim(),
     bg: String(src.bg || "").trim() || "bedroom, indoors"
   };
   CHARS[id] = data;
@@ -7743,6 +7910,7 @@ function sendBasicToStudio() {
       name: base.name || (CHARS[cid] && CHARS[cid].name) || cid,
       appearance: mergeTagTokens(base.appearance, lookExtra),
       outfit: mergeTagTokens(base.outfit, outfitExtra),
+      neg: base.neg || "",
       bg: base.bg || "bedroom, indoors"
     };
     try { localStorage.setItem("pixai_char_" + cid, JSON.stringify(data)); } catch (e) {}
@@ -7807,6 +7975,7 @@ function basicSaveNewCharacter() {
     name: name,
     appearance: app,
     outfit: (document.getElementById("basicNewCharOutfit") || {}).value || "",
+    neg: (document.getElementById("basicNewCharNeg") || {}).value || "",
     bg: (document.getElementById("basicNewCharBg") || {}).value || ""
   });
   if (!id) { say("캐릭터를 만들지 못했어요.", true); return; }
@@ -7817,7 +7986,7 @@ function basicSaveNewCharacter() {
     localStorage.setItem("pixai_basic_charId", id);
     localStorage.setItem("pixai_basic_gender", state.basicGender);
   } catch (e) {}
-  ["basicNewCharName", "basicNewCharApp", "basicNewCharOutfit", "basicNewCharBg", "basicNewCharAppKo", "basicNewCharOutfitKo"].forEach(k => {
+  ["basicNewCharName", "basicNewCharApp", "basicNewCharOutfit", "basicNewCharNeg", "basicNewCharBg", "basicNewCharAppKo", "basicNewCharOutfitKo"].forEach(k => {
     const el = document.getElementById(k);
     if (el) el.value = "";
   });
@@ -8479,7 +8648,7 @@ function sanitizeBackupStorage(storageObj) {
         const clean = {};
         Object.keys(obj).forEach(id => {
           if (BACKUP_BANNED_IDS.has(id)) return;
-          const item = backupStrFields(obj[id], ["name", "appearance", "outfit", "bg", "workId"]);
+          const item = backupStrFields(obj[id], ["name", "appearance", "outfit", "neg", "bg", "workId"]);
           if (item) clean[id] = item;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
@@ -8565,7 +8734,7 @@ function sanitizeBackupStorage(storageObj) {
       if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
     } else if (/^pixai_char_[A-Za-z0-9_\-]+$/.test(k)) {
       const obj = backupParseMaybe(raw);
-      const data = backupStrFields(obj, ["name", "appearance", "outfit", "bg", "workId"]);
+      const data = backupStrFields(obj, ["name", "appearance", "outfit", "neg", "bg", "workId"]);
       if (data) value = JSON.stringify(data);
     } else if (k.startsWith("pixai_")) {
       // 검증 규칙이 없는 새 키는 잘못된 값이 들어오지 않도록 건너뜀
