@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v40 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v41 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -45,12 +45,16 @@
   · 🔻 함몰유두 토글 ON → inverted nipples 자동 추가, 동작·기본 태그의 erect nipples는 자동 제거
   · 🛡️ 자동 안전장치 — 선택 UI는 항상 보이고 고른 값은 그대로 저장·유지. 최종 프롬프트에는 세이프 모드 OFF이고
     노출 단계(젖음·반탈의·알몸)이거나 가슴 노출·유두 관련 동작일 때만 자동으로 들어감
+  [v41]
+  · 🏫 학교 배경 3종 추가(조합기·기본 이미지 탭의 「3. 배경 · 장소」 공용 목록)
+    — 🚶 학교 복도(school_hallway) · 🗂️ 교무실(teachers_office) · 🧑‍🏫 교탁 앞 (칠판)(classroom_podium)
+    기존 school·schoolyard·school_commute 항목은 그대로 두고 보조 배경으로 추가
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v40</title>
+<title>PivelAi 조합기 v41</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -865,7 +869,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v40</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v41</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -2373,6 +2377,9 @@ const BGS = [
   { id: "apartment_front", name: "🏢 아파트 앞", tags: "apartment building, residential area, sidewalk, parked cars, trees, street, daylight, outdoors", neg: "indoors, bedroom, on bed" },
   { id: "schoolyard", name: "🏫 운동장 · 학교 앞", tags: "schoolyard, school building, sports field, running track, school gate, fence, trees, sky, outdoors", neg: "indoors, bedroom, on bed, classroom" },
   { id: "school_commute", name: "🎒 등굣길", tags: "street, sidewalk, crosswalk, utility poles, trees, morning sunlight, residential area, outdoors", neg: "indoors, bedroom, on bed, night" },
+  { id: "school_hallway", name: "🚶 학교 복도", tags: "hallway, school corridor, locker, window, sunlight, school, tiled floor, indoors", neg: "outdoors, bedroom, on bed, classroom, desk" },
+  { id: "teachers_office", name: "🗂️ 교무실", tags: "teacher's lounge, office, office desk, stack of papers, computer monitor, office chair, bookshelf, window, indoors", neg: "outdoors, bedroom, on bed, classroom, chalkboard" },
+  { id: "classroom_podium", name: "🧑‍🏫 교탁 앞 (칠판)", tags: "classroom, podium, lectern, teacher's desk, green chalkboard, blackboard, chalk, eraser, writing on chalkboard, front of classroom, window, sunlight, indoors", neg: "outdoors, bedroom, on bed" },
   { id: "roadside", name: "🛣️ 길가 · 도로변", tags: "roadside, street, pavement, crosswalk, guardrail, streetlight, city street, trees, outdoors", neg: "indoors, bedroom, on bed" },
   { id: "hotel_room", name: "🏨 호텔 방", tags: "hotel room, luxury bedroom, king bed, dim lighting, warm lighting, large window, city view, indoors", neg: "outdoors, classroom, school" }
 ];
