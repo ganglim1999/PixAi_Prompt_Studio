@@ -71,7 +71,12 @@
 //      자동 검열 → 하얀 칠 검열(censored, blank censor, white censor / neg mosaic·bar·black censor, uncensored),
 //      교배프레스 가로 컷인(inset)·딥쓰로트 side view/two people/다인·잘림 차단 네거티브 고정,
 //      캐릭터 다른 작품으로 이동 버튼 추가 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v43";
+// v44: 🍑 스팽킹 토글(EFFECT_OPTS), 🔸 배 볼록(stomach_bulge)·🥰 다이슈키 홀드(daisuki_hold)·💭 수정 컷인(fertilization_inset) 토글(EFFECT_OPTS, 세이프 모드 숨김),
+//      수정 컷인 negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay)는 PixAI negOut·노벨AI Undesired Content에 자동 병합,
+//      내장 동작 「기본값 복원」 버튼(pixai_action_edits 기록 삭제),
+//      1boy, 1girl 커플 구도에서 캐릭터 외모 solo/solo focus 자동 제거 + 다인 난입 차단 네거티브 자동 추가,
+//      ACTIONS.sex 27종 open mouth 제거, 넣기 전/하는 중/여자 절정 단계 cum in pussy 제거 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v44";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
