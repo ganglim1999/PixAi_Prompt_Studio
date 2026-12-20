@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v42 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v43 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -9,7 +9,7 @@
   · 2인 이상 Base / Character 1·2·3 분리 + Base·캐릭터별·네거티브 개별 복사 버튼
   · 네거티브 nsfw 무조건 제외 + 프리셋(기본·강화·간략·블로그·Heavy·Light·Human Focus)
   · 화풍 프리셋 7종(수채·색연필·잉크·마커·펜·파스텔·모노크로) — 선택 시 네거티브 sketch 자동 제거
-  · 자동 검열 넣기 토글(기본 OFF → censored, mosaic censoring)
+  · 자동 검열 넣기 토글(기본 OFF → 긍정 censored, blank censor, white censor · 네거티브 mosaic censoring, bar censor, black censor, uncensored)
   · 도미넌트에서 주체(샬럿)와 1번 캐릭터(엘리)의 huge breasts 상쇄 버그 수정
   [새로 넣은 것]
   · 새 탭 「기본 이미지 (PixAI)」: 전신·정면·무표정 고정, 외모·의상·배경 선택 → PixAI 문법 조립,
@@ -60,12 +60,41 @@
   · 🚫 캐릭터별 부정 프롬프트(char.neg) — 조합기 새 캐릭터 추가(newCharNeg)·수정 모드(editCharNeg)·기본 이미지 탭
     새 캐릭터 추가(basicNewCharNeg)에 입력 칸 추가. 선택한 캐릭터 1의 neg를 PixAI negOut·노벨AI
     Undesired Content·기본 이미지 negOut에 자동 병합(중복 제거, 다인은 캐릭터 1만 적용)
+  [v43]
+  · 🩹 정상위 단계 선택 버그 수정 — pixai_action_edits에 빈 climax가 저장돼 있어도 내장 climax를 덮어쓰지 않아
+    넣기 전 / 하는 중 / 여자 절정 / 남자 사정 / 뺀 후 5개 단계 버튼이 잠기지 않음 (빈 base·climax 수정값 보호)
+  · 🩹 정상위 기본(하는 중) 태그에서 cum in pussy 제거 — 사정 태그는 남자 사정·뺀 후 단계에서만 나옴
+  · 🧹 자동 땀(sweat) 태그 전체 제거 — ACTIONS.sex 27종에 이어 genital·touch·dominant·yuri·threesome,
+    formatActionByStage(뺀 후), EXPRS(절정·아헤가오·공포·발정·절정 참기), outfitMode(exposed·nude),
+    naiResolveCharOutfit(exposed·nude)의 sweat까지 모두 제거 (수동 💦 땀·💦 전신 땀 토글, 커마 피부 'sweat' 선택지,
+    표정 기호 sweatdrop은 유지)
+  · 💦 전신 땀 토글(full_body_sweat) 추가 — very sweaty, drenched, glistening skin, wet skin, sweat trail,
+    dripping, steam, steaming body (shiny skin·glossy skin·oily skin 제외, 세이프 모드에서는 숨김)
+  · 🎞️ 교배프레스(mating_press) 컷인 구도 고정 — 앞쪽 POV·탑다운 태그(pov, top-down, male's back in foreground,
+    male's legs, foreshortening, looking up)를 빼고 후면+얼굴 컷인 태그(from behind, rear view, ass focus, inset,
+    cut-in, closeup face inset, split frame, multiple views)로 고정. 동작 전용 네거티브 neg 추가
+    (front view, facing viewer, solo, solo focus, single view → PixAI negOut·노벨AI Undesired Content 자동 반영)
+  · 🩹 자동 검열 넣기 정비 — 긍정 태그를 censored, mosaic censoring에서 censored, blank censor, white censor로 바꾸고,
+    ON일 때 네거티브에 mosaic censoring, bar censor, black censor, uncensored를 자동 추가(PixAI negOut·노벨AI Undesired Content).
+    네거티브에 섞인 censored·blank censor·white censor 등 검열 충돌 태그는 먼저 뺀 뒤 새 네거티브 태그를 붙임
+  · 📚 다른 작품으로 이동 — 캐릭터 수정 화면에 대상 작품 선택·📦 이동 버튼 추가. workId만 바꾸고 이름·외모·의상·부정
+    프롬프트·갤러리 사진 연동(charId)은 그대로 유지하며 localStorage에 즉시 저장. 이동한 캐릭터가 선택돼 있었으면
+    대상 작품으로 전환해 그 캐릭터를 계속 선택하고, 원래 작품이 비게 돼도 오류 없이 처리
+  · 🎯 딥쓰로트(deepthroat) 구도·인원 충돌 수정 — 긍정에서 solo·pov·from above·close-up을 빼고
+    1boy, 1girl, heterosexual, couple, two people, distinct bodies, side view, from side, wide shot으로 고정.
+    동작 전용 네거티브 neg 추가 — solo, solo focus, pov, first person view, disembodied, disembodied penis,
+    floating penis, floating limb, cropped, cropped body, cut off, out of frame, fused bodies, merged anatomy, bad anatomy,
+    multiple girls, multiple boys, 2girls, 2boys, threesome, group sex, crowd, extra people
+    (PixAI negOut·노벨AI Undesired Content 자동 반영, 양성 구도에서 solo 긍정 누출 없음)
+  · 😏 자동 스마일 차단 해제·요염한 미소 토글 — 동작 기본(auto) 표정에서 성행위(sex·genital)·절정(climax·male_cum)
+    단계일 때 네거티브에 smile, happy를 자동으로 넣던 차단을 제거. 웃음 차단(noSmile) 표정은 그대로 차단하되
+    😏 요염한 미소(seductive_smile) 토글 ON이면 차단하지 않음 (태그: seductive smile, 세이프 모드에서는 숨김)
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v42</title>
+<title>PivelAi 조합기 v43</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -880,7 +909,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v42</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v43</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1022,6 +1051,14 @@
         <div style="margin-top:8px;">
           <label>캐릭터 부정 프롬프트 (선택)</label>
           <textarea id="editCharNeg" rows="2" placeholder="예: thick eyebrows, long pointy ears"></textarea>
+        </div>
+        <div style="margin-top:8px;">
+          <label>📚 다른 작품으로 이동</label>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select id="moveCharWorkSel" class="nai-select" style="flex:1 1 150px; min-width:0;"></select>
+            <button type="button" class="mini-btn" id="moveCharWorkBtn">📦 이동</button>
+          </div>
+          <div id="moveCharStatus" class="hint" style="display:none; margin-top:6px;"></div>
         </div>
       </div>
       <div class="field">
@@ -1317,8 +1354,8 @@
 
       <div class="nai-block">
         <div class="nai-label">🩹 자동 검열 넣기</div>
-        <label class="toggle-pill"><input type="checkbox" id="naiCensoredChk"> 자동 검열 넣기 (censored, mosaic censoring)</label>
-        <div class="hint" style="margin:4px 0 0;">기본 OFF. ON이면 긍정 프롬프트에 <code>censored, mosaic censoring</code>이 붙고, 네거티브의 검열 해제 태그는 자동으로 빠져요. (🤍 하얀 김·모자이크 검열기 화면은 따로 그대로 있어요.)</div>
+        <label class="toggle-pill"><input type="checkbox" id="naiCensoredChk"> 자동 검열 넣기 (censored, blank censor, white censor)</label>
+        <div class="hint" style="margin:4px 0 0;">기본 OFF. ON이면 긍정 프롬프트에 <code>censored, blank censor, white censor</code>가 붙고, 네거티브의 검열 해제 태그는 먼저 빠진 뒤 <code>mosaic censoring, bar censor, black censor, uncensored</code>가 자동으로 더해져요. (🤍 하얀 김·모자이크 검열기 화면은 따로 그대로 있어요.)</div>
       </div>
 
       <div class="nai-block">
@@ -1763,7 +1800,7 @@
             <li>V4.5 Full · 스텝 28 · 정확도 7 · 샘플러 Euler Ancestral.</li>
             <li>수채/색연필/잉크/마커/펜/파스텔/모노크로 — 고르면 네거티브에서 <code>sketch</code>가 자동으로 빠져요(손그림 느낌 보존).</li>
             <li>네거티브 프리셋은 <b>기본(필수)·강화·간략·블로그 세트·Heavy·Light·Human Focus</b>를 한 목록에서 바로 고를 수 있어요(None 대신 쓸 세트를 직접 고르는 방식). 모든 세트에서 <code>nsfw</code>는 빠져 있고 출력 단계에서도 한 번 더 거릅니다.</li>
-            <li>자동 검열 넣기는 기본 OFF예요. ON이면 긍정에 <code>censored, mosaic censoring</code>이 붙고 네거티브의 검열 해제 태그는 빠집니다.</li>
+            <li>자동 검열 넣기는 기본 OFF예요. ON이면 긍정에 <code>censored, blank censor, white censor</code>가 붙고, 네거티브의 검열 해제 태그는 빠진 뒤 <code>mosaic censoring, bar censor, black censor, uncensored</code>가 자동으로 더해집니다.</li>
             <li>품질 태그 앞에는 <code>beautiful detailed eyes, detailed hands, detailed fingers</code>가 기본으로 붙어요(손동작이 있는 표정·동작일 때만 <code>detailed hands, detailed fingers</code>가 붙고, 손동작 없는 기본 표정·정적 포즈에서는 빠져요. 다른 칸에 이미 넣었거나 감은 눈 표정·수면 자세면 겹치지 않게 빠짐). 네거티브 기본 세트에는 눈 손상 태그 <code>bad eyes, blurry eyes, mismatched pupils</code>가 함께 들어갑니다.</li>
             <li>가중치 도구에 태그를 적고 <code>{ }</code> · <code>[ ]</code> · <code>2::</code> · <code>5::</code> · <code>0.5::</code> · <code>-1::</code> 중 하나를 골라 추가하면, 그 표기가 Base의 품질 태그 앞에 붙어요.</li>
             <li>파스텔은 품질 태그를 더 넣으면 파스텔감이 사라지니 적게 쓰세요. <code>high detail</code>·<code>ultra-detailed</code>는 손그림 느낌을 증이고 디지털 인상을 강화해요.</li>
@@ -2214,6 +2251,17 @@ try {
   const customChars = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
   Object.keys(customChars).forEach(k => { CHARS[k] = customChars[k]; });
 } catch(e) {}
+// v43: 다른 작품으로 이동한 workId가 저장돼 있으면 시작할 때 CHARS에 반영한다(기본 캐릭터 포함)
+try {
+  Object.keys(CHARS).forEach(id => {
+    const raw = localStorage.getItem("pixai_char_" + id);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved.workId === "string" && saved.workId && WORKS.some(w => w.id === saved.workId)) {
+      CHARS[id].workId = saved.workId;
+    }
+  });
+} catch(e) {}
 
 const ACTIONS = {
   pose: [
@@ -2245,147 +2293,160 @@ const ACTIONS = {
     { id: "kneeling_pose", name: "무릎 꿇기", solo: true, base: "kneeling, on knees, hands on thighs, looking up, looking at viewer, full body" }
   ],
   sex: [
-    { id: "missionary", name: "정상위", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, heavy blush, half-closed eyes, parted lips, open mouth, panting, sweat, sweat droplets, cum in pussy, pussy juice", climax: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, arched back, sweat, female ejaculation, pussy juice, cum overflow, cum string, splashing, heart" },
-    { id: "doggystyle", name: "후배위", base: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, hands on waist, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, looking back over shoulder, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
-    { id: "cowgirl", name: "기승위", base: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, overflowing, heart" },
-    { id: "amazon", name: "아마존 자세", base: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, heavy blush, tongue out, drool, pussy juice, sweat, heart", climax: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, sweat, heart" },
-    { id: "mating_press", name: "교배프레스", base: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, open mouth, tongue out, sweat", climax: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
-    { id: "suspended", name: "들박 (마주보기)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
-    { id: "suspended_behind", name: "들박 (뒤에서)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
-    { id: "spooning", name: "측위", base: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
-    { id: "reverse_cowgirl", name: "역기승위", base: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, sweat, heart" },
-    { id: "full_nelson", name: "풀넬슨", base: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body", climax: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing" },
-    { id: "creampie", name: "질내사정(하트단면)", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, internal cumshot, cum in pussy, cum overflow, cum string, x-ray, cross-section, uterus, heart, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, sweat" },
-    { id: "pussy_grinding", name: "보지 문지르기", base: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, pussy juice, heavy blush, half-closed eyes, parted lips, panting, sweat", climax: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, pussy juice, cum on pussy, ejaculation, splashing, heart" },
-    { id: "anal_doggystyle", name: "애널 후배위", base: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, sweat, heavy blush, parted lips, open mouth", climax: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum in ass, cum overflow, sweat, heart" },
-    { id: "anal_mating_press", name: "애널 교배프레스", base: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, open mouth, tongue out, sweat", climax: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, cum string, heart" },
-    { id: "shower_doggystyle", name: "샤워 후배위", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "shower_suspended", name: "샤워 들박", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
-    { id: "bath_doggystyle", name: "욕조 후배위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "bath_reverse_cowgirl", name: "욕조 역기승위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
-    { id: "lotus", name: "대면좌위", base: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
-    { id: "prone_bone", name: "프론본", base: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back, heavy blush, half-closed eyes, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, cum in pussy, cum overflow, cum string, heart" },
-    { id: "standing_wall", name: "벽 밀치기 입위", scene: "indoors, wall, standing", neg: "on bed", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, from behind, from side, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
-    { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, cum in pussy, cum overflow, heart" },
-    { id: "bent_over_desk", name: "책상·테이블 위 엎드려 후배위", base: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "standing_leg_up", name: "한쪽 다리 들고 서서 삽입", base: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "reverse_sitting", name: "배면좌위", base: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, orgasm, ecstasy, head back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "car_backseat_sex", name: "차 뒷좌석 카섹스", base: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, orgasm, ecstasy, arched back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
-    { id: "piledriver", name: "파일드라이버", base: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, heavy blush, parted lips, open mouth, sweat", climax: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, sweat, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "missionary", name: "정상위", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, heavy blush, half-closed eyes, parted lips, open mouth, panting, pussy juice", climax: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, pov, from above, top-down, spread legs, knees up, legs apart, arms up, hands beside head, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, arched back, female ejaculation, pussy juice, cum overflow, cum string, splashing, heart" },
+    { id: "doggystyle", name: "후배위", base: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, hands on waist, looking back, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, looking back over shoulder, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
+    { id: "cowgirl", name: "기승위", base: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, heart" },
+    { id: "amazon", name: "아마존 자세", base: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, heavy blush, tongue out, drool, pussy juice, heart", climax: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, heart" },
+    { id: "mating_press", name: "교배프레스", neg: "front view, facing viewer, solo, solo focus, single view", base: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, ass focus, inset, cut-in, closeup face inset, split frame, multiple views, open mouth, tongue out", climax: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, ass focus, inset, cut-in, closeup face inset, split frame, multiple views, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
+    { id: "suspended", name: "들박 (마주보기)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "suspended_behind", name: "들박 (뒤에서)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "spooning", name: "측위", base: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, cum in pussy, cum overflow, heart" },
+    { id: "reverse_cowgirl", name: "역기승위", base: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
+    { id: "full_nelson", name: "풀넬슨", base: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body", climax: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing" },
+    { id: "creampie", name: "질내사정(하트단면)", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, internal cumshot, cum in pussy, cum overflow, cum string, x-ray, cross-section, uterus, heart, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling" },
+    { id: "pussy_grinding", name: "보지 문지르기", base: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, pussy juice, heavy blush, half-closed eyes, parted lips, panting", climax: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, pussy juice, cum on pussy, ejaculation, splashing, heart" },
+    { id: "anal_doggystyle", name: "애널 후배위", base: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, heavy blush, parted lips, open mouth", climax: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum in ass, cum overflow, heart" },
+    { id: "anal_mating_press", name: "애널 교배프레스", base: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, open mouth, tongue out", climax: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, cum string, heart" },
+    { id: "shower_doggystyle", name: "샤워 후배위", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "shower_suspended", name: "샤워 들박", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "bath_doggystyle", name: "욕조 후배위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "bath_reverse_cowgirl", name: "욕조 역기승위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, in bathtub, sitting in bathtub, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, wet, wet hair, wet skin, water droplets, steam, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
+    { id: "lotus", name: "대면좌위", base: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, heavy blush, half-closed eyes, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
+    { id: "prone_bone", name: "프론본", base: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back, heavy blush, half-closed eyes, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, cum string, heart" },
+    { id: "standing_wall", name: "벽 밀치기 입위", scene: "indoors, wall, standing", neg: "on bed", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, from behind, from side, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, cum in pussy, cum overflow, heart" },
+    { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, cum in pussy, cum overflow, heart" },
+    { id: "bent_over_desk", name: "책상·테이블 위 엎드려 후배위", base: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "standing_leg_up", name: "한쪽 다리 들고 서서 삽입", base: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "reverse_sitting", name: "배면좌위", base: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, sitting, straddling, reverse upright straddle, facing away, back to chest, hugging from behind, spread legs, from behind, orgasm, ecstasy, head back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "car_backseat_sex", name: "차 뒷좌석 카섹스", base: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, car interior, backseat, car, cowgirl position, straddling, spread legs, cramped space, pov, from below, orgasm, ecstasy, arched back, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
+    { id: "piledriver", name: "파일드라이버", base: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, heavy blush, parted lips, open mouth", climax: "sex, vaginal, penetration, penis, piledriver, legs up, folded, ankles by head, bent double, deep penetration, pov, from above, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
   ],
   genital: [
-    { id: "fellatio", name: "펠라치오", base: "oral, fellatio, kneeling, leaning forward, sucking, penis in mouth, holding penis, one hand, looking up, eyes closed, half-closed eyes, heavy blush, pov, from above, close-up, saliva, sweat", climax: "oral, fellatio, kneeling, leaning forward, penis in mouth, holding penis, one hand, looking up, pov, from above, close-up, ecstasy, half-closed eyes, heavy blush, saliva, saliva string, drooling, tongue out, ejaculation, cum in mouth, cum on face, cum string, splashing, overflowing, heart" },
-    { id: "paizuri", name: "파이즈리", base: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, blush, half-closed eyes, sweat, glistening skin", climax: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum between breasts, cum on breasts, cum string, heart, splashing, overflowing" },
-    { id: "facesitting", name: "페이스시팅", base: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, heavy blush, averted gaze, parted lips, sweat", climax: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, wet, heart" },
-    { id: "cunnilingus", name: "커닐링구스", base: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, mouth open, tongue out, heavy blush, arched back, sweat, pov", climax: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, pov, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, arched back, female ejaculation, pussy juice, wet, heart" },
-    { id: "fingering", name: "핑거링", base: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, blush, parted lips, pov, between legs, sweat", climax: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, pov, between legs, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, sweat, female ejaculation, pussy juice, squirting, splashing, overflowing" },
-    { id: "handjob", name: "핸드잡", base: "handjob, holding penis, stroking penis, both hands, lying on side, looking at penis, pov, close-up, half-closed eyes, blush, open mouth, sweat, saliva", climax: "handjob, holding penis, stroking penis, both hands, pov, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum, cum on hand, cum on face, cum string, splashing, overflowing" },
-    { id: "glans", name: "귀두 핥기", base: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, looking at penis, close-up, from side, half-closed eyes, heavy blush, sweat", climax: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, close-up, from side, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on tongue, cum on face, cum string, splashing, overflowing" },
-    { id: "deepthroat", name: "딥쓰로트", base: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, close-up, from side, heavy blush, sweat", climax: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, close-up, from side, ecstasy, half-closed eyes, unfocused eyes, heavy blush, ejaculation, cum in throat, cum in mouth, cum string, overflowing, splashing" },
-    { id: "footjob", name: "풋잡", base: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, looking at viewer, blush, sweat, glistening skin", climax: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on feet, cum on soles, splashing, overflowing" },
-    { id: "rimjob", name: "림잡", base: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, half-closed eyes, heavy blush, sweat, close-up", climax: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, saliva string, drooling, half-closed eyes, heavy blush, wet, heart" },
+    { id: "fellatio", name: "펠라치오", base: "oral, fellatio, kneeling, leaning forward, sucking, penis in mouth, holding penis, one hand, looking up, eyes closed, half-closed eyes, heavy blush, pov, from above, close-up, saliva", climax: "oral, fellatio, kneeling, leaning forward, penis in mouth, holding penis, one hand, looking up, pov, from above, close-up, ecstasy, half-closed eyes, heavy blush, saliva, saliva string, drooling, tongue out, ejaculation, cum in mouth, cum on face, cum string, splashing, overflowing, heart" },
+    { id: "paizuri", name: "파이즈리", base: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, blush, half-closed eyes, glistening skin", climax: "paizuri, breast press, penis between breasts, breasts, leaning forward, looking up at viewer, pov, from above, top-down, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum between breasts, cum on breasts, cum string, heart, splashing, overflowing" },
+    { id: "facesitting", name: "페이스시팅", base: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, heavy blush, averted gaze, parted lips", climax: "facesitting, sitting on face, straddling face, reverse facesitting, squatting, from behind, pov, top-down, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, wet, heart" },
+    { id: "cunnilingus", name: "커닐링구스", base: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, mouth open, tongue out, heavy blush, arched back, pov", climax: "oral, cunnilingus, licking pussy, lying on back, legs spread, head between legs, hand on thigh, from side, pov, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, arched back, female ejaculation, pussy juice, wet, heart" },
+    { id: "fingering", name: "핑거링", base: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, blush, parted lips, pov, between legs", climax: "fingering, pussy, fingers inside, lying on back, legs spread, panties aside, clothing aside, pov, between legs, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing" },
+    { id: "handjob", name: "핸드잡", base: "handjob, holding penis, stroking penis, both hands, lying on side, looking at penis, pov, close-up, half-closed eyes, blush, open mouth, saliva", climax: "handjob, holding penis, stroking penis, both hands, pov, close-up, ecstasy, half-closed eyes, heavy blush, open mouth, tongue out, ejaculation, cum, cum on hand, cum on face, cum string, splashing, overflowing" },
+    { id: "glans", name: "귀두 핥기", base: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, looking at penis, close-up, from side, half-closed eyes, heavy blush", climax: "oral, licking penis, licking glans, tongue, tongue out, saliva, drool, holding penis, close-up, from side, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on tongue, cum on face, cum string, splashing, overflowing" },
+    { id: "deepthroat", name: "딥쓰로트", neg: "solo, solo focus, pov, first person view, disembodied, disembodied penis, floating penis, floating limb, cropped, cropped body, cut off, out of frame, fused bodies, merged anatomy, bad anatomy, multiple girls, multiple boys, 2girls, 2boys, threesome, group sex, crowd, extra people", base: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, 1boy, 1girl, heterosexual, couple, two people, distinct bodies, side view, from side, wide shot, heavy blush", climax: "oral, fellatio, deepthroat, irrumatio, head back, tilted head, penis in throat, tears in eyes, gagging, saliva, drooling, saliva string, 1boy, 1girl, heterosexual, couple, two people, distinct bodies, side view, from side, wide shot, ecstasy, half-closed eyes, unfocused eyes, heavy blush, ejaculation, cum in throat, cum in mouth, cum string, overflowing, splashing" },
+    { id: "footjob", name: "풋잡", base: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, looking at viewer, blush, glistening skin", climax: "footjob, feet, soles, toes, penis between feet, legs up, pov, from above, ecstasy, half-closed eyes, heavy blush, ejaculation, cum, cum on feet, cum on soles, splashing, overflowing" },
+    { id: "rimjob", name: "림잡", base: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, half-closed eyes, heavy blush, close-up", climax: "oral, rimjob, anilingus, licking anus, kneeling, from behind, ass, handjob, holding penis, tongue out, saliva, saliva string, drooling, half-closed eyes, heavy blush, wet, heart" },
     { id: "pos69", name: "69자세", base: "69 position, oral, fellatio, cunnilingus, lying on side, from side, top-down, thighs, full body", climax: "69 position, oral, fellatio, cunnilingus, lying on side, from side, top-down, thighs, full body, orgasm, ecstasy, heavy blush, trembling, saliva, ejaculation, cum in mouth, female ejaculation, pussy juice, squirting, splashing" },
-    { id: "sumata", name: "스마타 (허벅지 비비기)", base: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, rubbing penis, pussy juice, pov, from above, heavy blush, parted lips, open mouth, sweat", climax: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, ejaculation, cum on thighs, cum on pussy, splashing, overflowing, heart" },
+    { id: "sumata", name: "스마타 (허벅지 비비기)", base: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, rubbing penis, pussy juice, pov, from above, heavy blush, parted lips, open mouth", climax: "intercrural, sumata, thigh sex, penis between thighs, thighs together, lying on back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, ejaculation, cum on thighs, cum on pussy, splashing, overflowing, heart" },
     { id: "facial", name: "얼굴 사정", base: "facial, cum on face, cum on tongue, ejaculation, closed eyes, half-closed eyes, heavy blush, open mouth, tongue out, drool, saliva, cum string, pov, from above, close-up, looking up, heart" },
-    { id: "cum_on_breasts", name: "가슴 사정", base: "ejaculation, cum on breasts, cum on chest, cum on cleavage, cum overflow, cum string, heavy blush, half-closed eyes, parted lips, looking up, pov, from above, sweat" },
-    { id: "pull_out_cum", name: "질외사정", base: "pull out, ejaculation, cum on stomach, cum on belly, cum on pussy, cum on thighs, outside, after sex, spread legs, lying on back, heavy blush, panting, sweat" },
+    { id: "cum_on_breasts", name: "가슴 사정", base: "ejaculation, cum on breasts, cum on chest, cum on cleavage, cum overflow, cum string, heavy blush, half-closed eyes, parted lips, looking up, pov, from above" },
+    { id: "pull_out_cum", name: "질외사정", base: "pull out, ejaculation, cum on stomach, cum on belly, cum on pussy, cum on thighs, outside, after sex, spread legs, lying on back, heavy blush, panting" },
     { id: "masturbation", name: "여성자위", solo: true, base: "female masturbation, fingering, pussy, spread legs, lying on back, blush, looking at viewer, between legs", climax: "female masturbation, fingering, pussy, spread legs, lying on back, between legs, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing" },
-    { id: "dildo_masturbation", name: "딜도 자위", solo: true, base: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, pussy juice, blush, parted lips, panting, sweat", climax: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
-    { id: "penis_over_eyes", name: "자지로 눈 가리기", base: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, parted lips, sweat", climax: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, open mouth, tongue out, drooling, ejaculation, cum on face, cum string, splashing, heart" },
-    { id: "licking_testicles", name: "불알 핥기", base: "licking testicles, testicles, oral, tongue out, saliva, crouching, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "licking testicles, testicles, oral, tongue out, drooling, saliva, saliva string, crouching, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, sweat, heart" },
-    { id: "paizuri_licking", name: "파이즈리 + 귀두 핥기", base: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, saliva, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, drooling, saliva, saliva string, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, facial, sweat, heart" },
-    { id: "handjob_licking", name: "핸드잡 + 귀두 핥기", base: "handjob, licking penis, licking glans, oral, tongue out, saliva, holding penis, gripping penis, kneeling, pov, from above, looking up, heavy blush, sweat", climax: "handjob, licking penis, licking glans, oral, tongue out, drooling, saliva, saliva string, holding penis, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on hands, facial, ejaculation, sweat, heart" },
-    { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips, sweat", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, sweat, heart" },
-    { id: "spread_anus", name: "애널 벌리기", solo: true, base: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back, heavy blush, parted lips, sweat", climax: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back over shoulder, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, sweat, heart" },
-    { id: "anal_fingering", name: "애널 핑거링", base: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back, heavy blush, parted lips, open mouth, sweat", climax: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, heart" },
+    { id: "dildo_masturbation", name: "딜도 자위", solo: true, base: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, pussy juice, blush, parted lips, panting", climax: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "penis_over_eyes", name: "자지로 눈 가리기", base: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, parted lips", climax: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, open mouth, tongue out, drooling, ejaculation, cum on face, cum string, splashing, heart" },
+    { id: "licking_testicles", name: "불알 핥기", base: "licking testicles, testicles, oral, tongue out, saliva, crouching, kneeling, pov, from above, looking up, heavy blush", climax: "licking testicles, testicles, oral, tongue out, drooling, saliva, saliva string, crouching, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, heart" },
+    { id: "paizuri_licking", name: "파이즈리 + 귀두 핥기", base: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, saliva, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush", climax: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, drooling, saliva, saliva string, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, facial, heart" },
+    { id: "handjob_licking", name: "핸드잡 + 귀두 핥기", base: "handjob, licking penis, licking glans, oral, tongue out, saliva, holding penis, gripping penis, kneeling, pov, from above, looking up, heavy blush", climax: "handjob, licking penis, licking glans, oral, tongue out, drooling, saliva, saliva string, holding penis, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on hands, facial, ejaculation, heart" },
+    { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, heart" },
+    { id: "spread_anus", name: "애널 벌리기", solo: true, base: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back, heavy blush, parted lips", climax: "spreading anus, anus, on all fours, arched back, ass, from behind, top-down, hands on ass, spreading butt, looking back over shoulder, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, heart" },
+    { id: "anal_fingering", name: "애널 핑거링", base: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back, heavy blush, parted lips, open mouth", climax: "anal fingering, fingering, anus, on all fours, arched back, ass, from behind, top-down, male hand, finger in ass, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, heart" },
     { id: "staring_at_penis", name: "성기 바라보기", base: "looking at penis, penis, pov, penis in foreground, looking down, close-up" },
-    { id: "lying_spread_show", name: "누워서 다리 잡고 보여주기", solo: true, base: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, looking at viewer, heavy blush, parted lips, sweat", climax: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, orgasm, ecstasy, trembling, pussy juice, female ejaculation, heavy blush, open mouth, tongue out, sweat, heart" },
-    { id: "peeing_dog", name: "개처럼 다리 들어 오줌 싸기", solo: true, base: "peeing, urination, on all fours, leg up, lifting one leg, dog pose, puddle, pussy, humiliating, looking back, heavy blush, sweat" },
-    { id: "peeing_squat", name: "쪼그려 앉아 오줌 싸기", solo: true, base: "peeing, urination, squatting, legs apart, spread legs, puddle, pussy, looking at viewer, heavy blush, parted lips, sweat" },
-    { id: "cum_in_mouth", name: "입 안 사정 · 삼키기", base: "oral, fellatio, cum in mouth, ejaculation in mouth, kneeling, open mouth, tongue out, cum, saliva, heavy blush, looking up, sweat", climax: "oral, cum in mouth, swallowing cum, gokkun, throat bulge, cum on tongue, cum drip from mouth, kneeling, half-closed eyes, heavy blush, tears in eyes, sweat, heart" },
-    { id: "rubbing_panties", name: "팬티 위로 문지르기", base: "groping, hand over panties, rubbing pussy through panties, clothed, panties, damp panties, pussy juice, heavy blush, parted lips, open mouth, sweat", climax: "groping, hand over panties, rubbing pussy through panties, clothed, panties, wet panties, soaked panties, orgasm, ecstasy, knees together, trembling, heavy blush, open mouth, tongue out, sweat, heart" },
-    { id: "under_table_fellatio", name: "책상 밑 펠라", base: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, sucking, penis in mouth, looking up, pov, from above, heavy blush, saliva, wet, sweat", climax: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, deepthroat, cum in mouth, cum on face, facial, swallowing, pov, from above, heavy blush, eyes rolled up, tears, drooling, saliva, cum string, sweat, heart" },
+    { id: "lying_spread_show", name: "누워서 다리 잡고 보여주기", solo: true, base: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, looking at viewer, heavy blush, parted lips", climax: "lying on back, on bed, legs up, knees pulled back, hands behind knees, grabbing behind knees, holding own legs, spread legs, pussy, anus, spread pussy, presenting, pov, from below, orgasm, ecstasy, trembling, pussy juice, female ejaculation, heavy blush, open mouth, tongue out, heart" },
+    { id: "peeing_dog", name: "개처럼 다리 들어 오줌 싸기", solo: true, base: "peeing, urination, on all fours, leg up, lifting one leg, dog pose, puddle, pussy, humiliating, looking back, heavy blush" },
+    { id: "peeing_squat", name: "쪼그려 앉아 오줌 싸기", solo: true, base: "peeing, urination, squatting, legs apart, spread legs, puddle, pussy, looking at viewer, heavy blush, parted lips" },
+    { id: "cum_in_mouth", name: "입 안 사정 · 삼키기", base: "oral, fellatio, cum in mouth, ejaculation in mouth, kneeling, open mouth, tongue out, cum, saliva, heavy blush, looking up", climax: "oral, cum in mouth, swallowing cum, gokkun, throat bulge, cum on tongue, cum drip from mouth, kneeling, half-closed eyes, heavy blush, tears in eyes, heart" },
+    { id: "rubbing_panties", name: "팬티 위로 문지르기", base: "groping, hand over panties, rubbing pussy through panties, clothed, panties, damp panties, pussy juice, heavy blush, parted lips, open mouth", climax: "groping, hand over panties, rubbing pussy through panties, clothed, panties, wet panties, soaked panties, orgasm, ecstasy, knees together, trembling, heavy blush, open mouth, tongue out, heart" },
+    { id: "under_table_fellatio", name: "책상 밑 펠라", base: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, sucking, penis in mouth, looking up, pov, from above, heavy blush, saliva, wet", climax: "oral, fellatio, blowjob, penis, under table, under desk, kneeling, deepthroat, cum in mouth, cum on face, facial, swallowing, pov, from above, heavy blush, eyes rolled up, tears, drooling, saliva, cum string, heart" },
   ],
   touch: [
     { id: "kiss", name: "가벼운 키스", neg: "tongue, french kiss, saliva, open mouth", base: "kiss, peck, lips touching, closed mouth, eyes closed, gentle, hand on cheek, holding face, close-up, from side, upper body, blush" },
-    { id: "deep_kiss", name: "딥키스 (혀 섞기)", base: "french kiss, deep kiss, tongue, intertwined tongues, tongue kiss, saliva, saliva string, drooling, open mouth, eyes closed, hand on cheek, holding face, passionate kiss, close-up, from side, upper body, heavy blush, sweat" },
-    { id: "undress", name: "상의·브라 벗기기", base: "undressing, clothes lift, shirt lift, bra pull, breasts out, chest, hands on breasts, pulling clothes, disheveled clothes, blush, upper body, pov, sweat" },
-    { id: "breast_grab", name: "가슴 애무", base: "breast grab, groping, grabbing breasts, squeezing breasts, hands on breasts, both hands, from above, pov, heavy blush, half-closed eyes, parted lips, open mouth, sweat" },
-    { id: "nipple", name: "젖꼭지 애무", base: "nipple tweak, pinching nipple, nipple pull, stretched nipple, nipple stimulation, erect nipples, hands on breasts, blush, parted lips, tongue out, pov, close-up, sweat" },
-    { id: "breast_suck", name: "가슴 빨기", base: "breast sucking, sucking nipple, licking nipple, tongue, saliva, kiss mark, hickey, hand on breast, arched back, head back, close-up, from side, blush, sweat" },
-    { id: "foot_worship", name: "발 핥기", base: "foot worship, licking foot, licking sole, soles, toes, tongue, tongue out, saliva, drool, close-up, from side, blush, sweat" },
+    { id: "deep_kiss", name: "딥키스 (혀 섞기)", base: "french kiss, deep kiss, tongue, intertwined tongues, tongue kiss, saliva, saliva string, drooling, open mouth, eyes closed, hand on cheek, holding face, passionate kiss, close-up, from side, upper body, heavy blush" },
+    { id: "undress", name: "상의·브라 벗기기", base: "undressing, clothes lift, shirt lift, bra pull, breasts out, chest, hands on breasts, pulling clothes, disheveled clothes, blush, upper body, pov" },
+    { id: "breast_grab", name: "가슴 애무", base: "breast grab, groping, grabbing breasts, squeezing breasts, hands on breasts, both hands, from above, pov, heavy blush, half-closed eyes, parted lips, open mouth" },
+    { id: "nipple", name: "젖꼭지 애무", base: "nipple tweak, pinching nipple, nipple pull, stretched nipple, nipple stimulation, erect nipples, hands on breasts, blush, parted lips, tongue out, pov, close-up" },
+    { id: "breast_suck", name: "가슴 빨기", base: "breast sucking, sucking nipple, licking nipple, tongue, saliva, kiss mark, hickey, hand on breast, arched back, head back, close-up, from side, blush" },
+    { id: "foot_worship", name: "발 핥기", base: "foot worship, licking foot, licking sole, soles, toes, tongue, tongue out, saliva, drool, close-up, from side, blush" },
     { id: "headpatting", name: "머리 쓰다듬기", base: "headpat, patting head, stroking hair, hand on head, affectionate, warm smile, looking at viewer, upper body" },
     { id: "getting_headpat", name: "머리 쓰다듬받기", base: "headpat, hand on head, being petted, pov, gentle touch, closed eyes, happy, blush, soft smile, looking up, upper body" },
     { id: "face_in_breasts", name: "가슴에 얼굴 포개기", base: "face in breasts, burying face in breasts, hugging head to chest, breast smother, affectionate, huge breasts, gentle smile, blush, holding head, upper body" },
     { id: "hug", name: "허그 (껴안기)", base: "hug, embracing, arms around neck, affectionate, warm smile, blush, upper body" },
     { id: "back_hug", name: "백허그", base: "hug from behind, back hug, arms around waist, resting chin on shoulder, affectionate, blush, upper body" },
     { id: "lap_pillow", name: "무릎 베개", base: "lap pillow, lying on lap, head on thighs, looking up, affectionate, gentle smile, blush, warm lighting" },
-    { id: "groping_from_behind", name: "뒤에서 가슴·성기 동시 애무", base: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, touching pussy, heavy blush, parted lips, open mouth, sweat", climax: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, orgasm, ecstasy, knees together, trembling, pussy juice, heavy blush, open mouth, tongue out, drooling, sweat, heart" },
-    { id: "neck_kiss", name: "목덜미 키스", base: "neck kiss, kissing neck, hug from behind, biting neck, hickey, head tilted back, closed eyes, heavy blush, parted lips, sweat" },
+    { id: "groping_from_behind", name: "뒤에서 가슴·성기 동시 애무", base: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, touching pussy, heavy blush, parted lips, open mouth", climax: "groping from behind, hug from behind, male behind female, hand on breast, squeezing breast, fingering, orgasm, ecstasy, knees together, trembling, pussy juice, heavy blush, open mouth, tongue out, drooling, heart" },
+    { id: "neck_kiss", name: "목덜미 키스", base: "neck kiss, kissing neck, hug from behind, biting neck, hickey, head tilted back, closed eyes, heavy blush, parted lips" },
     { id: "skirt_lift", name: "치마 들추기", solo: true, base: "skirt lift, lifting own skirt, panties visible, looking at viewer, blush, cowgirl shot, standing" }
   ],
   dominant: [
-    { id: "dom_spanking", name: "스팽킹", bendSub: true, base: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, blush, open mouth, sweat, heart", climax: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
-    { id: "dom_whip", name: "채찍 스팽킹", bendSub: true, base: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, blush, open mouth, sweat, heart", climax: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
-    { id: "dom_trampling", name: "발로 밟기", base: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, blush, sweat", climax: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, tears in eyes, heavy blush, open mouth, tongue out, panting, sweat, heart" },
-    { id: "dom_foot_trampling", name: "발로 성기 밟기", maleSubOnly: true, base: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, heavy blush, sweat", climax: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, ejaculation, cum, cum on foot, cum on sole, splashing, overflowing, heavy blush, sweat, heart" },
-    { id: "dom_choking", name: "목 조르기", base: "choking, hand on neck, strangling, pinned down, tears in eyes, gasp, open mouth, tongue out, heavy blush, sweat", climax: "choking, hand on neck, strangling, pinned down, tears in eyes, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, heavy blush, sweat, heart" },
-    { id: "dom_hairgrab", name: "머리채 잡기", base: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, open mouth, heavy blush, sweat", climax: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, heavy blush, sweat, heart" },
-    { id: "dom_bondage", name: "구속 · 수갑", base: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, blush, parted lips, sweat", climax: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, sweat, heart" },
-    { id: "dom_blindfold", name: "안대 · 재갈", base: "blindfold, ball gag, drooling, saliva, restrained, helpless, heavy blush, sweat", climax: "blindfold, ball gag, drooling, saliva string, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, trembling, sweat, heart" },
-    { id: "dom_collar", name: "개목줄 · 목줄", bendSub: true, base: "collar, leash, holding leash, on all fours, humiliated, looking up, heavy blush, sweat", climax: "collar, leash, holding leash, on all fours, humiliated, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, sweat, heart" },
-    { id: "dom_shibari", name: "귀갑 묶기 (밧줄)", base: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, heavy blush, parted lips, sweat", climax: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, trembling, sweat, heart" },
-    { id: "dom_chastity", name: "정조대 채우기", base: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, helpless, heavy blush, sweat", climax: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, ruined orgasm, trembling, tears in eyes, heavy blush, open mouth, panting, sweat, heart" }
+    { id: "dom_spanking", name: "스팽킹", bendSub: true, base: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, blush, open mouth, heart", climax: "spanking, handprint, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, heart" },
+    { id: "dom_whip", name: "채찍 스팽킹", bendSub: true, base: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, blush, open mouth, heart", climax: "whip, riding crop, spanking, whip marks, red mark, red butt, ass, impact lines, motion blur, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, heart" },
+    { id: "dom_trampling", name: "발로 밟기", base: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, blush", climax: "trampling, stepping on, foot on chest, foot on face, feet, soles, toes, looking down, humiliating, tears in eyes, heavy blush, open mouth, tongue out, panting, heart" },
+    { id: "dom_foot_trampling", name: "발로 성기 밟기", maleSubOnly: true, base: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, heavy blush", climax: "footjob, trampling, stepping on penis, foot on penis, feet, soles, toes, looking down, ejaculation, cum, cum on foot, cum on sole, splashing, overflowing, heavy blush, heart" },
+    { id: "dom_choking", name: "목 조르기", base: "choking, hand on neck, strangling, pinned down, tears in eyes, gasp, open mouth, tongue out, heavy blush", climax: "choking, hand on neck, strangling, pinned down, tears in eyes, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, heavy blush, heart" },
+    { id: "dom_hairgrab", name: "머리채 잡기", base: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, open mouth, heavy blush", climax: "hair pulling, grabbing hair, pulling hair back, head back, tears in eyes, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, heavy blush, heart" },
+    { id: "dom_bondage", name: "구속 · 수갑", base: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, blush, parted lips", climax: "bondage, handcuffs, wrists tied, bound wrists, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, panting, trembling, heart" },
+    { id: "dom_blindfold", name: "안대 · 재갈", base: "blindfold, ball gag, drooling, saliva, restrained, helpless, heavy blush", climax: "blindfold, ball gag, drooling, saliva string, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, trembling, heart" },
+    { id: "dom_collar", name: "개목줄 · 목줄", bendSub: true, base: "collar, leash, holding leash, on all fours, humiliated, looking up, heavy blush", climax: "collar, leash, holding leash, on all fours, humiliated, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, heart" },
+    { id: "dom_shibari", name: "귀갑 묶기 (밧줄)", base: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, heavy blush, parted lips", climax: "shibari, kinbaku, rope, tied up, bondage, bound wrists, box tie, breast bondage, restrained, helpless, tears in eyes, orgasm, ecstasy, heavy blush, open mouth, tongue out, drooling, panting, trembling, heart" },
+    { id: "dom_chastity", name: "정조대 채우기", base: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, helpless, heavy blush", climax: "chastity cage, chastity belt, padlock, holding key, locked, kneeling, humiliating, ruined orgasm, trembling, tears in eyes, heavy blush, open mouth, panting, heart" }
   ],
   yuri: [
-    { id: "yuri_bodypress", name: "몸 맞대기 (Y)", base: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, looking down at her, eye contact, from side, parted lips, heavy blush, sweat, glossy skin", climax: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, sweat, glossy skin, pussy juice, heart" },
-    { id: "yuri_breast", name: "서로 가슴 애무", base: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, nipple stimulation, kissing, leaning in, facing each other, upper body, parted lips, heavy blush, sweat", climax: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, sweat, heart" },
-    { id: "yuri_kiss", name: "마주보고 키스 (Y)", base: "french kiss, tongue, saliva, kissing, kneeling, facing each other, breasts pressed together, breast press, hands on hips, eye contact, upper body, heavy blush, sweat", climax: "french kiss, tongue, saliva string, kneeling, facing each other, breasts pressed together, orgasm, ecstasy, half-closed eyes, drooling, panting, trembling, heavy blush, sweat, heart" },
-    { id: "yuri_deepkiss", name: "눕혀 딥키스 (Y)", base: "deep kiss, french kiss, tongue, saliva, saliva string, one lying on back, head tilted back, head back, leaning over her, hand on cheek, closed eyes, close-up, from side, heavy blush, sweat", climax: "deep kiss, french kiss, tongue, saliva string, one lying on back, head tilted back, leaning over her, hand on cheek, ecstasy, half-closed eyes, drooling, tongue out, panting, heavy blush, sweat, heart" },
-    { id: "yuri_scissors", name: "가위치기 (Y)", base: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, heavy blush, sweat", climax: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
-    { id: "yuri_rub", name: "비비기 (Y)", base: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, facing each other, from front, close-up, heavy blush, tongue out, sweat, pussy juice", climax: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
-    { id: "yuri_69", name: "백합 69 (Y)", base: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, heavy blush, sweat, pussy juice", climax: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, drooling, trembling, female ejaculation, pussy juice, heart" },
-    { id: "yuri_cuni", name: "백합 커니 (Y)", base: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, tongue out, heavy blush, sweat, pussy juice", climax: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, trembling, arched back, female ejaculation, pussy juice, heart" },
-    { id: "yuri_dildo", name: "딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, pussy juice, from front, heavy blush, parted lips, sweat", climax: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, sweat, heart" },
-    { id: "yuri_strapon_missionary", name: "페니반 정상위 (Y)", base: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
-    { id: "yuri_strapon_doggystyle", name: "페니반 후배위 (Y)", base: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, arched back, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
-    { id: "yuri_strapon_cowgirl", name: "페니반 기승위 (Y)", base: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, heavy blush, parted lips, open mouth, sweat", climax: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, sweat, heart" },
-    { id: "yuri_dildo_anal", name: "애널 딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, heavy blush, parted lips, open mouth, sweat", climax: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, sweat, heart" },
-    { id: "yuri_beads_pussy", name: "비즈 성기 빼기 (Y)", base: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, pussy juice, close-up, from front, heavy blush, parted lips, open mouth, sweat", climax: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, sweat, heart" },
-    { id: "yuri_beads_anal", name: "비즈 애널 빼기 (Y)", base: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, heavy blush, parted lips, open mouth, sweat", climax: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, sweat, heart" }
+    { id: "yuri_bodypress", name: "몸 맞대기 (Y)", base: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, looking down at her, eye contact, from side, parted lips, heavy blush, glossy skin", climax: "girl on top of another, straddling, lying on back, leaning over her, breasts pressed together, breast press, huge breasts, hands on bed, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, glossy skin, pussy juice, heart" },
+    { id: "yuri_breast", name: "서로 가슴 애무", base: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, nipple stimulation, kissing, leaning in, facing each other, upper body, parted lips, heavy blush", climax: "mutual breast grab, groping each other's breasts, grabbing another's breasts, squeezing breasts, orgasm, ecstasy, half-closed eyes, open mouth, tongue out, panting, trembling, heavy blush, heart" },
+    { id: "yuri_kiss", name: "마주보고 키스 (Y)", base: "french kiss, tongue, saliva, kissing, kneeling, facing each other, breasts pressed together, breast press, hands on hips, eye contact, upper body, heavy blush", climax: "french kiss, tongue, saliva string, kneeling, facing each other, breasts pressed together, orgasm, ecstasy, half-closed eyes, drooling, panting, trembling, heavy blush, heart" },
+    { id: "yuri_deepkiss", name: "눕혀 딥키스 (Y)", base: "deep kiss, french kiss, tongue, saliva, saliva string, one lying on back, head tilted back, head back, leaning over her, hand on cheek, closed eyes, close-up, from side, heavy blush", climax: "deep kiss, french kiss, tongue, saliva string, one lying on back, head tilted back, leaning over her, hand on cheek, ecstasy, half-closed eyes, drooling, tongue out, panting, heavy blush, heart" },
+    { id: "yuri_scissors", name: "가위치기 (Y)", base: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, heavy blush", climax: "tribadism, scissoring, pussy grinding, pussy to pussy, legs crossed, leg lift, sitting, leaning back, on bed, from above, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, panting, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_rub", name: "비비기 (Y)", base: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, facing each other, from front, close-up, heavy blush, tongue out, pussy juice", climax: "tribadism, pussy grinding, pussy to pussy, sitting, leaning back on hands, legs interlocked, spread legs, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_69", name: "백합 69 (Y)", base: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, heavy blush, pussy juice", climax: "69, mutual cunnilingus, licking pussy, one on top, faces at crotch, tongue out, pussy on face, from side, top-down, full body, orgasm, ecstasy, eyes rolled up, open mouth, drooling, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_cuni", name: "백합 커니 (Y)", base: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, tongue out, heavy blush, pussy juice", climax: "cunnilingus, kneeling between legs, spread legs, licking pussy, hand on head, looking down at her, from front, low angle, thigh over shoulder, orgasm, ecstasy, eyes rolled up, open mouth, tongue out, drooling, trembling, arched back, female ejaculation, pussy juice, heart" },
+    { id: "yuri_dildo", name: "딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, pussy juice, from front, heavy blush, parted lips", climax: "dildo, sex toy, holding dildo, vaginal object insertion, inserting dildo into another girl, one girl sitting, leaning back, arms behind back, hands on bed, spread legs, knees up, other girl kneeling between legs, pussy, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, heart" },
+    { id: "yuri_strapon_missionary", name: "페니반 정상위 (Y)", base: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, heavy blush, parted lips, open mouth", climax: "strap-on, dildo, vaginal, penetration, missionary, lying on back, spread legs, girl on top, straddling, leaning over, holding thighs, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_strapon_doggystyle", name: "페니반 후배위 (Y)", base: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, heavy blush, parted lips, open mouth", climax: "strap-on, dildo, vaginal, penetration, doggystyle, sex from behind, on all fours, kneeling, holding hips, ass, from behind, from side, looking back, orgasm, ecstasy, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, arched back, panting, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_strapon_cowgirl", name: "페니반 기승위 (Y)", base: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, heavy blush, parted lips, open mouth", climax: "strap-on, dildo, vaginal, penetration, cowgirl position, girl on top, straddling, one lying on back, leaning forward, hands on chest, looking down, from side, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, heart" },
+    { id: "yuri_dildo_anal", name: "애널 딜도 삽입 (Y)", base: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, heavy blush, parted lips, open mouth", climax: "dildo, sex toy, holding dildo, anal, anal object insertion, inserting dildo into ass, one girl on all fours, bent over, ass, other girl kneeling behind her, from behind, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, heart" },
+    { id: "yuri_beads_pussy", name: "비즈 성기 빼기 (Y)", base: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, pussy juice, close-up, from front, heavy blush, parted lips, open mouth", climax: "sex toy, anal beads, vaginal object insertion, pulling out, beads in pussy, holding string, one girl lying on back, spread legs, knees up, other girl kneeling between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, heart" },
+    { id: "yuri_beads_anal", name: "비즈 애널 빼기 (Y)", base: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, heavy blush, parted lips, open mouth", climax: "anal beads, sex toy, anal object insertion, pulling out, beads in ass, holding string, one girl on all fours, bent over, ass, spread ass, other girl behind her, from behind, close-up, orgasm, ecstasy, eyes rolled up, half-closed eyes, open mouth, tongue out, drooling, arched back, panting, trembling, pussy juice, heart" }
   ],
   threesome: [
     { id: "threesome_walk", name: "같이 걷기 (T)", male: true, scene: "beach, ocean, sunset, sunset sky, sand, outdoors, ocean waves", neg: "indoors, bedroom, on bed", base: "holding hands, walking together, beach, sunset, ocean, full body, from front, outdoors, dress, smile, blush, wind, looking at viewer" },
-    { id: "threesome_breastsuck", name: "가슴 빨기 (T)", male: true, base: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, another girl, breasts, open mouth, tongue, saliva, heavy blush, sweat, pov, from above, close-up", climax: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, ecstasy, eyes rolled up, tongue out, drooling, panting, trembling, pussy juice, cum dripping, heavy blush, sweat, pov, from above, heart" },
-    { id: "threesome_sex_kiss", name: "삽입+키스 (T)", male: true, base: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva, breast press, another girl licking his chest, hugging, from above, close-up, heavy blush, sweat, heart", climax: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva string, breast press, orgasm, ecstasy, half-closed eyes, tongue out, drooling, trembling, cum in pussy, heavy blush, sweat, heart" },
-    { id: "threesome_handjob_kiss", name: "대딸+키스 (T)", male: true, base: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, heavy blush, sweat", climax: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, ecstasy, cum on tongue, cum on face, cum string, drooling, heavy blush, sweat, heart" },
-    { id: "threesome_fellatio_share", name: "교차 펠라 (T)", male: true, base: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, heavy blush, sweat", climax: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, ecstasy, ejaculation, cum on tongue, cum on face, cum string, drooling, heart" },
-    { id: "threesome_fellatio", name: "더블 펠라 (T)", male: true, base: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, saliva, saliva string, heavy blush, sweat", climax: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, ecstasy, half-closed eyes, tongue out, drooling, ejaculation, cum on face, cum on tongue, cum string, heart" },
-    { id: "threesome_pov", name: "셋이서 1인칭 (T)", male: true, base: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, open mouth, tongue, saliva string, cum string, handjob, holding penis, breasts, heavy blush, sweat", climax: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, ahegao, eyes rolled up, open mouth, drooling, cum dripping, cum on face, tongue out, heavy blush, sweat, heart" },
-    { id: "threesome_cowgirl_fellatio", name: "기승위+펠라 (T)", male: true, base: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, sweat, heavy blush", climax: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, orgasm, ecstasy, arched back, eyes rolled up, tongue out, cum overflow, cum in pussy, heart" },
-    { id: "threesome_cowgirl_kiss", name: "기승위+키스 (T)", male: true, base: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, nipple, male hand on ass, from side, sweat, heavy blush", climax: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, orgasm, ecstasy, tongue out, drooling, panting, female ejaculation, cum overflow, heart" },
-    { id: "threesome_prone", name: "엎드려 뒤에서 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, cum in pussy, sweat, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, cum string, heart" },
-    { id: "threesome_doggy_lick", name: "뒤에서+핥기 (T)", male: true, base: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, holding thighs, sweat, heavy blush", climax: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, orgasm, ecstasy, eyes rolled up, tongue out, drooling, saliva string, cum overflow, heart" },
-    { id: "threesome_standing_back", name: "서서 뒤에서 (T)", male: true, base: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, hand on thigh, looking up, from side, sweat, heavy blush", climax: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, orgasm, ecstasy, arched back, tongue out, drooling, trembling, cum overflow, heart" },
-    { id: "threesome_backhug", name: "등 뒤 키스 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, hugging from behind, kissing his cheek, breasts against his back, from front, sweat, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, kissing his cheek, orgasm, ecstasy, cum overflow, half-closed eyes, tongue out, sweat, heart" },
-    { id: "threesome_ball_lick", name: "불알 펠라 (T)", male: true, base: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva, drool, heavy blush, sweat", climax: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva string, ecstasy, drooling, ejaculation, cum on face, cum on tongue, heart" },
-    { id: "threesome_stacked", name: "포개기 (T)", male: true, base: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, breasts pressed, sweat, heavy blush", climax: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, orgasm, ecstasy, eyes rolled up, tongue out, panting, trembling, cum overflow, cum string, heart" },
-    { id: "threesome_stacked_behind", name: "포개기+뒤에서 (T)", male: true, base: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, breasts, sweat, heavy blush", climax: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, heart" },
-    { id: "threesome_afterglow", name: "사후 (T)", male: true, base: "after sex, afterglow, lying on bed, on back, cum overflow, cum on stomach, cum in pussy, sweat, relaxed, blissful, hearts, top-down, from above, heavy blush", climax: "after sex, afterglow, lying on bed, on back, spread legs, cum overflow, cum dripping, cum string, sweat, exhausted, half-closed eyes, relaxed, hearts, top-down, from above, heavy blush" },
-    { id: "threesome_stacked_after", name: "포개기 사후 (T)", male: true, base: "after sex, afterglow, stacked, girl lying on top of another, cum overflow, cum dripping onto her body, sweat, relaxed, half-closed eyes, from side, warm lighting, heart" },
-    { id: "mmf_spitroast", name: "스피트로스트 [MMF]", mmf: true, male: true, base: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, pov, from behind, heavy blush, open mouth, saliva, sweat", climax: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, orgasm, ecstasy, eyes rolled up, heavy blush, drooling, cum in mouth, cum overflow, trembling, sweat, heart" },
-    { id: "mmf_dp", name: "앞뒤 동시삽입 [MMF]", mmf: true, male: true, base: "sex, double penetration, vaginal, anal, two penises, between two boys, lying on back, spread legs, heavy blush, half-closed eyes, open mouth, panting, sweat", climax: "sex, double penetration, vaginal, anal, two penises, between two boys, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, trembling, cum overflow, sweat, heart" },
-    { id: "mmf_double_bj", name: "더블 펠라 [MMF]", mmf: true, male: true, base: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, saliva, looking up, heavy blush, sweat", climax: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, sweat, heart" },
-    { id: "mmf_double_hj", name: "더블 핸드잡 [MMF]", mmf: true, male: true, base: "double handjob, two penises, kneeling, between two boys, holding two penises, looking at viewer, heavy blush, parted lips, sweat", climax: "double handjob, two penises, kneeling, between two boys, ejaculation, cum on face, cum on hands, cum on breasts, heavy blush, open mouth, sweat, heart" },
-    { id: "mmf_paizuri_sex", name: "파이즈리+후배위 [MMF]", mmf: true, male: true, base: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, squeezing breasts, heavy blush, open mouth, sweat", climax: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, orgasm, ecstasy, eyes rolled up, drooling, cum on breasts, cum overflow, trembling, sweat, heart" },
-    { id: "mmf_facial", name: "더블 얼굴사정 [MMF]", mmf: true, male: true, base: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on breasts, facial, closed eyes, tongue out, heavy blush, sweat", climax: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on hair, cum on breasts, cum overflow, facial, ahegao, tongue out, drooling, heavy blush, sweat, heart" },
+    { id: "threesome_breastsuck", name: "가슴 빨기 (T)", male: true, base: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, another girl, breasts, open mouth, tongue, saliva, heavy blush, pov, from above, close-up", climax: "sex, lying on back, girl on top, straddling, breast sucking, licking nipple, hand on breast, ecstasy, eyes rolled up, tongue out, drooling, panting, trembling, pussy juice, cum dripping, heavy blush, pov, from above, heart" },
+    { id: "threesome_sex_kiss", name: "삽입+키스 (T)", male: true, base: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva, breast press, another girl licking his chest, hugging, from above, close-up, heavy blush, heart", climax: "sex, vaginal, penetration, penis, lying on back, girl on top, leaning over, deep kiss, french kiss, tongue, saliva string, breast press, orgasm, ecstasy, half-closed eyes, tongue out, drooling, trembling, cum in pussy, heavy blush, heart" },
+    { id: "threesome_handjob_kiss", name: "대딸+키스 (T)", male: true, base: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, heavy blush", climax: "handjob, holding penis, both hands, kissing penis, tip kiss, licking glans, faces close, leaning in, tongue, saliva string, pov, from above, ecstasy, cum on tongue, cum on face, cum string, drooling, heavy blush, heart" },
+    { id: "threesome_fellatio_share", name: "교차 펠라 (T)", male: true, base: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, heavy blush", climax: "double fellatio, licking penis, licking shaft, kissing tip, kneeling, leaning forward, faces close, tongue, saliva string, pov, from above, close-up, ecstasy, ejaculation, cum on tongue, cum on face, cum string, drooling, heart" },
+    { id: "threesome_fellatio", name: "더블 펠라 (T)", male: true, base: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, saliva, saliva string, heavy blush", climax: "double fellatio, kneeling facing each other, penis between mouths, licking from both sides, kissing penis, holding penis, from side, full body, ecstasy, half-closed eyes, tongue out, drooling, ejaculation, cum on face, cum on tongue, cum string, heart" },
+    { id: "threesome_pov", name: "셋이서 1인칭 (T)", male: true, base: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, open mouth, tongue, saliva string, cum string, handjob, holding penis, breasts, heavy blush", climax: "pov, from below, lying on back, girls on top of viewer, leaning over, looking down at viewer, ahegao, eyes rolled up, open mouth, drooling, cum dripping, cum on face, tongue out, heavy blush, heart" },
+    { id: "threesome_cowgirl_fellatio", name: "기승위+펠라 (T)", male: true, base: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, heavy blush", climax: "sex, vaginal, penetration, reverse cowgirl position, girl on top, straddling, from behind, ass, looking back, another girl, fellatio, licking penis, kneeling, from side, orgasm, ecstasy, arched back, eyes rolled up, tongue out, cum overflow, cum in pussy, heart" },
+    { id: "threesome_cowgirl_kiss", name: "기승위+키스 (T)", male: true, base: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, nipple, male hand on ass, from side, heavy blush", climax: "sex, vaginal, penetration, cowgirl position, girl on top, straddling, leaning forward, facing another girl, kissing, french kiss, mutual breast grab, orgasm, ecstasy, tongue out, drooling, panting, female ejaculation, cum overflow, heart" },
+    { id: "threesome_prone", name: "엎드려 뒤에서 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, cum in pussy, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, from behind, top-down, ass, soles, male hands on hips, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, cum string, heart" },
+    { id: "threesome_doggy_lick", name: "뒤에서+핥기 (T)", male: true, base: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, holding thighs, heavy blush", climax: "sex, vaginal, penetration, doggystyle, on all fours, from behind, from side, another girl lying down, licking penis, licking base, orgasm, ecstasy, eyes rolled up, tongue out, drooling, saliva string, cum overflow, heart" },
+    { id: "threesome_standing_back", name: "서서 뒤에서 (T)", male: true, base: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, hand on thigh, looking up, from side, heavy blush", climax: "standing sex, sex from behind, bent over, male standing, holding hips, another girl kneeling, hugging his waist, orgasm, ecstasy, arched back, tongue out, drooling, trembling, cum overflow, heart" },
+    { id: "threesome_backhug", name: "등 뒤 키스 (T)", male: true, base: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, hugging from behind, kissing his cheek, breasts against his back, from front, heavy blush", climax: "sex, vaginal, penetration, prone bone, lying face down, on pillow, from behind, male kneeling, another girl behind male, back hug, kissing his cheek, orgasm, ecstasy, cum overflow, half-closed eyes, tongue out, heart" },
+    { id: "threesome_ball_lick", name: "불알 펠라 (T)", male: true, base: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva, drool, heavy blush", climax: "top-down, licking testicles, testicle sucking, licking penis, from above, faces at crotch, handjob, tongue out, saliva string, ecstasy, drooling, ejaculation, cum on face, cum on tongue, heart" },
+    { id: "threesome_stacked", name: "포개기 (T)", male: true, base: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, breasts pressed, heavy blush", climax: "sex, vaginal, penetration, penis, stacked, girl on top of another, spooning, lying on side, from behind, embracing, from side, orgasm, ecstasy, eyes rolled up, tongue out, panting, trembling, cum overflow, cum string, heart" },
+    { id: "threesome_stacked_behind", name: "포개기+뒤에서 (T)", male: true, base: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, breasts, heavy blush", climax: "sex, vaginal, penetration, stacked, on all fours over another girl, from behind, ass, holding hips, from side, orgasm, ecstasy, tongue out, drooling, trembling, cum overflow, heart" },
+    { id: "threesome_afterglow", name: "사후 (T)", male: true, base: "after sex, afterglow, lying on bed, on back, cum overflow, cum on stomach, cum in pussy, relaxed, blissful, hearts, top-down, from above, heavy blush", climax: "after sex, afterglow, lying on bed, on back, spread legs, cum overflow, cum dripping, cum string, exhausted, half-closed eyes, relaxed, hearts, top-down, from above, heavy blush" },
+    { id: "threesome_stacked_after", name: "포개기 사후 (T)", male: true, base: "after sex, afterglow, stacked, girl lying on top of another, cum overflow, cum dripping onto her body, relaxed, half-closed eyes, from side, warm lighting, heart" },
+    { id: "mmf_spitroast", name: "스피트로스트 [MMF]", mmf: true, male: true, base: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, pov, from behind, heavy blush, open mouth, saliva", climax: "sex, spitroast, doggystyle, fellatio, on all fours, between two boys, two penises, orgasm, ecstasy, eyes rolled up, heavy blush, drooling, cum in mouth, cum overflow, trembling, heart" },
+    { id: "mmf_dp", name: "앞뒤 동시삽입 [MMF]", mmf: true, male: true, base: "sex, double penetration, vaginal, anal, two penises, between two boys, lying on back, spread legs, heavy blush, half-closed eyes, open mouth, panting", climax: "sex, double penetration, vaginal, anal, two penises, between two boys, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, open mouth, tongue out, drooling, trembling, cum overflow, heart" },
+    { id: "mmf_double_bj", name: "더블 펠라 [MMF]", mmf: true, male: true, base: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, saliva, looking up, heavy blush", climax: "double blowjob, fellatio, handjob, two penises, kneeling, between two boys, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, heart" },
+    { id: "mmf_double_hj", name: "더블 핸드잡 [MMF]", mmf: true, male: true, base: "double handjob, two penises, kneeling, between two boys, holding two penises, looking at viewer, heavy blush, parted lips", climax: "double handjob, two penises, kneeling, between two boys, ejaculation, cum on face, cum on hands, cum on breasts, heavy blush, open mouth, heart" },
+    { id: "mmf_paizuri_sex", name: "파이즈리+후배위 [MMF]", mmf: true, male: true, base: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, squeezing breasts, heavy blush, open mouth", climax: "sex, doggystyle, paizuri, between two boys, two penises, on all fours, orgasm, ecstasy, eyes rolled up, drooling, cum on breasts, cum overflow, trembling, heart" },
+    { id: "mmf_facial", name: "더블 얼굴사정 [MMF]", mmf: true, male: true, base: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on breasts, facial, closed eyes, tongue out, heavy blush", climax: "bukkake, multiple boys, two penises, kneeling, between two boys, cum on face, cum on hair, cum on breasts, cum overflow, facial, ahegao, tongue out, drooling, heavy blush, heart" },
     { id: "mmf_size_compare", name: "성기 크기 비교 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, girl in center, between two boys, kneeling, looking to the side, close-up" },
-    { id: "mmf_blowjob_big", name: "큰 성기만 펠라 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, saliva, looking at small penis, heavy blush, sweat", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, sweat, heart" },
-    { id: "mmf_hold_big_look_small", name: "큰 성기 잡고 작은 쪽 보기 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, heavy blush, sweat", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, ejaculation, cum on face, cum on hands, heavy blush, sweat, heart" },
-    { id: "mmf_grope_breasts", name: "가슴 만지기 [MMF]", mmf: true, male: true, base: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, both breasts grabbed, blush, parted lips, open mouth, sweat", climax: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, panting, heavy blush, sweat, heart" },
-    { id: "mmf_grope_ass", name: "엉덩이 만지기 [MMF]", mmf: true, male: true, base: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, looking back, blush, parted lips, sweat", climax: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, trembling, heavy blush, sweat, heart" }
+    { id: "mmf_blowjob_big", name: "큰 성기만 펠라 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, saliva, looking at small penis, heavy blush", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, fellatio, oral, sucking huge penis, ignoring small penis, tongue out, drooling, saliva string, facial, cum on face, cum in mouth, heavy blush, heart" },
+    { id: "mmf_hold_big_look_small", name: "큰 성기 잡고 작은 쪽 보기 [MMF]", mmf: true, male: true, base: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, heavy blush", climax: "size difference, penis size comparison, two penises, huge penis, small penis, between two boys, kneeling, handjob, holding huge penis, looking at small penis, ignoring small penis, ejaculation, cum on face, cum on hands, heavy blush, heart" },
+    { id: "mmf_grope_breasts", name: "가슴 만지기 [MMF]", mmf: true, male: true, base: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, both breasts grabbed, blush, parted lips, open mouth", climax: "between two boys, groping, grabbing breasts, male hands on breasts, squeezing breasts, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, panting, heavy blush, heart" },
+    { id: "mmf_grope_ass", name: "엉덩이 만지기 [MMF]", mmf: true, male: true, base: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, looking back, blush, parted lips", climax: "between two boys, ass grab, groping ass, male hands on ass, squeezing ass, from behind, bent over, orgasm, ecstasy, arched back, open mouth, tongue out, drooling, trembling, heavy blush, heart" }
   ]
 };
+
+// v43: 내장 동작 기본값 스냅샷 — 빈 수정값이 내장 base/climax/scene을 지우지 않게 보호할 때 기준으로 쓴다
+const BUILTIN_ACTION_DEFAULTS = {};
+Object.keys(ACTIONS).forEach(cat => {
+  ACTIONS[cat].forEach(item => {
+    BUILTIN_ACTION_DEFAULTS[item.id] = {
+      name: item.name || "",
+      base: item.base || "",
+      climax: item.climax || "",
+      scene: item.scene || ""
+    };
+  });
+});
 
 const EXPRS = [
   { id: "auto", name: "동작 기본", tags: "", noSmile: false },
@@ -2398,8 +2459,8 @@ const EXPRS = [
   { id: "sad", name: "슬픔", tags: "sad expression, crying, tears, streaming tears, furrowed eyebrows, downcast eyes, trembling lips, wiping tears, hand near eye", noSmile: true },
   { id: "seductive", name: "유혹", tags: "seductive smile, bedroom eyes, half-closed eyes, parted lips, heavy blush, biting lower lip, head tilt, finger to lips", noSmile: false },
   { id: "seductive_oral", name: "유혹(펠라유도)", tags: "oral invitation, fellatio gesture, hand near mouth, curled fingers, open mouth, tongue out, saliva, looking up, bedroom eyes, half-closed eyes, seductive smile, heavy blush", noSmile: false },
-  { id: "ecstasy", name: "절정", tags: "ecstasy, overwhelmed, half-closed eyes, unfocused eyes, parted lips, open mouth, heavy blush, sweat, trembling, panting", noSmile: false },
-  { id: "ahegao", name: "아헤가오", tags: "ahegao, rolling eyes, eyes rolled up, tongue out, drooling, saliva, saliva string, open mouth, heavy blush, sweat, overwhelmed", noSmile: false },
+  { id: "ecstasy", name: "절정", tags: "ecstasy, overwhelmed, half-closed eyes, unfocused eyes, parted lips, open mouth, heavy blush, trembling, panting", noSmile: false },
+  { id: "ahegao", name: "아헤가오", tags: "ahegao, rolling eyes, eyes rolled up, tongue out, drooling, saliva, saliva string, open mouth, heavy blush, overwhelmed", noSmile: false },
   { id: "flustered", name: "당황", tags: "flustered, embarrassed, wide eyes, sweatdrop, heavy blush, parted lips, nervous smile, waving hands, hands up", noSmile: true },
   { id: "suspicious", name: "의심", tags: "suspicious, squinting, narrowed eyes, raised one eyebrow, pursed lips, side glance, skeptical, hand on chin, tilted head", noSmile: true },
   { id: "happy", name: "행복", tags: "happy, big bright smile, closed-eye smile, cheerful, light blush, joyful, clasped hands, tilted head", noSmile: false },
@@ -2408,7 +2469,7 @@ const EXPRS = [
   { id: "refuse", name: "거절", tags: "disapproving, frown, furrowed brow, looking away, x arms, crossed arms", noSmile: true },
   { id: "mocking", name: "조롱(비웃음)", tags: "mocking, smug, smirk, sneer, condescending look, half-closed eyes, ridiculing, hand over mouth, giggling", noSmile: false },
   { id: "mesugaki", name: "메스가키", tags: "mesugaki, smug, condescending, teasing, smirk, half-closed eyes, looking down at viewer, tongue out, blush", noSmile: false },
-  { id: "scared", name: "공포", tags: "scared, terrified, horror, wide eyes, shrunk pupils, trembling, pale face, sweat, open mouth, hands over mouth, hugging self", noSmile: true },
+  { id: "scared", name: "공포", tags: "scared, terrified, horror, wide eyes, shrunk pupils, trembling, pale face, open mouth, hands over mouth, hugging self", noSmile: true },
   { id: "anxious", name: "불안", tags: "nervous, anxious, worried, furrowed eyebrows, sweatdrop, biting lip, uneasy, averted gaze, clasped hands, fidgeting, hand on chest", noSmile: true },
   { id: "laughing", name: "웃음", tags: "laughing, happy, wide smile, open mouth, closed-eye smile, cheerful, joyful, hand on cheek, tilted head", noSmile: false },
   { id: "kissing", name: "키스", tags: "coming in for a kiss, eyes closed, parted lips, open mouth, tongue out, leaning forward, tilted head, blush, saliva", noSmile: false },
@@ -2421,9 +2482,9 @@ const EXPRS = [
   { id: "relieved", name: "안심", tags: "relieved, sigh, gentle smile, relaxed, soft expression, closed eyes, peaceful, sweatdrop, hand on chest", noSmile: false },
   { id: "embarrassed", name: "부끄러움", tags: "embarrassed, shy, heavy blush, averted gaze, looking down, parted lips, fidgeting, covering face with hands, peeking through fingers", noSmile: true },
   { id: "indifferent", name: "정색 · 무관심", tags: "expressionless, deadpan, indifferent, cold stare, unimpressed, flat mouth, closed mouth, emotionless, arms crossed", noSmile: true },
-  { id: "aroused", name: "발정 · 흥분", tags: "aroused, lustful, horny, heavy breathing, half-closed eyes, dilated pupils, heavy blush, parted lips, open mouth, panting, sweat", noSmile: false },
+  { id: "aroused", name: "발정 · 흥분", tags: "aroused, lustful, horny, heavy breathing, half-closed eyes, dilated pupils, heavy blush, parted lips, open mouth, panting", noSmile: false },
   { id: "shushing", name: "쉿 (비밀)", tags: "shushing, index finger raised, finger to mouth, quiet gesture, secret, smirk, looking at viewer", noSmile: false },
-  { id: "enduring", name: "절정 참기", tags: "enduring, holding back orgasm, wince, eyes tightly closed, clenched teeth, biting lip, furrowed eyebrows, trembling, heavy blush, sweat", noSmile: true },
+  { id: "enduring", name: "절정 참기", tags: "enduring, holding back orgasm, wince, eyes tightly closed, clenched teeth, biting lip, furrowed eyebrows, trembling, heavy blush", noSmile: true },
   { id: "forced_smile_tears", name: "눈물 고인 억지 미소", tags: "forced smile, strained smile, tears in eyes, crying while smiling, trembling, blush, heartbroken, wiping tears, hand on chest", noSmile: false },
   { id: "cover_mouth_shy", name: "입 가리며 부끄러움", tags: "hand over mouth, covering mouth, embarrassed, shy, heavy blush, widened eyes, averted gaze", noSmile: false },
   { id: "mind_break", name: "멘붕 · 붕괴", tags: "mind break, empty eyes, lifeless eyes, blank stare, slack jaw, open mouth, drooling, dark shadow over eyes, trembling", noSmile: true }
@@ -2505,7 +2566,18 @@ function loadCustomAndEdits() {
     const actionEdits = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
     Object.keys(ACTIONS).forEach(cat => {
       ACTIONS[cat].forEach(item => {
-        if (actionEdits[item.id]) Object.assign(item, actionEdits[item.id]);
+        const edit = actionEdits[item.id];
+        if (!edit || typeof edit !== "object") return;
+        const def = BUILTIN_ACTION_DEFAULTS[item.id] || { name: item.name || "", base: item.base || "", climax: item.climax || "", scene: item.scene || "" };
+        // v43: 빈 수정값(특히 climax: "")이 내장 base/climax를 덮어써 단계 버튼 5개를 잠그던 버그 수정
+        if (typeof edit.name === "string" && edit.name.trim()) item.name = edit.name;
+        if (typeof edit.base === "string" && edit.base.trim()) item.base = edit.base;
+        if (typeof edit.climax === "string" && edit.climax.trim()) item.climax = edit.climax;
+        else if (def.climax && String(def.climax).trim()) item.climax = def.climax;
+        if (typeof edit.scene === "string") {
+          // scene은 빈 문자열이면 내장 배경 태그를 지울 수 있게 그대로 반영한다
+          if (edit.scene.trim()) item.scene = edit.scene; else delete item.scene;
+        }
       });
     });
   } catch(e) {}
@@ -2713,7 +2785,9 @@ let state = {
 
 const EFFECT_OPTS = [
   { id: "sweat", name: "💦 땀", tags: "sweat, sweaty, glistening skin" },
+  { id: "full_body_sweat", name: "💦 전신 땀", tags: "very sweaty, drenched, glistening skin, wet skin, sweat trail, dripping, steam, steaming body" },
   { id: "blush", name: "😳 홍조", tags: "blush, heavy blush" },
+  { id: "seductive_smile", name: "😏 요염한 미소", tags: "seductive smile" },
   { id: "drool", name: "🤤 침 흘리기", tags: "drooling, saliva, saliva string" },
   { id: "squirt", name: "🌊 애액 분출", tags: "pussy juice, female ejaculation, squirting" },
   { id: "cum", name: "🤍 정액 사정", tags: "cum, cum on body, cum drip" },
@@ -2893,13 +2967,15 @@ function saveCharData() {
   // v42: 캐릭터 부정 프롬프트(char.neg) 저장 — 입력 칸이 없으면 기존 값 유지
   const negEl = document.getElementById("editCharNeg");
   const newNeg = negEl ? String(negEl.value || "").trim() : String(prev.neg || "");
-  const data = {
+  const data = Object.assign({}, prev, {
     name: newName,
     appearance: document.getElementById("charAppearance").value.trim(),
     outfit: document.getElementById("charOutfit").value.trim(),
     bg: prev.bg || "bedroom, indoors",
-    neg: newNeg
-  };
+    neg: newNeg,
+    // v43: 다른 작품으로 이동한 workId를 저장할 때도 유지한다
+    workId: (CHARS[id] && CHARS[id].workId) || prev.workId || "bluebeard"
+  });
   localStorage.setItem("pixai_char_" + id, JSON.stringify(data));
   // 사용자가 직접 수정한 캐릭터는 기본값 마이그레이션이 덮어쓰지 않도록 표시
   try { localStorage.setItem("pixai_char_edited_" + id, "1"); } catch (e) {}
@@ -2912,10 +2988,103 @@ function saveCharData() {
   }
 }
 
+// ===== v43: 캐릭터를 다른 작품으로 이동 =====
+function moveCharTargetWorks(charId) {
+  const c = charId && CHARS[charId];
+  if (!c) return [];
+  const curWorkId = c.workId || "bluebeard";
+  return WORKS.filter(w => w.id !== curWorkId);
+}
+function setMoveCharStatus(msg, isErr) {
+  const el = document.getElementById("moveCharStatus");
+  if (!el) return;
+  el.style.display = msg ? "block" : "none";
+  el.style.color = isErr ? "var(--accent-2)" : "var(--ok)";
+  el.textContent = msg || "";
+}
+function renderMoveCharWorkOptions() {
+  const sel = document.getElementById("moveCharWorkSel");
+  const btn = document.getElementById("moveCharWorkBtn");
+  if (!sel) return;
+  const id = (state.charIds && state.charIds.length === 1) ? state.charIds[0] : "";
+  const cur = id && CHARS[id] ? CHARS[id] : null;
+  const targets = cur ? moveCharTargetWorks(id) : [];
+  sel.innerHTML = "";
+  targets.forEach(w => {
+    const opt = document.createElement("option");
+    opt.value = w.id;
+    opt.textContent = w.name;
+    sel.appendChild(opt);
+  });
+  const noTarget = !cur || targets.length === 0;
+  sel.disabled = noTarget;
+  if (btn) btn.disabled = noTarget;
+  if (!cur) setMoveCharStatus("", false);
+  else if (!targets.length) setMoveCharStatus("다른 작품이 없어요. 먼저 새 작품을 만들어 주세요.", true);
+  else setMoveCharStatus("", false);
+}
+// 캐릭터의 모든 필드(이름·외모·의상·부정 프롬프트·갤러리 연동 charId)를 유지한 채 workId만 바꾼다
+function moveCharToWork(charId, targetWorkId) {
+  const id = charId || ((state.charIds && state.charIds.length === 1) ? state.charIds[0] : "");
+  const c = id && CHARS[id];
+  if (!c) { setMoveCharStatus("이동할 캐릭터를 찾지 못했어요.", true); return { ok: false, reason: "no-char" }; }
+  const srcWorkId = c.workId || "bluebeard";
+  const target = WORKS.find(w => w.id === targetWorkId);
+  if (!target) { setMoveCharStatus("이동할 작품을 찾지 못했어요.", true); return { ok: false, reason: "no-work" }; }
+  if (target.id === srcWorkId) { setMoveCharStatus("이미 그 작품에 있어요.", true); return { ok: false, reason: "same-work" }; }
+  // 저장 데이터와 메모리(CHARS) 모두에서 모든 필드를 보존하고 workId만 교체
+  const savedPrev = getSavedCharData(id) || {};
+  const merged = Object.assign({}, c, savedPrev, { workId: target.id });
+  c.workId = target.id;
+  try { localStorage.setItem("pixai_char_" + id, JSON.stringify(merged)); } catch(e) {}
+  if (id.startsWith("custom_char_")) {
+    try {
+      const cc = JSON.parse(localStorage.getItem("pixai_custom_chars") || "{}");
+      if (cc[id] && typeof cc[id] === "object") {
+        cc[id] = Object.assign({}, cc[id], { workId: target.id });
+        localStorage.setItem("pixai_custom_chars", JSON.stringify(cc));
+      }
+    } catch(e) {}
+  }
+  // 이동한 캐릭터가 선택돼 있었으면 대상 작품으로 전환해 계속 선택해 둔다
+  if (state.charIds && state.charIds.includes(id)) {
+    state.workId = target.id;
+    state.charIds = [id];
+    state.charId = id;
+    try {
+      localStorage.setItem("pixai_workId", state.workId);
+      localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+      localStorage.setItem("pixai_charId", id);
+    } catch(e) {}
+  } else if (state.workId === srcWorkId) {
+    // 선택돼 있지 않던 캐릭터가 빠져 원래 작품이 비었으면 첫 남은 캐릭터로 안전하게 정리
+    const left = Object.keys(CHARS).filter(k => (CHARS[k].workId || "bluebeard") === srcWorkId);
+    state.charIds = left.length ? [left[0]] : [];
+    state.charId = left.length ? left[0] : "";
+    try {
+      localStorage.setItem("pixai_charIds", JSON.stringify(state.charIds));
+      localStorage.setItem("pixai_charId", state.charId || "");
+    } catch(e) {}
+  }
+  // 화면·출력 갱신 (원래 작품이 비어도 renderCharChips/loadCharFields가 안전하게 처리)
+  try { renderWorkDrawer(); } catch(e) {}
+  try { renderCharChips(); } catch(e) {}
+  try { loadCharFields(); } catch(e) {}
+  try { refreshBasicCharacterList(); } catch(e) {}
+  try { buildPrompt(); } catch(e) {}
+  try { refreshHomeSummary(); } catch(e) {}
+  try { if (appCurrentView === "gallery") renderGallery(); } catch(e) {}
+  const msg = "📦 " + (c.name || id) + " → " + target.name + "으로 이동했어요!";
+  setMoveCharStatus(msg, false);
+  return { ok: true, from: srcWorkId, to: target.id, name: c.name };
+}
+
 function loadCharFields() {
   const hint = document.getElementById("charMultiHint");
   const isMulti = state.charIds.length > 1;
-  const canEdit = isEditMode && !isMulti;
+  const curCharId = state.charIds[0];
+  const hasChar = !!(curCharId && CHARS[curCharId]);
+  const canEdit = isEditMode && !isMulti && hasChar;
   ["charAppearance", "charOutfit"].forEach(fid => {
     document.getElementById(fid).readOnly = !canEdit;
     document.getElementById(fid).style.opacity = isMulti ? "0.7" : (canEdit ? "1" : "0.88");
@@ -2934,11 +3103,18 @@ function loadCharFields() {
   } else {
     nameWrap.style.display = "none";
   }
+  // v43: 다른 작품으로 이동 선택지 갱신
+  try { renderMoveCharWorkOptions(); } catch(e) {}
   if (isMulti) {
     hint.textContent = state.charIds.length + "명 선택됨 (개별 수정은 1명만 선택)";
     const names = state.charIds.map(id => CHARS[id].name).join(" × ");
     document.getElementById("charAppearance").value = "[합쳐서 출력] " + names;
     document.getElementById("charOutfit").value = state.charIds.map(id => getSavedCharData(id).outfit).filter(Boolean).join(" / ");
+  } else if (!hasChar) {
+    // v43: 빈 작품(캐릭터 없음)을 골라도 오류가 나지 않게 안내만 보여 준다
+    hint.textContent = "캐릭터가 없어요. 위 ‘+ 추가’로 이 작품에 캐릭터를 만들어 주세요.";
+    document.getElementById("charAppearance").value = "";
+    document.getElementById("charOutfit").value = "";
   } else {
     hint.textContent = isEditMode ? "수정 중 (상단 저장 버튼 누르기)" : "보기 모드";
     const data = getSavedCharData(state.charIds[0]);
@@ -3056,6 +3232,38 @@ let actionDraft = null;
 function captureActionDraft(cur) {
   actionDraft = cur ? { id: cur.id, name: cur.name || "", base: cur.base || "", climax: cur.climax || "", scene: cur.scene || "" } : null;
 }
+// v43: 액션 수정값을 메모리에 반영 — 내장 동작의 빈 climax/base는 내장값을 지우지 않는다
+function applyActionEditValues(curAct, vals) {
+  const def = BUILTIN_ACTION_DEFAULTS[curAct.id];
+  const name = vals.name, base = vals.base, climax = vals.climax, scene = vals.scene;
+  curAct.name = name || curAct.name;
+  curAct.base = base || curAct.base;
+  if (climax) curAct.climax = climax;
+  else if (curAct.custom) delete curAct.climax;
+  else if (def && def.climax && String(def.climax).trim()) curAct.climax = def.climax;
+  else delete curAct.climax;
+  if (scene) curAct.scene = scene; else delete curAct.scene;
+}
+// v43: 액션 수정값 저장 — 내장 동작은 빈 climax를 기록하지 않아 내장 climax가 덮이지 않게 한다
+function persistActionEditRecord(curAct) {
+  try {
+    if (curAct.custom) {
+      const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
+      if (ca[state.cat]) {
+        const idx = ca[state.cat].findIndex(x => x.id === curAct.id);
+        if (idx >= 0) { ca[state.cat][idx] = { ...curAct }; localStorage.setItem("pixai_custom_actions", JSON.stringify(ca)); }
+      }
+    } else {
+      const ae = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
+      const rec = { name: curAct.name, base: curAct.base };
+      if (curAct.climax && String(curAct.climax).trim()) rec.climax = curAct.climax;
+      // scene은 빈 문자열이면 내장 전용 배경을 지우는 뜻이므로 항상 기록한다
+      rec.scene = (curAct.scene && String(curAct.scene).trim()) ? curAct.scene : "";
+      ae[curAct.id] = rec;
+      localStorage.setItem("pixai_action_edits", JSON.stringify(ae));
+    }
+  } catch (e) {}
+}
 function commitActionEditDraft() {
   if (!isEditMode || !actionDraft) return false;
   const curAct = findActionById(actionDraft.id);
@@ -3069,23 +3277,8 @@ function commitActionEditDraft() {
   const climax = read("editActionClimax", actionDraft.climax);
   const scene = read("editActionScene", actionDraft.scene);
   if (name === actionDraft.name && base === actionDraft.base && climax === actionDraft.climax && scene === actionDraft.scene) return false;
-  curAct.name = name || curAct.name;
-  curAct.base = base || curAct.base;
-  if (climax) curAct.climax = climax; else delete curAct.climax;
-  if (scene) curAct.scene = scene; else delete curAct.scene;
-  try {
-    if (curAct.custom) {
-      const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
-      if (ca[state.cat]) {
-        const idx = ca[state.cat].findIndex(x => x.id === curAct.id);
-        if (idx >= 0) { ca[state.cat][idx] = { ...curAct }; localStorage.setItem("pixai_custom_actions", JSON.stringify(ca)); }
-      }
-    } else {
-      const ae = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
-      ae[curAct.id] = { name: curAct.name, base: curAct.base, climax: curAct.climax || "", scene: curAct.scene || "" };
-      localStorage.setItem("pixai_action_edits", JSON.stringify(ae));
-    }
-  } catch (e) {}
+  applyActionEditValues(curAct, { name, base, climax, scene });
+  persistActionEditRecord(curAct);
   captureActionDraft(curAct);
   return true;
 }
@@ -3252,9 +3445,10 @@ function renderActionSection() {
   document.getElementById("domControlWrap").style.display = (state.cat === "dominant") ? "block" : "none";
   if (state.cat === "dominant") renderDomControls();
 
+  const hasClimaxText = a => !!(a && typeof a.climax === "string" && a.climax.trim());
   const hasClimax = state.multiAction
-    ? state.actionIds.some(id => !!findActionById(id)?.climax)
-    : !!cur.climax;
+    ? state.actionIds.some(id => hasClimaxText(findActionById(id)))
+    : hasClimaxText(cur);
   const intSeg = document.getElementById("intensitySeg");
   intSeg.style.opacity = hasClimax ? "1" : "0.4";
   intSeg.style.pointerEvents = hasClimax ? "auto" : "none";
@@ -3745,9 +3939,9 @@ function formatActionByStage(a, stage) {
     const cleaned = (a.base || "").split(",").map(t => t.trim()).filter(t => t && !stripAfter.has(t));
     // 남성이 없는 솔로·백합: 남성 사정(질내사정·빼기) 태그 없이 여성 사후 태그만
     if (noMale) {
-      if (insertion) return [...cleaned, "after sex, afterglow, panting, exhausted, pussy juice, sweat"].join(", ");
-      if (a.solo) return [...cleaned, "afterglow, panting, exhausted, pussy juice, sweat, disheveled clothes"].join(", ");
-      return [...cleaned, "afterglow, panting, exhausted, sweat, disheveled clothes"].join(", ");
+      if (insertion) return [...cleaned, "after sex, afterglow, panting, exhausted, pussy juice"].join(", ");
+      if (a.solo) return [...cleaned, "afterglow, panting, exhausted, pussy juice, disheveled clothes"].join(", ");
+      return [...cleaned, "afterglow, panting, exhausted, disheveled clothes"].join(", ");
     }
     if (isAnal) return [...cleaned, "after sex, pull out, cum drip, cum in ass, cum overflow, gaping anus, panting, exhausted, afterglow"].join(", ");
     if (isOral) return [...cleaned, "after sex, cum on face, cum in mouth, messy, panting, afterglow"].join(", ");
@@ -3758,9 +3952,9 @@ function formatActionByStage(a, stage) {
     if (insertion) return [...cleaned, "after sex, pull out, cum drip, cum in pussy, cum overflow, gaping, panting, exhausted, afterglow"].join(", ");
     if (isGrinding) return [...cleaned, "after sex, cum on pussy, cum drip, messy, panting, exhausted, afterglow"].join(", ");
     // 비삽입 애무(뒤에서 만지기·핑거링 등)는 사정·삽입 태그 없이 여운만
-    if (isFingering) return [...cleaned, "afterglow, panting, exhausted, pussy juice, sweat, disheveled clothes"].join(", ");
-    if (kind.dominant) return [...cleaned, "afterglow, panting, sweat, disheveled clothes, trembling"].join(", ");
-    return [...cleaned, "afterglow, panting, exhausted, sweat, disheveled clothes"].join(", ");
+    if (isFingering) return [...cleaned, "afterglow, panting, exhausted, pussy juice, disheveled clothes"].join(", ");
+    if (kind.dominant) return [...cleaned, "afterglow, panting, disheveled clothes, trembling"].join(", ");
+    return [...cleaned, "afterglow, panting, exhausted, disheveled clothes"].join(", ");
   }
   return a.base || "";
 }
@@ -4264,6 +4458,10 @@ function shotFramingFor(shotId, outfitText, appearanceText, actionTag, effectPar
   };
 }
 
+// v43: 자동 검열 넣기 태그 — 긍정: 하얀 김 검열 / 네거티브: 모자이크·검열 제거 방지
+const CENSOR_POS_TAGS = "censored, blank censor, white censor";
+const CENSOR_NEG_TAGS = "mosaic censoring, bar censor, black censor, uncensored";
+
 function buildPrompt() {
   const curAction = getCurrentAction();
   const selectedActions = state.multiAction
@@ -4368,9 +4566,9 @@ function buildPrompt() {
     negExtra.push("bra, panties, underwear");
   } else if (state.outfitMode === "exposed") {
     // 'no panties'(팬티 없음)와 'panties pulled down'(팬티 내림)이 동시에 나오면 모순이다 → 팬티를 내린 상태로 통일
-    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes, sweat";
+    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes";
   } else {
-    outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
+    outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, glossy skin";
     negExtra.push("clothes, dressed, dress, coat, fur coat, corset, underwear, panties, bra");
   }
   if (state.effects && state.effects.includes("panties_aside")) {
@@ -4439,7 +4637,10 @@ function buildPrompt() {
       .filter(t => t && !EXPR_OVERRIDE.has(t))
       .join(", ");
   }
-  if (exprObj.noSmile || (exprObj.id === "auto" && (state.intensity === "climax" || state.intensity === "male_cum" || state.cat === "sex" || state.cat === "genital"))) {
+  // v43: 동작 기본(auto)에서 성행위·절정 단계일 때 smile, happy를 자동 차단하던 것을 제거.
+  //      웃음 차단(noSmile) 표정만 차단하되, 😏 요염한 미소(seductive_smile) 토글이 켜져 있으면 차단하지 않는다.
+  const hasSeductiveSmile = !!(state.effects && state.effects.includes("seductive_smile"));
+  if (exprObj.noSmile && !hasSeductiveSmile) {
     negExtra.push("smile, happy");
   }
 
@@ -4604,8 +4805,8 @@ function buildPrompt() {
   }
 
   const outText = dedupeTagList(parts);
-  // v20: 자동 검열 넣기 — 켜져 있으면 긍정 프롬프트에 검열 태그를 붙인다(기본 OFF)
-  const withCensor = state.censored ? dedupeTagList([outText, "censored, mosaic censoring"]) : outText;
+  // v43: 자동 검열 넣기 — 켜져 있으면 긍정에 censored, blank censor, white censor를 붙인다(기본 OFF)
+  const withCensor = state.censored ? dedupeTagList([outText, CENSOR_POS_TAGS]) : outText;
   document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(withCensor) : withCensor;
   if (state.safeMode) negExtra.push("nsfw, nude, nipples, pussy, penis, sex");
   // v42: 단수 반지 표현이 긍정에 있고 복수 의도가 아니면 네거티브에 multiple rings를 자동으로 넣는다
@@ -4617,7 +4818,9 @@ function buildPrompt() {
   const charNegText = selectedCharNegText();
   if (charNegText) negExtra.push(charNegText);
   const negText = dedupeTagList([BASE_NEG, ...negExtra]);
-  document.getElementById("negOut").value = state.censored ? stripCensorConflict(negText) : negText;
+  // v43: 자동 검열 ON이면 검열 충돌 태그를 먼저 뺀 뒤 네거티브 전용 태그를 더한다
+  const censorNegText = state.censored ? dedupeTagList([stripCensorConflict(negText), CENSOR_NEG_TAGS]) : negText;
+  document.getElementById("negOut").value = censorNegText;
 
   // v20: 같은 조립 재료를 노벨AI 출력(Base/캐릭터별/네거티브)에서도 쓴다
   try {
@@ -4715,26 +4918,8 @@ function saveAllEdits() {
     const newBase = document.getElementById("editActionBase").value.trim() || curAct.base;
     const newClimax = document.getElementById("editActionClimax").value.trim();
     const newScene = document.getElementById("editActionScene").value.trim();
-    curAct.name = newName;
-    curAct.base = newBase;
-    if (newClimax) curAct.climax = newClimax; else delete curAct.climax;
-    if (newScene) curAct.scene = newScene; else delete curAct.scene;
-    if (curAct.custom) {
-      try {
-        const ca = JSON.parse(localStorage.getItem("pixai_custom_actions") || "{}");
-        if (ca[state.cat]) {
-          const idx = ca[state.cat].findIndex(x => x.id === curAct.id);
-          if (idx >= 0) ca[state.cat][idx] = { ...curAct };
-          localStorage.setItem("pixai_custom_actions", JSON.stringify(ca));
-        }
-      } catch(e) {}
-    } else {
-      try {
-        const ae = JSON.parse(localStorage.getItem("pixai_action_edits") || "{}");
-        ae[curAct.id] = { name: curAct.name, base: curAct.base, climax: curAct.climax || "", scene: curAct.scene || "" };
-        localStorage.setItem("pixai_action_edits", JSON.stringify(ae));
-      } catch(e) {}
-    }
+    applyActionEditValues(curAct, { name: newName, base: newBase, climax: newClimax, scene: newScene });
+    persistActionEditRecord(curAct);
   }
   // 3. 현재 선택된 표정 수정 저장
   const curExpr = EXPRS.find(x => x.id === state.exprId);
@@ -4862,6 +5047,21 @@ document.getElementById("deleteCharBtn").onclick = () => {
   // 갤러리 필터·홈 요약도 삭제된 캐릭터를 빼고 다시 그린다
   try { refreshCharThumbs(); refreshHomeSummary(); } catch (e) {}
 };
+// v43: 다른 작품으로 이동 버튼
+const moveCharWorkBtnEl = document.getElementById("moveCharWorkBtn");
+if (moveCharWorkBtnEl) {
+  moveCharWorkBtnEl.onclick = () => {
+    const sel = document.getElementById("moveCharWorkSel");
+    const targetId = sel ? sel.value : "";
+    if (!targetId) {
+      setMoveCharStatus("다른 작품이 없어요. 먼저 새 작품을 만들어 주세요.", true);
+      return;
+    }
+    // 수정 모드에서 입력 중인 이름·부정 프롬프트를 잃지 않게 먼저 저장한다
+    if (isEditMode) { try { saveCharData(); } catch (e) {} }
+    moveCharToWork(state.charIds[0], targetId);
+  };
+}
 
 document.getElementById("cancelAddActionBtn").onclick = () => {
   document.getElementById("addActionBox").style.display = "none";
@@ -6390,7 +6590,7 @@ if (safeModeBtnEl) {
    · 언더스코어 제거 + 소문자화(표정 이모티콘 ^_^ · >_< · @_@ 는 그대로)
    · <lora:...> · PixAI 전용 트리거 제거
    · 네거티브에서 nsfw 무조건 제외, 화풍 프리셋 선택 시 sketch 자동 제거
-   · 자동 검열 토글(기본 OFF), 2인 이상 Base/캐릭터 분리 + 개별 복사
+   · 자동 검열 토글(기본 OFF → 긍정 censored, blank censor, white censor · 네거티브 mosaic censoring, bar censor, black censor, uncensored), 2인 이상 Base/캐릭터 분리 + 개별 복사
    ===================================================================== */
 
 /* ---------- 1. 데이터: 화풍 · 품질 · 네거티브 · 태그 사전 ---------- */
@@ -6685,7 +6885,8 @@ function naiTagPresent(text, tag) {
 function naiRemoveSketch(text) {
   return naiSplitTags(text).filter(t => naiCoreOf(t) !== "sketch").join(", ");
 }
-const NAI_CENSOR_TAGS = ["uncensored", "no mosaic", "mosaic censoring", "censored", "no censorship", "censorship", "censor bar"];
+// v43: 자동 검열 ON일 때 네거티브에서 먼저 빼는 검열 충돌 태그(긍정 검열 태그 + 검열 해제 태그)
+const NAI_CENSOR_TAGS = ["uncensored", "no mosaic", "mosaic censoring", "censored", "blank censor", "white censor", "bar censor", "black censor", "no censorship", "censorship", "censor bar"];
 function naiRemoveCensorConflict(text) {
   return naiSplitTags(text).filter(t => NAI_CENSOR_TAGS.indexOf(naiCoreOf(t)) < 0).join(", ");
 }
@@ -6779,10 +6980,10 @@ function naiResolveCharOutfit(baseOutfit) {
     return (raw ? raw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
   }
   if (state.outfitMode === "exposed") {
-    return (raw ? raw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes, sweat";
+    return (raw ? raw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes";
   }
   if (state.outfitMode === "nude") {
-    return "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, sweat, glossy skin";
+    return "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, glossy skin";
   }
   return raw;
 }
@@ -6927,7 +7128,7 @@ function buildNovelAiPrompts() {
   const extraRaw = [String(state.naiExtra || ""), naiWeights.join(", ")].filter(Boolean).join(", ");
   const extraPart = naiConvertText(naiResolveVars(extraRaw));
   const workPart = naiConvertText(naiResolveVars(state.naiWorkTag || ""));
-  const censoredPart = state.censored ? "censored, mosaic censoring" : "";
+  const censoredPart = state.censored ? CENSOR_POS_TAGS : "";
   const chars = (S.chars || []).slice(0, 3);
   const multi = chars.length >= 2;
   const person = naiConvertText(S.person || "");
@@ -7037,7 +7238,8 @@ function buildNovelAiNegative() {
   const joined = [preset.tags, style ? (style.negExtra || "") : "", (S.negExtra || []).join(", ")].filter(Boolean).join(", ");
   let text = naiConvertText(joined);
   if (style) text = naiRemoveSketch(text);
-  if (state.censored) text = naiRemoveCensorConflict(text);
+  // v43: 자동 검열 ON이면 검열 충돌 태그를 먼저 빼고, 새 네거티브 검열 태그를 더한다(이 태그는 다시 지우지 않음)
+  if (state.censored) text = [naiRemoveCensorConflict(text), CENSOR_NEG_TAGS].filter(Boolean).join(", ");
   if (!state.safeMode) text = naiStripNsfw(text);
   return naiResolveVars(text);
 }

@@ -64,7 +64,14 @@
 // v42: detailed hands·detailed fingers 손동작 조건부 출력, 노벨AI Base/캐릭터·PixAI(posOut·기본 이미지)
 //      중복 태그 제거(1girl, solo · gentle smile · looking at viewer 등), 단수 반지 positive 시 multiple rings 자동 네거티브,
 //      캐릭터별 부정 프롬프트(char.neg) 입력·자동 병합
-const CACHE = "pixai-studio-v42";
+// v43: 정상위 등 pixai_action_edits 빈 climax/base 덮어쓰기 잠김 버그 수정(BUILTIN_ACTION_DEFAULTS 보존),
+//      정상위 기본(하는 중) cum in pussy 제거, 전 카테고리·단계·표정·의상 자동 sweat/sweat droplets 제거,
+//      신규 토글 💦 전신 땀(shiny/glossy/oily 제외)·😏 요염한 미소(seductive smile) 추가,
+//      동작 기본(auto) 성행위·절정 시 자동 smile, happy 네거티브 차단 해제(noSmile 표정은 유지),
+//      자동 검열 → 하얀 칠 검열(censored, blank censor, white censor / neg mosaic·bar·black censor, uncensored),
+//      교배프레스 가로 컷인(inset)·딥쓰로트 side view/two people/다인·잘림 차단 네거티브 고정,
+//      캐릭터 다른 작품으로 이동 버튼 추가 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v43";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
