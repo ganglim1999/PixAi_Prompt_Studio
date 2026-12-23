@@ -71,12 +71,22 @@
 //      자동 검열 → 하얀 칠 검열(censored, blank censor, white censor / neg mosaic·bar·black censor, uncensored),
 //      교배프레스 가로 컷인(inset)·딥쓰로트 side view/two people/다인·잘림 차단 네거티브 고정,
 //      캐릭터 다른 작품으로 이동 버튼 추가 (캐시를 올려 즉시 교체)
-// v44: 🍑 스팽킹 토글(EFFECT_OPTS), 🔸 배 볼록(stomach_bulge)·🥰 다이슈키 홀드(daisuki_hold)·💭 수정 컷인(fertilization_inset) 토글(EFFECT_OPTS, 세이프 모드 숨김),
-//      수정 컷인 negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay)는 PixAI negOut·노벨AI Undesired Content에 자동 병합,
+// v44: 🍑 스팽킹 토글(EFFECT_OPTS), 🔸 배 볼록(stomach_bulge)·🥰 다이슈키 홀드(daisuki_hold) 토글(EFFECT_OPTS, 세이프 모드 숨김),
 //      내장 동작 「기본값 복원」 버튼(pixai_action_edits 기록 삭제),
 //      1boy, 1girl 커플 구도에서 캐릭터 외모 solo/solo focus 자동 제거 + 다인 난입 차단 네거티브 자동 추가,
 //      ACTIONS.sex 27종 open mouth 제거, 넣기 전/하는 중/여자 절정 단계 cum in pussy 제거 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v44";
+// v45: 교배프레스(mating_press) 구도 교체(뒤에서 본 남성 등·엉덩이·다리 + 우측 상단 사각 인셋 컷인, neg에 duplicate body·extra torso),
+//      교배프레스 선택 시 네거티브 단독 duplicate·clone·comparison·cropped 자동 제외(PixAI negOut·노벨AI Undesired Content),
+//      수정 모드에서 표정·동작·시간대·장소 칩 꾹 눌러 끌어 순서 바꾸기(localStorage pixai_chip_order, JSON 백업/복원 포함) (캐시를 올려 즉시 교체)
+// v45+: 애널 교배프레스(anal_mating_press)도 같은 인셋 컷인 구도·얼굴 태그 인셋 뒤 배치·full body 제거·standing/reference sheet/character sheet 네거티브,
+//      들박(suspended) 측면 마주보기 + 남자 앵커 + solo/on bed/pov 긍정 제거 + 전용 네거티브,
+//      복장 상태 가슴노출(top_exposed)·하의탈의(bottom_exposed) 분리 + 니트 컷아웃 방지(밑단 걷어 올리기/단추형 스마트 분기),
+//      커스텀 연출 토글 추가·수정·삭제(pixai_custom_effects·pixai_effect_edits, 백업 포함), 천박 키스(sloppy_kiss) 토글,
+//      애널 정상위·애널 입위·입위(standing_behind)·림잡+파이즈리(rimjob_paizuri) 동작 추가,
+//      수정 컷인(fertilization_inset) 토글(EFFECT_OPTS, 세이프 모드 숨김) + negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay) 자동 병합,
+//      세이프 모드에서 커스텀 연출 토글 숨김·선택 해제·출력/요약 바 제외(세이프 중 추가 시 저장만),
+//      빈 배열·빈 객체 백업 덮어쓰기, 노벨AI 가중치 그룹 안 단독 duplicate·clone·comparison·cropped 제거 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v45";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

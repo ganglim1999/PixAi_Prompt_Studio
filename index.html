@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v44 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v45 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -19,7 +19,7 @@
     일괄 행동 생성(세트 간 쿨타임·예상 종료), PixAI → 노벨AI 연동 흐름 안내
   [그대로 둔 것]
   · 6개 화면(home·studio·idea·gallery·censor·backup), 작품 서랍, Gemini 사진 추출·한글 변환,
-    7개 동작 탭 155개 동작·커스텀 동작/캐릭터, v18~v19 카메라 구도별 자동 정리, localStorage/IndexedDB 키
+    7개 동작 탭 159종 동작·커스텀 동작/캐릭터, v18~v19 카메라 구도별 자동 정리, localStorage/IndexedDB 키
   [v38]
   · 🖼️ 갤러리 사진 아래 이름(라벨) 표시 + 직접 입력·수정(카드 라벨 바·크게 보기),
     새로 넣은 사진은 파일명에서 확장자를 뗀 이름이 기본 라벨(예: 04_화남.png → 04_화남),
@@ -98,10 +98,6 @@
   · 🥰 다이슈키 홀드(daisuki_hold) 토글 추가 — EFFECT_OPTS에 🥰 다이슈키 홀드: leg lock, legs wrapped around waist,
     locked ankles, arms around neck, hug, clinging). SAFE_EFFECT_IDS 밖이라 세이프 모드에서는 자동 숨김,
     세이프 진입 시 선택 해제·해제 시 복원. PixAI·노벨AI 출력에 반영
-  · 💭 수정 컷인(fertilization_inset) 토글 추가 — EFFECT_OPTS에 💭 수정 컷인 (인셋): inset, cut-in, circular inset,
-    inset border, panel inset, fertilization, sperm, ovum, egg cell, uterus, internal cumshot, cross-section, multiple views.
-    negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay)는 PixAI negOut·노벨AI Undesired Content에 자동 병합.
-    SAFE_EFFECT_IDS 밖이라 세이프 모드에서는 자동 숨김, 세이프 진입 시 선택 해제·해제 시 복원
   · ♻️ 내장 동작 「기본값 복원」 버튼 — 수정 모드에서 내장 동작을 고르면 동작 수정 영역 헤더에 버튼 표시.
     누르면 pixai_action_edits[curAct.id] 기록을 지우고 BUILTIN_ACTION_DEFAULTS의 name·base·climax·scene으로 되돌린 뒤
     입력 칸·화면·프롬프트를 갱신. 기본값과 완전히 같은 값은 수정 기록을 남기지 않음
@@ -113,12 +109,56 @@
   · 🧹 ACTIONS.sex 27종 base·climax에서 cum in pussy 태그 제거 (base 1개 + climax 7개 = 8개).
     여자 절정(climax) 단계 formatActionByStage에서도 cum in pussy를 한 번 더 거름.
     남자 사정(male_cum)·뺀 후(after) 단계는 기존처럼 사정 태그 유지
+  [v45]
+  · 🎞️ 교배프레스(mating_press) 구도를 사용자 실험본으로 교체 — 뒤에서 본 남성의 넓은 등·엉덩이·다리와 머리 숨김
+    (from behind, rear view, low angle, between legs, ass focus, 1.3::male from behind, male's back in foreground, broad back,
+    male's ass, male's legs ::, obscured face, hidden face, head hidden behind body, soles), 우측 상단 사각 컷인
+    (1.3::inset ::, cut-in, upper right inset, rectangular inset, comic panel, inset border, closeup face inset), multiple views, tongue out.
+    동작 전용 neg에 duplicate body, extra torso 추가 (front view, facing viewer, solo, solo focus, single view 유지)
+  · 🧹 교배프레스 선택 시 네거티브의 단독 duplicate · clone · comparison · cropped를 자동으로 빼서 인셋 컷인이 지워지지 않게 함
+    (duplicate body·extra torso 등 복합 태그와 다른 동작에는 영향 없음. PixAI negOut·노벨AI Undesired Content 공통)
+  · ✋ 수정 모드에서 표정 · 동작 · 시간대 · 장소 칩을 꾹 눌러(0.35초) 끌면 순서를 바꿀 수 있음 —
+    터치·마우스 공용 pointer 이벤트, 짧은 탭 클릭·세로 스크롤은 그대로. 끌기 중 확대·점선 테두리와 놓을 자리 강조.
+    순서는 localStorage pixai_chip_order(그룹별 expr · action:<탭> · time · scene)에 저장되고 JSON 백업/복원에 포함.
+    세이프 모드에서 숨긴 칩은 자리를 유지하고, 수정 모드 OFF에서는 끌기가 시작되지 않음
+  · 🎞️ 교배프레스 + 애널 교배프레스(anal_mating_press) 공통 인셋 컷인 규칙 — 얼굴·앞머리·점·귀·눈썹·눈꺼풀 태그를 inset 뒤로 이동
+    (본체 얼굴 복제 방지), full body 자동 제거(오른쪽 설정집 소녀 방지), 네거티브에 standing, reference sheet, character sheet 추가
+    (front view, facing viewer, solo, solo focus, single view, duplicate body, extra torso 유지 + 단독 duplicate·clone·comparison·cropped 제스트립)
+  · 🫂 들박(suspended) — 측면 마주보기 구도 고정(suspended congress, standing sex, facing each other, from side, side view, full body, wide shot)
+    + 남자 앵커 1.2::faceless male, short black hair, broad shoulders, muscular male, tall male :: + couple, two people
+    + 긍정에서 solo·solo focus·on bed·bed·bedsheet·pillow·lying down·pov·looking down at viewer 자동 제거(bedroom, indoors 유지)
+    + 전용 네거티브(yuri, lesbian, girls kissing, multiple views, split frame, collage, comic, inset, panel, solo, solo focus, pov,
+    first person view, on bed, bedsheet, pillow, lying down)
+  · 👚 복장 상태에 가슴노출(top_exposed) · 하의탈의(bottom_exposed) 분리 버튼 추가 — 니트/스웨터는 clothes pulled down, open clothes 대신
+    sweater lift, shirt lift, clothes lift, bunched-up sweater, breasts out, bare breasts, nipples로 밑단 걷어 올리기
+    (neg: clothing cutout, breast cutout, keyhole, center opening, torn clothes, open sweater), 단추 있는 셔츠·코트만 open clothes 허용
+    (neg: open sweater). 하의탈의는 panties pulled down, pussy + no panties·bottomless·panties aside 충돌 제거, 팬티스타킹·타이즈엔
+    torn pantyhose, ripped pantyhose 네거티브. 둘 다(exposed)도 같은 규칙
+  · 🎛️ 연출 토글 직접 추가·수정·삭제 — 💧 체액 · 연출 토글에 「+ 추가」 칩(이름·긍정 태그·부정 태그), 수정 모드 ON에서 편집 칸·삭제.
+    localStorage pixai_custom_effects · pixai_effect_edits · pixai_deleted_items(effects), JSON 백업/복원 포함
+  · 💋 기본 연출 토글 「천박 키스」(sloppy_kiss) 추가 — 1.3::french kiss, deep kiss, tongue, saliva, saliva trail, drooling ::,
+    sloppy kiss, messy, excessive saliva, breathless, heavy blush, half-closed eyes, trembling, panting, clinging (세이프 모드에서는 숨김)
+  · ➕ 동작 추가 — 애널 정상위(anal_missionary) · 애널 입위(anal_standing_behind) · 입위(standing_behind) · 림잡+파이즈리(rimjob_paizuri).
+    입위 계열은 긍정에서 on bed·bed·pillow·bedsheet·lying down 자동 제거
+  · 🏷️ 최종 출력 칸(OUTPUT/NAI 영역) 바로 위 「현재 선택된 항목」 요약 칩 바 — 캐릭터 · 복장/복장 상태 · 표정 · 동작(단계 포함) ·
+    카메라/구도 · 시간대 · 장소 · 켜진 연출 토글(커스텀 포함)을 한눈에 표시. 아무것도 없으면 「선택된 항목이 없어요」 안내,
+    각 칩의 × 로 해당 항목을 해제/OFF하고 buildPrompt()로 프롬프트·요약 바를 바로 동기화
+  · 💭 수정 컷인(fertilization_inset) 토글 — EFFECT_OPTS에 💭 수정 컷인 (인셋): inset, cut-in, circular inset,
+    inset border, panel inset, fertilization, sperm, ovum, egg cell, uterus, internal cumshot, cross-section, multiple views.
+    negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay)는 PixAI negOut·노벨AI Undesired Content에 자동 병합.
+    SAFE_EFFECT_IDS 밖이라 세이프 모드에서는 자동 숨김, 세이프 진입 시 선택 해제·해제 시 복원
+  · 🛡️ 세이프 모드(19금 필터)에서 커스텀 연출 토글은 전부 숨김 · 선택 해제(state.effects에서 제외) · 최종 출력·요약 바에서도 제외.
+    세이프 모드 ON 중 새 커스텀 토글을 추가해도 저장만 되고 자동으로 켜지지 않으며, 세이프 모드를 끄면 다시 보이고 켤 수 있음
+  · 💾 빈 배열([]) · 빈 객체({}) 백업도 그대로 덮어쓰기 — pixai_custom_effects · pixai_effect_edits · pixai_chip_order 등
+    백업에 빈 값이 들어 있으면 skipped로 건너뛰지 않고 기기에서 비움(키 자체가 없을 때만 건너뜀)
+  · 🧹 교배프레스 네거티브 스트립 보강 — 1.2::duplicate, clone :: 같은 노벨AI 가중치 그룹 안쪽의 단독 duplicate · clone ·
+    comparison · cropped도 함께 제거(duplicate body · extra torso와 그룹의 다른 태그는 유지)
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v44</title>
+<title>PivelAi 조합기 v45</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -353,6 +393,51 @@
     font-weight: 700;
   }
   .chip.male.active::after { color: #fff; }
+  /* v45: 최종 출력 칸 위 현재 선택된 항목 요약 바 */
+  .sel-summary-card { padding: 10px 12px; }
+  .sel-summary-card .sec-head { margin-bottom: 7px; }
+  .sel-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .sel-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    background: var(--accent-soft);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 3px 4px 3px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .sel-chip[data-sum-cat="toggle"] {
+    background: var(--accent-2-soft);
+    border-color: var(--accent-2);
+  }
+  .sel-chip-x {
+    border: none;
+    background: var(--surface);
+    color: var(--muted);
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    font-weight: 800;
+    padding: 0;
+    cursor: pointer;
+    flex: 0 0 auto;
+    font-family: inherit;
+  }
+  .sel-chip-x:hover { background: var(--accent); color: #fff; }
+  .sel-summary-empty { font-size: 12px; color: var(--muted); }
   .seg {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -919,6 +1004,23 @@
   .lightbox-namebtn .lt-name-text { flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lightbox-namebtn.empty .lt-name-text { color:var(--muted); font-weight:500; }
   .lightbox-namebtn .lt-name-edit { flex:0 0 auto; font-size:9.5px; color:var(--muted); }
+  /* v45: 수정 모드 — 표정·동작·시간대·장소 칩 꾹 눌러 끌어서 순서 바꾸기 */
+  .chip.chip-dragging {
+    opacity: 0.6;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transform: scale(1.07);
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    touch-action: none;
+    position: relative;
+    z-index: 6;
+  }
+  .chip.chip-drop-before { box-shadow: -4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+  .chip.chip-drop-after { box-shadow: 4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
+  body.chip-drag-active { user-select: none; -webkit-user-select: none; }
 </style>
 <meta name="theme-color" content="#6d4aff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -933,7 +1035,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v44</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v45</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1144,6 +1246,8 @@
         <button data-val="underwear">속옷만 (브라·팬티)</button>
         <button data-val="wet_underwear">젖음 (속옷 있음)</button>
         <button data-val="wet_no_underwear" class="hot">젖음 (노브라·노팬티)</button>
+        <button data-val="top_exposed" class="hot">가슴노출</button>
+        <button data-val="bottom_exposed" class="hot">하의탈의</button>
         <button data-val="exposed" class="hot">가슴노출·하의탈의</button>
         <button data-val="nude" class="hot">알몸 (전라)</button>
       </div>
@@ -1337,6 +1441,33 @@
         <div class="chips" id="gazeChips"></div>
         <div style="font-size:12px; color:var(--muted); font-weight:600; margin:8px 0 6px;">💧 체액 · 연출 토글 (중복 선택)</div>
         <div class="chips" id="effectChips"></div>
+        <!-- v45: 커스텀 연출 토글 직접 추가 · 수정(수정 모드) -->
+        <div id="addEffectBox" class="inline-panel" style="display:none; margin-top:10px;">
+          <div class="inline-panel-head">
+            <span>➕ 새 연출 토글 추가</span>
+            <button type="button" class="mini-btn" id="cancelAddEffectBtn">닫기</button>
+          </div>
+          <div class="field"><label>토글 이름 (이모지 + 라벨)</label><input id="newEffectName" type="text" placeholder="예: 💋 천박 키스"></div>
+          <div class="field"><label>긍정 태그 (쉼표 구분)</label><textarea id="newEffectTags" rows="2" placeholder="예: sloppy kiss, messy, excessive saliva"></textarea></div>
+          <div class="field"><label>부정 태그 (선택 · 쉼표 구분)</label><textarea id="newEffectNeg" rows="2" placeholder="예: closed mouth"></textarea></div>
+          <div class="hint" id="addEffectHint">🛡️ 세이프 모드(19금 필터)가 켜져 있을 때는 새 연출 토글이 저장만 되고 자동으로 켜지지 않아요. 세이프 모드를 끄면 목록에 보이고 그때 켤 수 있어요.</div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="mini-btn primary" id="saveNewEffectBtn">추가 저장</button>
+          </div>
+        </div>
+        <div id="effectEditBox" class="inline-panel" style="display:none; margin-top:10px;">
+          <div class="inline-panel-head">
+            <span>✏️ 연출 토글 수정</span>
+            <button type="button" class="mini-btn danger" id="deleteEffectBtn" style="display:none;">삭제</button>
+          </div>
+          <div class="field"><label>토글 이름 (이모지 + 라벨)</label><input id="editEffectName" type="text"></div>
+          <div class="field"><label>긍정 태그 (쉼표 구분)</label><textarea id="editEffectTags" rows="2"></textarea></div>
+          <div class="field"><label>부정 태그 (선택 · 쉼표 구분)</label><textarea id="editEffectNeg" rows="2"></textarea></div>
+          <div class="hint" id="effectEditHint"></div>
+          <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+            <button type="button" class="mini-btn primary" id="saveEffectEditBtn">💾 저장</button>
+          </div>
+        </div>
         <!-- v40: 유륜 크기·색깔·함몰유두 (선택 UI는 세이프 모드에서도 항상 보이고, 최종 프롬프트 출력만 자동으로 거른다) -->
         <div style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
           <div style="font-size:12px; color:var(--muted); font-weight:600; margin-bottom:6px;">🩷 유륜 크기 <span style="font-weight:400;">(노출 컷에서만 최종 프롬프트에 출력)</span></div>
@@ -1497,6 +1628,14 @@
 
   <!-- 결과 미리보기 & 순서 확인 -->
   <div class="col sticky-col" id="outputCol" style="display:none;">
+    <!-- v45: 현재 선택된 항목 요약 바 (최종 출력 칸 바로 위) -->
+    <section class="card sel-summary-card" id="selSummaryCard">
+      <div class="sec-head">
+        <span class="sec-title"><span class="step-badge">선택</span> 현재 선택된 항목</span>
+      </div>
+      <div class="sel-summary-bar" id="selSummaryBar"></div>
+      <div class="sel-summary-empty" id="selSummaryEmpty" style="display:none;">선택된 항목이 없어요</div>
+    </section>
     <section class="card" id="pixaiLegacyOutputCard" style="display:none;">
       <div class="sec-head">
         <span class="sec-title"><span class="step-badge">OUTPUT</span> 자동 정렬 결과</span>
@@ -2325,8 +2464,8 @@ const ACTIONS = {
     { id: "doggystyle", name: "후배위", base: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, hands on waist, looking back, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, doggystyle, on all fours, from side, full body, arched back, ass, breasts hanging, hands on hips, looking back over shoulder, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, drooling, saliva, panting, trembling, cum overflow, cum string, heart" },
     { id: "cowgirl", name: "기승위", base: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, cowgirl position, girl on top, straddling, spread legs, knees apart, front view, from below, pov, looking down at viewer, hanging breasts, orgasm, ecstasy, arched back, head back, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, heart" },
     { id: "amazon", name: "아마존 자세", base: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, heavy blush, tongue out, drool, pussy juice, heart", climax: "sex, vaginal, penetration, penis, amazon position, girl on top, male legs up, straddling, leaning forward, arms out, hands on male's legs, pov, from below, looking down, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, overflowing, heart" },
-    { id: "mating_press", name: "교배프레스", neg: "front view, facing viewer, solo, solo focus, single view", base: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, ass focus, inset, cut-in, closeup face inset, split frame, multiple views, tongue out", climax: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, ass focus, inset, cut-in, closeup face inset, split frame, multiple views, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum overflow, cum string, heart" },
-    { id: "suspended", name: "들박 (마주보기)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pov, from below, looking down at viewer, front view, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
+    { id: "mating_press", name: "교배프레스", neg: "front view, facing viewer, solo, solo focus, single view, standing, reference sheet, character sheet, duplicate body, extra torso", base: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, low angle, between legs, ass focus, 1.3::male from behind, male's back in foreground, broad back, male's ass, male's legs ::, obscured face, hidden face, head hidden behind body, soles, 1.3::inset ::, cut-in, upper right inset, rectangular inset, comic panel, inset border, closeup face inset, multiple views, tongue out", climax: "sex, vaginal, penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, low angle, between legs, ass focus, 1.3::male from behind, male's back in foreground, broad back, male's ass, male's legs ::, obscured face, hidden face, head hidden behind body, soles, 1.3::inset ::, cut-in, upper right inset, rectangular inset, comic panel, inset border, closeup face inset, multiple views, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, drooling, saliva, panting, trembling, cum overflow, cum string, heart" },
+    { id: "suspended", name: "들박 (마주보기)", neg: "yuri, lesbian, girls kissing, multiple views, split frame, collage, comic, inset, panel, solo, solo focus, pov, first person view, on bed, bedsheet, pillow, lying down", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, from side, side view, full body, wide shot, 1.2::faceless male, short black hair, broad shoulders, muscular male, tall male ::, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, from side, side view, full body, wide shot, 1.2::faceless male, short black hair, broad shoulders, muscular male, tall male ::, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
     { id: "suspended_behind", name: "들박 (뒤에서)", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, sex from behind, both facing same direction, holding legs, lifted, legs spread, from behind, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
     { id: "spooning", name: "측위", base: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, panting, trembling, cum overflow, heart" },
     { id: "reverse_cowgirl", name: "역기승위", base: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
@@ -2334,7 +2473,9 @@ const ACTIONS = {
     { id: "creampie", name: "질내사정(하트단면)", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, internal cumshot, cum overflow, cum string, x-ray, cross-section, uterus, heart, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, panting, trembling" },
     { id: "pussy_grinding", name: "보지 문지르기", base: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, pussy juice, heavy blush, half-closed eyes, parted lips, panting", climax: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, pussy juice, cum on pussy, ejaculation, splashing, heart" },
     { id: "anal_doggystyle", name: "애널 후배위", base: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, heavy blush, parted lips", climax: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, cum in ass, cum overflow, heart" },
-    { id: "anal_mating_press", name: "애널 교배프레스", base: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, tongue out", climax: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, pov, top-down, male's back in foreground, male's legs, foreshortening, looking up, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, cum string, heart" },
+    { id: "anal_missionary", name: "애널 정상위", base: "sex, anal, anal penetration, penis, missionary, lying on back, legs up, spread legs, knees up, from front, looking at viewer, heavy blush, parted lips", climax: "sex, anal, anal penetration, penis, missionary, lying on back, legs up, spread legs, knees up, from front, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, heart" },
+    { id: "anal_standing_behind", name: "애널 입위", base: "sex, anal, anal penetration, penis, standing sex, sex from behind, bent over, from behind, from side, holding hips, ass, arched back, heavy blush, parted lips", climax: "sex, anal, anal penetration, penis, standing sex, sex from behind, bent over, from behind, from side, holding hips, ass, arched back, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, heart" },
+    { id: "anal_mating_press", name: "애널 교배프레스", neg: "front view, facing viewer, solo, solo focus, single view, standing, reference sheet, character sheet, duplicate body, extra torso", base: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, low angle, between legs, ass focus, 1.3::male from behind, male's back in foreground, broad back, male's ass, male's legs ::, obscured face, hidden face, head hidden behind body, soles, 1.3::inset ::, cut-in, upper right inset, rectangular inset, comic panel, inset border, closeup face inset, multiple views, tongue out", climax: "sex, anal, anal penetration, penis, mating press, legs up, folded, pressed down, deep penetration, from behind, rear view, low angle, between legs, ass focus, 1.3::male from behind, male's back in foreground, broad back, male's ass, male's legs ::, obscured face, hidden face, head hidden behind body, soles, 1.3::inset ::, cut-in, upper right inset, rectangular inset, comic panel, inset border, closeup face inset, multiple views, tongue out, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, drooling, saliva, panting, trembling, cum in ass, cum overflow, cum string, heart" },
     { id: "shower_doggystyle", name: "샤워 후배위", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, doggystyle, bent over, hand on wall, against wall, wet, wet hair, wet skin, water droplets, steam, ass, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
     { id: "shower_suspended", name: "샤워 들박", scene: "bathroom, shower room, tile wall, shower head, running water, steam, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, suspended congress, standing sex, facing each other, legs wrapped around waist, holding legs, lifted, arms around neck, pressed against wall, wet, wet hair, wet skin, water droplets, steam, from side, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
     { id: "bath_doggystyle", name: "욕조 후배위", scene: "bathroom, bathtub, bath, warm water, steam, tile wall, indoors", neg: "bed, bedroom, on bed, bedsheet", base: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, doggystyle, sex from behind, in bathtub, leaning on edge of bathtub, bent over, ass, wet, wet hair, wet skin, water droplets, steam, from behind, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
@@ -2342,6 +2483,7 @@ const ACTIONS = {
     { id: "lotus", name: "대면좌위", base: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, heavy blush, half-closed eyes, parted lips", climax: "sex, vaginal, penetration, penis, lotus position, sitting sex, facing each other, hugging, legs wrapped around waist, straddling, intimate, from side, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum overflow, cum string, heart" },
     { id: "prone_bone", name: "프론본", base: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back, heavy blush, half-closed eyes, parted lips", climax: "sex, vaginal, penetration, penis, prone bone, lying on stomach, on bed, sex from behind, male on top, pressed down, arched back, spread legs, from behind, top-down, looking back over shoulder, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum overflow, cum string, heart" },
     { id: "standing_wall", name: "벽 밀치기 입위", scene: "indoors, wall, standing", neg: "on bed", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, from behind, from side, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, against wall, hands on wall, bent over, ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, cum overflow, heart" },
+    { id: "standing_behind", name: "입위 (서서 뒤에서)", base: "sex, vaginal, penetration, penis, standing sex, sex from behind, bent over, from behind, from side, holding hips, ass, arched back, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, standing sex, sex from behind, bent over, from behind, from side, holding hips, ass, arched back, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum in pussy, cum overflow, heart" },
     { id: "mirror_doggystyle", name: "거울 앞 후배위", scene: "bedroom, mirror, full-length mirror, indoors", base: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, arched back, from behind, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, doggystyle, in front of mirror, mirror, reflection, looking at own reflection, on all fours, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, panting, trembling, cum overflow, heart" },
     { id: "bent_over_desk", name: "책상·테이블 위 엎드려 후배위", base: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, doggystyle, bent over, on desk, on table, leaning forward, from behind, ass, looking back, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
     { id: "standing_leg_up", name: "한쪽 다리 들고 서서 삽입", base: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, standing sex, one leg up, raised leg, leg held up, against wall, face-to-face, side view, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, female ejaculation, pussy juice, cum overflow, heart" },
@@ -2369,6 +2511,7 @@ const ACTIONS = {
     { id: "dildo_masturbation", name: "딜도 자위", solo: true, base: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, pussy juice, blush, parted lips, panting", climax: "female masturbation, dildo, sex toy, vaginal object insertion, holding dildo, spread legs, lying on back, on bed, between legs, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, drooling, panting, trembling, arched back, female ejaculation, pussy juice, squirting, splashing, overflowing, heart" },
     { id: "penis_over_eyes", name: "자지로 눈 가리기", base: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, parted lips", climax: "penis over eyes, penis on face, penis covering eyes, eyes covered, pov, close-up, heavy blush, open mouth, tongue out, drooling, ejaculation, cum on face, cum string, splashing, heart" },
     { id: "licking_testicles", name: "불알 핥기", base: "licking testicles, testicles, oral, tongue out, saliva, crouching, kneeling, pov, from above, looking up, heavy blush", climax: "licking testicles, testicles, oral, tongue out, drooling, saliva, saliva string, crouching, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, heart" },
+    { id: "rimjob_paizuri", name: "림잡 + 파이즈리", base: "anilingus, rimjob, paizuri, breasts, penis between breasts, licking anus, tongue, tongue out, from behind, ass focus, heavy blush, parted lips, looking back", climax: "anilingus, rimjob, paizuri, breasts, penis between breasts, licking anus, tongue, tongue out, drooling, saliva, from behind, ass focus, heavy blush, half-closed eyes, unfocused eyes, cum on breasts, cum on face, trembling, panting, heart" },
     { id: "paizuri_licking", name: "파이즈리 + 귀두 핥기", base: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, saliva, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush", climax: "paizuri, titfuck, breasts, licking penis, licking glans, tongue out, drooling, saliva, saliva string, penis between breasts, squeezing breasts, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on breasts, facial, heart" },
     { id: "handjob_licking", name: "핸드잡 + 귀두 핥기", base: "handjob, licking penis, licking glans, oral, tongue out, saliva, holding penis, gripping penis, kneeling, pov, from above, looking up, heavy blush", climax: "handjob, licking penis, licking glans, oral, tongue out, drooling, saliva, saliva string, holding penis, kneeling, pov, from above, looking up, heavy blush, cum, cum on face, cum on hands, facial, ejaculation, heart" },
     { id: "spread_pussy", name: "보지 벌리기 (M자)", solo: true, base: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, heavy blush, parted lips", climax: "spreading pussy, pussy, sitting, m-shaped legs, knees up, spread legs, between legs, hands on pussy, fingers, looking at viewer, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, open mouth, tongue out, panting, trembling, pussy juice, heart" },
@@ -2815,6 +2958,7 @@ const EFFECT_OPTS = [
   { id: "sweat", name: "💦 땀", tags: "sweat, sweaty, glistening skin" },
   { id: "full_body_sweat", name: "💦 전신 땀", tags: "very sweaty, drenched, glistening skin, wet skin, sweat trail, dripping, steam, steaming body" },
   { id: "blush", name: "😳 홍조", tags: "blush, heavy blush" },
+  { id: "sloppy_kiss", name: "💋 천박 키스", tags: "1.3::french kiss, deep kiss, tongue, saliva, saliva trail, drooling ::, sloppy kiss, messy, excessive saliva, breathless, heavy blush, half-closed eyes, trembling, panting, clinging" },
   { id: "seductive_smile", name: "😏 요염한 미소", tags: "seductive smile" },
   { id: "spanking", name: "🍑 스팽킹", tags: "spanking, handprint, red mark, red butt, impact lines, motion blur" },
   { id: "stomach_bulge", name: "🔸 배 볼록 (윤곽)", tags: "stomach bulge, penis-shaped bulge, belly bulge, deep penetration" },
@@ -2846,6 +2990,48 @@ const EFFECT_OPTS = [
   { id: "rope_bondage", name: "🪢 밧줄 묶기 (시바리)", tags: "shibari, kinbaku, rope, tied up, bondage, breast bondage, restrained" },
   { id: "no_two_tone", name: "🎨 머리색 투톤 방지", tags: "", negTags: "two-tone hair, multicolored hair, gradient hair, streaked hair, colored inner hair, colored hair tips, split-color hair" }
 ];
+
+// v45: 커스텀 연출 토글 — 사용자가 추가·수정·삭제한 토글을 EFFECT_OPTS 뒤에 합치고 수정값·삭제 기록을 반영한다
+const CUSTOM_EFFECT_KEY = "pixai_custom_effects";
+const EFFECT_EDITS_KEY = "pixai_effect_edits";
+function loadCustomEffects() {
+  try {
+    const customEffects = JSON.parse(localStorage.getItem(CUSTOM_EFFECT_KEY) || "[]");
+    if (Array.isArray(customEffects)) {
+      customEffects.forEach(item => {
+        if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim()) return;
+        if (EFFECT_OPTS.some(e => e.id === item.id)) return;
+        EFFECT_OPTS.push({
+          id: item.id,
+          name: String(item.name || item.id),
+          tags: String(item.tags || ""),
+          negTags: String(item.negTags || ""),
+          custom: true
+        });
+      });
+    }
+  } catch (e) {}
+  try {
+    const effectEdits = JSON.parse(localStorage.getItem(EFFECT_EDITS_KEY) || "{}");
+    EFFECT_OPTS.forEach(item => {
+      if (effectEdits[item.id]) Object.assign(item, effectEdits[item.id]);
+    });
+  } catch (e) {}
+  try {
+    const del = JSON.parse(localStorage.getItem("pixai_deleted_items") || "{}");
+    if (Array.isArray(del.effects)) {
+      const filtered = EFFECT_OPTS.filter(e => !del.effects.includes(e.id));
+      EFFECT_OPTS.length = 0;
+      filtered.forEach(e => EFFECT_OPTS.push(e));
+    }
+  } catch (e) {}
+  try {
+    if (Array.isArray(state.effects)) {
+      state.effects = state.effects.filter(id => EFFECT_OPTS.some(e => e.id === id));
+    }
+  } catch (e) {}
+}
+loadCustomEffects();
 
 const LIGHTINGS = [
   { id: "auto", name: "기본", tags: "" },
@@ -3360,6 +3546,236 @@ const SAFE_HIDDEN_OUTFITS = new Set(["bunny", "reverse_bunny", "office", "maid"]
 const SAFE_HIDDEN_ACTIONS = new Set(["show_bra", "show_panties", "condom_in_mouth", "showering", "bathing", "pillow_talk", "crawling_dog", "dog_ear_pose"]);
 const SAFE_HIDDEN_EXPRS = new Set(["seductive_oral", "ecstasy", "ahegao", "chin_up_tongue", "aroused", "enduring"]);
 const SAFE_EFFECT_IDS = new Set(["sweat", "blush", "phone", "recording", "double_v", "selfie", "mirror_selfie", "wedding_ring", "no_two_tone"]);
+// v45: 세이프 모드(19금 필터) 판정 — 내장 기본 토글 중 SAFE_EFFECT_IDS에 든 것만 보이고,
+//      사용자가 만든 커스텀 연출 토글(custom:true)은 세이프 모드에서 항상 숨김 · 선택 해제 · 출력/요약 바 제외
+function isEffectAllowedInSafeMode(itemOrId) {
+  const item = (typeof itemOrId === "string") ? EFFECT_OPTS.find(e => e.id === itemOrId) : itemOrId;
+  if (!item || item.custom) return false;
+  return SAFE_EFFECT_IDS.has(item.id);
+}
+
+/* ===== v45: 수정 모드 칩 꾹 눌러 끌어서 순서 바꾸기 (표정 · 동작 · 시간대 · 장소) ===== */
+const CHIP_ORDER_KEY = "pixai_chip_order";
+const CHIP_ORDER_GROUP_LABELS = { expr: "표정", time: "시간대", scene: "장소" };
+const CHIP_LONGPRESS_MS = 350;
+const CHIP_DRAG_MOVE_TOL = 8;
+let chipDrag = null;
+let chipSuppressClick = false;
+let chipDragSeq = 0;
+
+function chipOrderGroupLabel(group) {
+  if (CHIP_ORDER_GROUP_LABELS[group]) return CHIP_ORDER_GROUP_LABELS[group];
+  if (String(group || "").indexOf("action:") === 0) return "동작";
+  return "항목";
+}
+function chipOrderLoad() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CHIP_ORDER_KEY) || "{}");
+    return (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : {};
+  } catch (e) { return {}; }
+}
+function chipOrderCleanIds(list) {
+  const out = [];
+  const seen = {};
+  (Array.isArray(list) ? list : []).forEach(id => {
+    if (typeof id !== "string") return;
+    const v = id.trim();
+    if (!v || v === "__proto__" || v === "constructor" || v === "prototype" || seen[v]) return;
+    seen[v] = 1;
+    out.push(v);
+  });
+  return out;
+}
+function chipOrderGet(group) {
+  const map = chipOrderLoad();
+  return chipOrderCleanIds(map && map[group]);
+}
+function chipOrderSaveList(group, ids) {
+  const map = chipOrderLoad();
+  const clean = chipOrderCleanIds(ids);
+  if (clean.length) map[group] = clean; else delete map[group];
+  try { localStorage.setItem(CHIP_ORDER_KEY, JSON.stringify(map)); } catch (e) {}
+  return clean;
+}
+// 저장된 순서를 먼저(없어진 id는 건너뜀), 저장 목록에 없는 새 항목은 원래 순서대로 뒤에 붙인다
+function chipOrderApply(list, group) {
+  const arr = (Array.isArray(list) ? list : []).slice();
+  const saved = chipOrderGet(group);
+  if (!saved.length) return arr;
+  const getId = x => (x && typeof x === "object") ? x.id : x;
+  const byId = {};
+  arr.forEach(x => { const id = getId(x); if (id && !Object.prototype.hasOwnProperty.call(byId, id)) byId[id] = x; });
+  const used = {};
+  const out = [];
+  saved.forEach(id => {
+    if (Object.prototype.hasOwnProperty.call(byId, id) && !used[id]) { used[id] = 1; out.push(byId[id]); }
+  });
+  arr.forEach(x => {
+    const id = getId(x);
+    if (id && used[id]) return;
+    if (id) used[id] = 1;
+    out.push(x);
+  });
+  return out;
+}
+// 보이는 칩만 다시 늘어놓아도 세이프 모드에서 숨긴 칩의 자리는 그대로 유지한다
+function chipOrderMergeVisible(group, fullIds, visibleIds, newVisibleOrder) {
+  const full = chipOrderApply(fullIds, group);
+  const visSet = {};
+  visibleIds.forEach(id => { visSet[id] = 1; });
+  const slots = [];
+  full.forEach((id, i) => { if (visSet[id]) slots.push(i); });
+  const merged = full.slice();
+  slots.forEach((idx, k) => { if (newVisibleOrder[k] !== undefined) merged[idx] = newVisibleOrder[k]; });
+  return chipOrderSaveList(group, merged);
+}
+function chipOrderMove(group, fullIds, visibleIds, dragId, targetId, placeAfter) {
+  if (!dragId || targetId === dragId) return null;
+  const cur = visibleIds.slice();
+  const from = cur.indexOf(dragId);
+  if (from < 0) return null;
+  cur.splice(from, 1);
+  let to = (targetId === null || targetId === undefined) ? cur.length : cur.indexOf(targetId);
+  if (to < 0) to = cur.length;
+  if (placeAfter) to += 1;
+  if (to > cur.length) to = cur.length;
+  cur.splice(to, 0, dragId);
+  return { order: cur, saved: chipOrderMergeVisible(group, fullIds, visibleIds, cur) };
+}
+
+function chipDragChipOf(node, group) {
+  let el = node;
+  let depth = 0;
+  while (el && depth < 6) {
+    if (el.dataset && el.dataset.chipId !== undefined && el.dataset.chipGroup === group) return el;
+    el = el.parentNode || null;
+    depth++;
+  }
+  return null;
+}
+function chipDragVisibleIds(container, group) {
+  if (!container || !container.children) return [];
+  return Array.prototype.slice.call(container.children)
+    .filter(c => c && c.dataset && c.dataset.chipGroup === group && c.dataset.chipId)
+    .map(c => c.dataset.chipId);
+}
+function chipDragClearHighlights(container) {
+  if (!container || !container.children) return;
+  Array.prototype.slice.call(container.children).forEach(c => {
+    if (c && c.classList) { c.classList.remove("chip-drop-before"); c.classList.remove("chip-drop-after"); }
+  });
+}
+function chipDragCleanup() {
+  if (!chipDrag) return;
+  try { clearTimeout(chipDrag.timer); } catch (e) {}
+  if (chipDrag.active) {
+    if (chipDrag.el && chipDrag.el.classList) chipDrag.el.classList.remove("chip-dragging");
+    if (chipDrag.el && chipDrag.el.style) chipDrag.el.style.touchAction = "";
+    try { if (chipDrag.pointerId !== null && chipDrag.el && chipDrag.el.releasePointerCapture) chipDrag.el.releasePointerCapture(chipDrag.pointerId); } catch (e) {}
+    chipDragClearHighlights(chipDrag.container);
+    try { document.body.classList.remove("chip-drag-active"); } catch (e) {}
+  }
+  chipDrag = null;
+}
+function chipDragActivate() {
+  if (!chipDrag || chipDrag.active) return;
+  chipDrag.active = true;
+  const el = chipDrag.el;
+  if (el.classList) el.classList.add("chip-dragging");
+  if (el.style) el.style.touchAction = "none";
+  try { if (chipDrag.pointerId !== null && el.setPointerCapture) el.setPointerCapture(chipDrag.pointerId); } catch (e) {}
+  try { document.body.classList.add("chip-drag-active"); } catch (e) {}
+  if (typeof navigator !== "undefined" && navigator && typeof navigator.vibrate === "function") {
+    try { navigator.vibrate(15); } catch (e) {}
+  }
+}
+function chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn) {
+  if (!isEditMode) return; // v45: 수정 모드에서만 꾹 눌러 끌기
+  if (chipDrag) return;
+  if (ev && ev.pointerType === "mouse" && typeof ev.button === "number" && ev.button !== 0) return;
+  const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
+  const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
+  const token = ++chipDragSeq;
+  chipDrag = {
+    token: token, group: group, id: id, el: el, container: el.parentNode,
+    startX: x, startY: y, active: false, overId: null, overAfter: false, timer: null,
+    pointerId: (ev && ev.pointerId !== undefined) ? ev.pointerId : null,
+    fullIdsFn: fullIdsFn, rerenderFn: rerenderFn
+  };
+  const t = setTimeout(() => {
+    if (!chipDrag || chipDrag.token !== token || chipDrag.active) return;
+    chipDragActivate();
+  }, CHIP_LONGPRESS_MS);
+  if (chipDrag && chipDrag.token === token) chipDrag.timer = t;
+}
+function chipDragOnMove(ev) {
+  if (!chipDrag) return;
+  const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
+  const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
+  if (!chipDrag.active) {
+    const dx = x - chipDrag.startX, dy = y - chipDrag.startY;
+    if (Math.sqrt(dx * dx + dy * dy) > CHIP_DRAG_MOVE_TOL) chipDragCleanup(); // 손가락 스크롤 → 취소
+    return;
+  }
+  if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+  let target = null;
+  if (typeof document.elementFromPoint === "function") {
+    const under = document.elementFromPoint(x, y);
+    target = chipDragChipOf(under, chipDrag.group);
+    if (target && target.parentNode !== chipDrag.container) target = null;
+  }
+  if (!target) target = chipDragChipOf(ev && ev.target, chipDrag.group);
+  if (!target || target === chipDrag.el) { chipDrag.overId = null; chipDragClearHighlights(chipDrag.container); return; }
+  const r = (typeof target.getBoundingClientRect === "function") ? target.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const sameRow = (r.height > 0) && y >= r.top && y <= r.top + r.height;
+  const after = sameRow ? (x > cx) : (y > cy);
+  chipDrag.overId = target.dataset.chipId;
+  chipDrag.overAfter = after;
+  chipDragClearHighlights(chipDrag.container);
+  if (target.classList) target.classList.add(after ? "chip-drop-after" : "chip-drop-before");
+}
+function chipDragOnUp() {
+  if (!chipDrag) return null;
+  const d = chipDrag;
+  if (!d.active) { chipDragCleanup(); return null; } // 짧은 탭 → 그대로 클릭 선택
+  const visible = chipDragVisibleIds(d.container, d.group);
+  let saved = null;
+  if (d.overId && d.overId !== d.id && visible.indexOf(d.id) >= 0 && visible.indexOf(d.overId) >= 0) {
+    const fullIds = (typeof d.fullIdsFn === "function") ? d.fullIdsFn() : visible;
+    const res = chipOrderMove(d.group, fullIds, visible, d.id, d.overId, d.overAfter);
+    if (res) saved = res.saved;
+  }
+  chipDragCleanup();
+  // 끌기 직후 따라오는 클릭 선택을 한 번 막는다
+  chipSuppressClick = true;
+  try { setTimeout(() => { chipSuppressClick = false; }, 400); } catch (e) {}
+  if (saved) {
+    if (typeof d.rerenderFn === "function") { try { d.rerenderFn(); } catch (e) {} }
+    if (typeof buildPrompt === "function") { try { buildPrompt(); } catch (e) {} }
+  }
+  return saved;
+}
+function chipDragOnCancel() { chipDragCleanup(); }
+function chipConsumeClickSuppress() {
+  if (!chipSuppressClick) return false;
+  chipSuppressClick = false;
+  return true;
+}
+function chipDragBind(el, group, id, fullIdsFn, rerenderFn) {
+  el.dataset.chipGroup = group;
+  el.dataset.chipId = id;
+  if (!isEditMode) return; // 수정 모드 OFF: 일반 탭 선택만
+  el.title = chipOrderGroupLabel(group) + " 칩 — 꾹 눌러서 끌면 순서를 바꿀 수 있어요";
+  el.style.touchAction = "manipulation";
+  el.addEventListener("pointerdown", ev => chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn));
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("pointermove", chipDragOnMove, { passive: false });
+  document.addEventListener("pointerup", chipDragOnUp);
+  document.addEventListener("pointercancel", chipDragOnCancel);
+  document.addEventListener("contextmenu", ev => { if (chipDrag && chipDrag.active && ev && typeof ev.preventDefault === "function") ev.preventDefault(); });
+}
 
 function renderActionSection() {
   // 수정 중인 액션 입력값은 다시 그리기 전에 먼저 반영한다(탭·칩·단계 버튼을 눌러도 유실 없음)
@@ -3436,17 +3852,21 @@ function renderActionSection() {
   if (state.safeMode) {
     list = list.filter(item => !SAFE_HIDDEN_ACTIONS.has(item.id));
   }
+  list = chipOrderApply(list, "action:" + state.cat);
   const cur = list.find(x => x.id === state.actionId) || list[0] || getCurrentAction();
   state.actionId = cur.id;
 
   const chipsEl = document.getElementById("actionChips");
   chipsEl.innerHTML = "";
+  const actionOrderGroup = "action:" + state.cat;
+  const actionFullIds = () => ACTIONS[state.cat].map(x => x.id);
   list.forEach(item => {
     const b = document.createElement("button");
     const isActActive = state.multiAction ? state.actionIds.includes(item.id) : (state.actionId === item.id);
     b.className = "chip" + (state.cat === "sex" || state.cat === "genital" ? " hot" : "") + (item.male ? " male" : "") + (isActActive ? " active" : "");
     b.textContent = item.name;
     b.onclick = () => {
+      if (chipConsumeClickSuppress()) return;
       if (isEditMode) commitActionEditDraft();
       if (state.multiAction) {
         if (state.actionIds.includes(item.id)) {
@@ -3486,6 +3906,7 @@ function renderActionSection() {
       renderActionSection();
       buildPrompt();
     };
+    chipDragBind(b, actionOrderGroup, item.id, actionFullIds, renderActionSection);
     chipsEl.appendChild(b);
   });
   const addActBtn = document.createElement("button");
@@ -3557,16 +3978,19 @@ function renderActionSection() {
 function renderExprChips() {
   const el = document.getElementById("exprChips");
   el.innerHTML = "";
-  EXPRS.filter(e => !state.safeMode || !SAFE_HIDDEN_EXPRS.has(e.id)).forEach(e => {
+  const exprFullIds = () => EXPRS.map(x => x.id);
+  chipOrderApply(EXPRS.filter(e => !state.safeMode || !SAFE_HIDDEN_EXPRS.has(e.id)), "expr").forEach(e => {
     const b = document.createElement("button");
     b.className = "chip" + (state.exprId === e.id ? " active" : "");
     b.textContent = e.name;
     b.onclick = () => {
+      if (chipConsumeClickSuppress()) return;
       state.exprId = e.id;
       localStorage.setItem("pixai_exprId", e.id);
       renderExprChips();
       buildPrompt();
     };
+    chipDragBind(b, "expr", e.id, exprFullIds, renderExprChips);
     el.appendChild(b);
   });
   const addExprBtn = document.createElement("button");
@@ -3592,20 +4016,24 @@ function renderExprChips() {
   autoGrowAll();
 }
 
+let effectEditId = null; // v45: 수정 모드에서 편집 중인 연출 토글 id
 function renderCameraChips() {
   const lEl = document.getElementById("lightingChips");
   if (lEl) {
     lEl.innerHTML = "";
-    LIGHTINGS.forEach(item => {
+    const timeFullIds = () => LIGHTINGS.map(x => x.id);
+    chipOrderApply(LIGHTINGS, "time").forEach(item => {
       const b = document.createElement("button");
       b.className = "chip" + (state.lightingId === item.id ? " active" : "");
       b.textContent = item.name;
       b.onclick = () => {
+        if (chipConsumeClickSuppress()) return;
         state.lightingId = item.id;
         localStorage.setItem("pixai_lightingId", item.id);
         renderCameraChips();
         buildPrompt();
       };
+      chipDragBind(b, "time", item.id, timeFullIds, renderCameraChips);
       lEl.appendChild(b);
     });
   }
@@ -3676,11 +4104,23 @@ function renderCameraChips() {
   const eEl = document.getElementById("effectChips");
   if (eEl) {
     eEl.innerHTML = "";
-    EFFECT_OPTS.filter(item => !state.safeMode || SAFE_EFFECT_IDS.has(item.id)).forEach(item => {
+    // v45: 수정 모드에서 편집할 연출 토글 — 고른 토글이 없으면 커스텀 토글 → 켜져 있는 토글 순으로 고른다
+    if (effectEditId && !EFFECT_OPTS.some(x => x.id === effectEditId)) effectEditId = null;
+    if (!isEditMode) effectEditId = null;
+    if (isEditMode && !effectEditId) {
+      const visibleEffects = EFFECT_OPTS.filter(x => !state.safeMode || isEffectAllowedInSafeMode(x));
+      const firstCustom = visibleEffects.find(x => x.custom);
+      const firstOn = visibleEffects.find(x => state.effects.includes(x.id));
+      effectEditId = (firstCustom && firstCustom.id) || (firstOn && firstOn.id) || null;
+    }
+    EFFECT_OPTS.filter(item => !state.safeMode || isEffectAllowedInSafeMode(item)).forEach(item => {
       const active = state.effects.includes(item.id);
       const b = document.createElement("button");
-      b.className = "chip" + (active ? " active" : "");
+      b.className = "chip" + (active ? " active" : "") + (item.custom ? " custom-effect" : "") + (isEditMode && effectEditId === item.id ? " editing" : "");
       b.textContent = item.name;
+      b.dataset.chipId = item.id;
+      b.dataset.chipGroup = "effect";
+      if (isEditMode) b.title = "수정 모드: 누르면 ON/OFF와 함께 아래 편집 칸에 이 토글이 열려요";
       b.onclick = () => {
         if (state.effects.includes(item.id)) {
           state.effects = state.effects.filter(x => x !== item.id);
@@ -3688,13 +4128,73 @@ function renderCameraChips() {
           state.effects = [...state.effects, item.id];
         }
         localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+        if (isEditMode) effectEditId = item.id;
         renderCameraChips();
         buildPrompt();
       };
       eEl.appendChild(b);
     });
+    // v45: 연출 토글 직접 추가 (+ 추가 칩)
+    const addEffectBtn = document.createElement("button");
+    addEffectBtn.className = "chip add-chip";
+    addEffectBtn.textContent = "+ 추가";
+    addEffectBtn.onclick = () => {
+      const box = document.getElementById("addEffectBox");
+      if (!box) return;
+      box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
+      if (box.style.display === "block") autoGrowAll();
+    };
+    eEl.appendChild(addEffectBtn);
+    renderEffectEditBox();
   }
   renderAreolaControls();
+}
+
+// v45: 커스텀 연출 토글 편집 칸 — 수정 모드에서만 표시
+function renderEffectEditBox() {
+  const box = document.getElementById("effectEditBox");
+  if (!box) return;
+  const item = isEditMode ? EFFECT_OPTS.find(x => x.id === effectEditId) : null;
+  if (!item || (state.safeMode && !isEffectAllowedInSafeMode(item))) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  document.getElementById("editEffectName").value = item.name || "";
+  document.getElementById("editEffectTags").value = item.tags || "";
+  document.getElementById("editEffectNeg").value = item.negTags || "";
+  const delBtn = document.getElementById("deleteEffectBtn");
+  if (delBtn) delBtn.style.display = "inline-block";
+  const hint = document.getElementById("effectEditHint");
+  if (hint) hint.textContent = item.custom ? "커스텀 연출 토글 — 이름·태그를 고치고 💾 저장을 누르면 바로 반영돼요." : "기본 연출 토글 — 고친 값은 pixai_effect_edits에 저장돼요.";
+}
+
+// v45: 커스텀 연출 토글 — 직접 추가 · 수정 · 삭제 (localStorage 저장 + JSON 백업)
+function persistCustomEffects() {
+  try {
+    const list = EFFECT_OPTS.filter(x => x.custom).map(x => ({ id: x.id, name: x.name || "", tags: x.tags || "", negTags: x.negTags || "" }));
+    localStorage.setItem(CUSTOM_EFFECT_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+function persistEffectEdit(item) {
+  if (!item) return;
+  if (item.custom) { persistCustomEffects(); return; }
+  try {
+    const ee = JSON.parse(localStorage.getItem(EFFECT_EDITS_KEY) || "{}");
+    ee[item.id] = { name: item.name || "", tags: item.tags || "", negTags: item.negTags || "" };
+    localStorage.setItem(EFFECT_EDITS_KEY, JSON.stringify(ee));
+  } catch (e) {}
+}
+function createCustomEffect(info) {
+  const src = info || {};
+  const name = String(src.name || "").trim();
+  const tags = String(src.tags || "").trim();
+  const negTags = String(src.negTags || "").trim();
+  if (!name || (!tags && !negTags)) return null;
+  const item = { id: "custom_effect_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name: name, tags: tags, negTags: negTags, custom: true };
+  EFFECT_OPTS.push(item);
+  persistCustomEffects();
+  return item;
 }
 
 function renderOutfitChips() {
@@ -3750,7 +4250,7 @@ function renderBgChips() {
   if (curBg.black) lastSolidBgId = curBg.id;
 
   const solidBgs = BGS.filter(b => !!b.black);
-  const normalBgs = BGS.filter(b => !b.black);
+  const normalBgs = chipOrderApply(BGS.filter(b => !b.black), "scene");
 
   if (solidBgs.length) {
     const sb = document.createElement("button");
@@ -3798,17 +4298,20 @@ function renderBgChips() {
     }
   }
 
+  const sceneFullIds = () => BGS.map(x => x.id);
   normalBgs.forEach(bItem => {
     const b = document.createElement("button");
     b.className = "chip" + (state.bgId === bItem.id ? " active" : "");
     b.textContent = bItem.name;
     b.onclick = () => {
+      if (chipConsumeClickSuppress()) return;
       state.bgId = bItem.id;
       localStorage.setItem("pixai_bgId", bItem.id);
       solidBgOpen = false;
       renderBgChips();
       buildPrompt();
     };
+    chipDragBind(b, "scene", bItem.id, sceneFullIds, renderBgChips);
     el.appendChild(b);
   });
   const addBgBtn = document.createElement("button");
@@ -4204,7 +4707,7 @@ function isNsfwPromptState(o) {
    - 세이프 모드 OFF + 노출 단계      → 넣는다 (젖음·반탈의·알몸: wet_underwear / wet_no_underwear / exposed / nude).
    - 일반 착장이어도 가슴 노출·유두 관련 동작·효과 태그가 있으면 넣는다.
    PixAI(posOut)와 노벨AI(Base)가 같은 판정을 쓴다. */
-const AREOLA_EXPOSURE_MODES = new Set(["wet_underwear", "wet_no_underwear", "exposed", "nude"]);
+const AREOLA_EXPOSURE_MODES = new Set(["wet_underwear", "wet_no_underwear", "top_exposed", "exposed", "nude"]);
 // 단어 토큰만으로 잡는 유두·노출 키워드
 const AREOLA_DIRECT_WORDS = new Set(["nipple", "nipples", "areola", "areolae", "topless", "pasties", "underboob", "sideboob", "undressing"]);
 // 구절로 잡는 가슴 노출 키워드 — 'breasts pressed together'(옷 입은 몸 맞대기)처럼 노출 없는 구도는 뺀다
@@ -4559,6 +5062,315 @@ function shotFramingFor(shotId, outfitText, appearanceText, actionTag, effectPar
 const CENSOR_POS_TAGS = "censored, blank censor, white censor";
 const CENSOR_NEG_TAGS = "mosaic censoring, bar censor, black censor, uncensored";
 
+// v45: 교배프레스(mating_press) 인셋 컷인 보호 — 인셋을 누르는 단독 네거티브 4종만 빼고
+//      duplicate body · extra torso 같은 복합 태그와 다른 동작의 네거티브는 건드리지 않는다
+const MATING_PRESS_INSET_NEG_STRIP = ["duplicate", "clone", "comparison", "cropped"];
+function stripMatingPressInsetNeg(text) {
+  // v45+: 1.2::duplicate, clone :: 같은 가중치 그룹 안쪽의 단독 토큰도 함께 걸러낸다(그룹의 다른 태그는 유지)
+  return stripCoreTagsFromText(text, MATING_PRESS_INSET_NEG_STRIP);
+}
+function stripMatingPressInsetNegNai(text) {
+  // v45+: 노벨AI 가중치 그룹(1.2::duplicate, clone ::) 안쪽도 같은 규칙으로 제거
+  return stripCoreTagsFromText(text, MATING_PRESS_INSET_NEG_STRIP);
+}
+
+// v45: 교배프레스(mating_press) · 애널 교배프레스(anal_mating_press) = 같은 인셋 컷인 구도·조립 순서·충돌 제거 규칙
+const MATING_PRESS_INSET_ACTION_IDS = ["mating_press", "anal_mating_press"];
+function isMatingPressInsetId(id) { return MATING_PRESS_INSET_ACTION_IDS.indexOf(String(id || "")) >= 0; }
+// 교배프레스 계열에서 긍정으로 나가면 안 되는 태그 — full body가 있으면 오른쪽에 설정집 소녀가 튀어나온다
+const MATING_PRESS_POS_STRIP_CORES = ["full body"];
+// 얼굴·앞머리·점·귀·눈썹·눈꺼풀 태그 — inset 앞에 두면 본체 얼굴이 왼쪽으로 복제돼 나온다
+const MATING_PRESS_FACE_CORE_PATTERNS = [
+  /\beyes?\b/, /\b(eyelashes?|eyelids?|monolid|tareme|tsurime|sanpaku|eyeliner)\b/,
+  /\b(eyebrows?|brow)\b/, /\b(bangs?|fringe|ahoge|sidelocks?|forelock|hair between eyes)\b/,
+  /\bmole (?:under|below|above|near|beside|by|on) (?:the )?(?:right |left )?eye\b/, /\bmole (?:on|under) (?:her )?(?:face|cheek)\b/,
+  /\bears?\b/, /\b(hairclip|hair clip|hair ornament|hair band|hairband|headband)\b/
+];
+function isMatingPressFaceTag(rawTag) {
+  const core = tagCoreLoose(rawTag);
+  if (!core) return false;
+  return MATING_PRESS_FACE_CORE_PATTERNS.some(re => re.test(core));
+}
+function splitMatingPressFaceTags(text) {
+  const body = [], face = [];
+  String(text || "").split(",").forEach(raw => {
+    const t = raw.trim();
+    if (!t) return;
+    if (isMatingPressFaceTag(t)) face.push(t); else body.push(t);
+  });
+  return { body: body.join(", "), face: face.join(", ") };
+}
+// 가중치 그룹(1.3::a, b ::)은 껍데기를 유지한 채 안쪽 태그만 골라 지운다 — PixAI · 노벨AI 공용
+function stripCoreTagsFromText(text, cores) {
+  const set = new Set((cores || []).map(c => String(c).toLowerCase()));
+  if (!set.size) return String(text || "");
+  const stripLine = line => naiSplitTags(line).map(tok => {
+    const raw = String(tok || "").trim();
+    if (!raw) return "";
+    const m = raw.match(/^(-?[\d.]+)\s*::\s*([\s\S]*?)\s*::$/);
+    if (m) {
+      const inner = naiSplitTags(m[2]).filter(p => !set.has(naiCoreOf(p)));
+      return inner.length ? (m[1] + "::" + inner.join(", ") + " ::") : "";
+    }
+    return set.has(naiCoreOf(raw)) ? "" : raw;
+  }).filter(Boolean).join(", ");
+  return String(text || "").split("\n").map(stripLine).filter(l => l.trim()).join(",\n");
+}
+// v45: 들박(suspended) — 측면 마주보기 고정. 침대·1인칭·단독 태그가 긍정에 섞이지 않게 자동 제거(bedroom, indoors는 유지)
+const SUSPENDED_POS_STRIP_CORES = ["solo", "solo focus", "on bed", "bed", "bedsheet", "pillow", "lying down", "pov", "looking down at viewer"];
+// v45: 동작별로 긍정에서 자동 제거할 충돌 태그 모음(애널 입위는 서서 하는 자세라 침대·누움 태그를 뺀다)
+const ACTION_POS_STRIP_CORES = {
+  suspended: SUSPENDED_POS_STRIP_CORES,
+  standing_behind: ["on bed", "bed", "pillow", "bedsheet", "lying down"],
+  anal_standing_behind: ["on bed", "bed", "pillow", "bedsheet", "lying down"]
+};
+function actionPositiveStripCores(selectedActions) {
+  const out = [];
+  (selectedActions || []).forEach(a => {
+    const cores = (a && ACTION_POS_STRIP_CORES[a.id]) || [];
+    cores.forEach(c => { if (out.indexOf(c) < 0) out.push(c); });
+  });
+  return out;
+}
+
+// v45: 가슴노출 · 하의탈의 복장 상태 — clothes pulled down, open clothes는 단추 없는 니트/스웨터를
+//      가운데 뚫린 컷아웃(keyhole)으로 그려 버린다. 밑단에서 걷어 올리는 태그로 바꾸고,
+//      단추 있는 셔츠·코트일 때만 open clothes를 허용한다(스마트 분기).
+const EXPOSED_MODES = new Set(["exposed", "top_exposed", "bottom_exposed"]);
+const EXPOSED_TOP_LIFT_TAGS = "sweater lift, shirt lift, clothes lift, bunched-up sweater, breasts out, bare breasts, nipples";
+const EXPOSED_TOP_OPEN_TAGS = "open clothes, shirt lift, breasts out, bare breasts, nipples";
+const EXPOSED_TOP_NEG_CUTOUT = "clothing cutout, breast cutout, keyhole, center opening, torn clothes, open sweater";
+const EXPOSED_TOP_NEG_OPEN = "open sweater";
+const EXPOSED_BOTTOM_TAGS = "panties pulled down, pussy";
+const EXPOSED_BOTTOM_NEG = "torn pantyhose, ripped pantyhose";
+const EXPOSED_KNIT_RE = /\b(sweater|knit|hoodie|pullover|jumper|t-shirt|tee|turtleneck|sweatshirt|jersey|camisole|tank top|crop top|tube top|off-shoulder|strapless|spaghetti straps|slip|negligee|nightgown)\b/i;
+const EXPOSED_BUTTONED_RE = /\b(shirt|blouse|cardigan|coat|jacket|blazer|vest|suit|uniform|serafuku|dress|gown|robe|pajamas?|hanbok|parka|windbreaker|tuxedo|leotard|bodysuit|kimono|yukata)\b/i;
+const EXPOSED_RAW_CONFLICT_RE = /^(no panties|bottomless|panties aside|clothed sex)$/i;
+function exposedTopBranch(rawOutfit) {
+  const raw = String(rawOutfit || "");
+  if (EXPOSED_KNIT_RE.test(raw)) return "lift";
+  if (EXPOSED_BUTTONED_RE.test(raw)) return "open";
+  return "lift";
+}
+function exposedOutfitPlan(rawOutfit, mode) {
+  const topOn = mode === "exposed" || mode === "top_exposed";
+  const bottomOn = mode === "exposed" || mode === "bottom_exposed";
+  const raw = String(rawOutfit || "");
+  const cleanedRaw = raw.split(",").map(t => t.trim()).filter(t => t && !EXPOSED_RAW_CONFLICT_RE.test(t)).join(", ");
+  const tags = [];
+  const neg = [];
+  if (cleanedRaw) tags.push(cleanedRaw);
+  tags.push("clothed, partially undressed");
+  if (topOn) {
+    if (exposedTopBranch(raw) === "open") {
+      tags.push(EXPOSED_TOP_OPEN_TAGS);
+      neg.push(EXPOSED_TOP_NEG_OPEN);
+    } else {
+      tags.push(EXPOSED_TOP_LIFT_TAGS);
+      neg.push(EXPOSED_TOP_NEG_CUTOUT);
+    }
+  }
+  if (bottomOn) {
+    tags.push(EXPOSED_BOTTOM_TAGS);
+    // 팬티스타킹·타이즈 조합: 팬티만 내리고 스타킹은 그대로 — 찢김은 막는다
+    if (/\b(pantyhose|tights)\b/i.test(raw)) neg.push(EXPOSED_BOTTOM_NEG);
+  }
+  tags.push("disheveled clothes");
+  return { text: tags.filter(Boolean).join(", "), neg: neg };
+}
+function exposedOutfitText(rawOutfit, mode) { return exposedOutfitPlan(rawOutfit, mode).text; }
+
+/* ===== v45: 현재 선택된 항목 요약 바 (최종 출력 칸 바로 위) ===== */
+const SEL_SUMMARY_STAGE_LABELS = { before: "넣기 전", base: "", climax: "여자 절정", male_cum: "남자 사정", after: "뺀 후" };
+const SEL_SUMMARY_OUTFIT_MODE_LABELS = {
+  normal: "", underwear: "속옷만", wet_underwear: "젖음 (속옷 있음)", wet_no_underwear: "젖음 (노브라·노팬티)",
+  top_exposed: "가슴노출", bottom_exposed: "하의탈의", exposed: "가슴노출·하의탈의", nude: "알몸 (전라)"
+};
+
+function selSummaryCharName(id) {
+  if (typeof CHARS !== "undefined" && CHARS[id] && CHARS[id].name) return CHARS[id].name;
+  return String(id || "");
+}
+
+function selSummaryItems() {
+  const items = [];
+  const add = (key, cat, label, clearable) => {
+    if (!label) return;
+    items.push({ key: key, cat: cat, label: label, clearable: clearable !== false });
+  };
+  // 캐릭터 (1명만 있으면 해제 버튼 없음)
+  const charIds = Array.isArray(state.charIds) ? state.charIds.filter(id => !!id) : [];
+  charIds.forEach(id => {
+    const nm = selSummaryCharName(id);
+    if (nm) add("char:" + id, "char", "캐릭터: " + nm, charIds.length > 1);
+  });
+  // 복장
+  const outfit = OUTFITS.find(o => o.id === state.outfitId);
+  if (outfit && outfit.id !== "default" && outfit.name) add("outfit", "outfit", "복장: " + outfit.name);
+  // 복장 상태
+  const modeLabel = SEL_SUMMARY_OUTFIT_MODE_LABELS[state.outfitMode] || "";
+  if (modeLabel) add("outfitMode", "outfitMode", "복장 상태: " + modeLabel);
+  // 표정 (auto = 동작 기본은 생략)
+  if (state.exprId && state.exprId !== "auto") {
+    const ex = EXPRS.find(e => e.id === state.exprId);
+    if (ex && ex.name) add("expr", "expr", "표정: " + ex.name);
+  }
+  // 동작 (단계 포함)
+  const selectedActions = state.multiAction
+    ? (Array.isArray(state.actionIds) ? state.actionIds.map(id => findActionById(id)).filter(Boolean) : [])
+    : [findActionById(state.actionId)].filter(Boolean);
+  const stageLabel = SEL_SUMMARY_STAGE_LABELS[state.intensity] || "";
+  const anyClimax = selectedActions.some(a => a && typeof a.climax === "string" && a.climax.trim());
+  selectedActions.forEach(a => {
+    if (!a || !a.name) return;
+    const label = "동작: " + a.name + (anyClimax && stageLabel ? " (" + stageLabel + ")" : "");
+    add("action:" + a.id, "action", label);
+  });
+  // 카메라 / 구도 / 시선
+  if (state.shotSize && state.shotSize !== "auto") {
+    const sh = SHOT_SIZES.find(x => x.id === state.shotSize);
+    if (sh && sh.name) add("shotSize", "camera", "구도: " + sh.name);
+  }
+  if (state.cameraAngle && state.cameraAngle !== "auto") {
+    const ca = CAMERA_ANGLES.find(x => x.id === state.cameraAngle);
+    if (ca && ca.name) add("cameraAngle", "camera", "카메라: " + ca.name);
+  }
+  if (state.gazeId && state.gazeId !== "auto") {
+    const gz = GAZES.find(x => x.id === state.gazeId);
+    if (gz && gz.name) add("gaze", "camera", "시선: " + gz.name);
+  }
+  if (state.pov) add("pov", "camera", "카메라: 1인칭 시점 (pov)");
+  // 시간대 / 계절
+  if (state.lightingId && state.lightingId !== "auto") {
+    const lt = LIGHTINGS.find(x => x.id === state.lightingId);
+    if (lt && lt.name) add("lighting", "time", "시간대: " + lt.name);
+  }
+  if (state.seasonId && state.seasonId !== "auto") {
+    const se = SEASONS.find(x => x.id === state.seasonId);
+    if (se && se.name) add("season", "time", "계절: " + se.name);
+  }
+  // 장소 (검은 기본 배경은 기본값이라 생략)
+  if (state.bgId && state.bgId !== "black") {
+    const bg = BGS.find(b => b.id === state.bgId);
+    if (bg && bg.name) add("bg", "scene", "장소: " + bg.name);
+  }
+  // 켜진 연출 토글 (커스텀 포함 · 세이프 모드에서는 SAFE_EFFECT_IDS 내장 토글만)
+  (Array.isArray(state.effects) ? state.effects : []).forEach(id => {
+    const ef = EFFECT_OPTS.find(e => e.id === id);
+    if (ef && ef.name && (!state.safeMode || isEffectAllowedInSafeMode(ef))) add("effect:" + id, "toggle", "토글: " + ef.name);
+  });
+  return items;
+}
+
+function selSummaryClear(key) {
+  const k = String(key || "");
+  const refresh = () => { try { buildPrompt(); } catch (e) {} };
+  if (k.indexOf("char:") === 0) {
+    const id = k.slice(5);
+    if (Array.isArray(state.charIds) && state.charIds.length > 1 && state.charIds.includes(id) && typeof toggleCharSelection === "function") {
+      toggleCharSelection(id);
+    }
+    return;
+  }
+  if (k.indexOf("action:") === 0) {
+    const id = k.slice(7);
+    if (state.multiAction && Array.isArray(state.actionIds) && state.actionIds.length > 1 && state.actionIds.includes(id)) {
+      state.actionIds = state.actionIds.filter(x => x !== id);
+      state.actionId = state.actionIds[state.actionIds.length - 1];
+      localStorage.setItem("pixai_actionId", state.actionId);
+      localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+    } else {
+      // 단일 동작 해제 → 기본 스탠딩으로 복귀
+      state.cat = "pose";
+      state.actionId = "standing";
+      state.actionIds = ["standing"];
+      state.intensity = "base";
+      localStorage.setItem("pixai_cat", state.cat);
+      localStorage.setItem("pixai_actionId", state.actionId);
+      localStorage.setItem("pixai_actionIds", JSON.stringify(state.actionIds));
+      localStorage.setItem("pixai_intensity", state.intensity);
+    }
+    if (typeof renderActionSection === "function") renderActionSection();
+    refresh();
+    return;
+  }
+  if (k.indexOf("effect:") === 0) {
+    const id = k.slice(7);
+    state.effects = (state.effects || []).filter(x => x !== id);
+    localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+    if (typeof renderCameraChips === "function") renderCameraChips();
+    refresh();
+    return;
+  }
+  if (k === "outfit") {
+    state.outfitId = "default";
+    localStorage.setItem("pixai_outfitId", state.outfitId);
+    if (typeof renderOutfitChips === "function") renderOutfitChips();
+    refresh(); return;
+  }
+  if (k === "outfitMode") {
+    state.outfitMode = "normal";
+    localStorage.setItem("pixai_outfitMode", state.outfitMode);
+    if (typeof renderOutfitSeg === "function") renderOutfitSeg();
+    refresh(); return;
+  }
+  if (k === "expr") {
+    state.exprId = "auto";
+    localStorage.setItem("pixai_exprId", state.exprId);
+    if (typeof renderExprChips === "function") renderExprChips();
+    refresh(); return;
+  }
+  if (k === "shotSize") { state.shotSize = "auto"; localStorage.setItem("pixai_shotSize", "auto"); if (typeof renderCameraChips === "function") renderCameraChips(); refresh(); return; }
+  if (k === "cameraAngle") { state.cameraAngle = "auto"; localStorage.setItem("pixai_cameraAngle", "auto"); if (typeof renderCameraChips === "function") renderCameraChips(); refresh(); return; }
+  if (k === "gaze") { state.gazeId = "auto"; localStorage.setItem("pixai_gazeId", "auto"); if (typeof renderCameraChips === "function") renderCameraChips(); refresh(); return; }
+  if (k === "lighting") { state.lightingId = "auto"; localStorage.setItem("pixai_lightingId", "auto"); if (typeof renderCameraChips === "function") renderCameraChips(); refresh(); return; }
+  if (k === "season") { state.seasonId = "auto"; localStorage.setItem("pixai_seasonId", "auto"); if (typeof renderCameraChips === "function") renderCameraChips(); refresh(); return; }
+  if (k === "bg") { state.bgId = "black"; localStorage.setItem("pixai_bgId", "black"); if (typeof renderBgChips === "function") renderBgChips(); refresh(); return; }
+  if (k === "pov") {
+    state.pov = false;
+    localStorage.setItem("pixai_pov", "0");
+    const povEl = document.getElementById("optPov");
+    if (povEl) povEl.checked = false;
+    refresh(); return;
+  }
+}
+
+function renderSelectionSummary() {
+  const bar = document.getElementById("selSummaryBar");
+  const emptyEl = document.getElementById("selSummaryEmpty");
+  if (!bar) return;
+  const items = selSummaryItems();
+  while (bar.children && bar.children.length) bar.removeChild(bar.children[0]);
+  if (!items.length) {
+    bar.style.display = "none";
+    if (emptyEl) { emptyEl.style.display = ""; emptyEl.textContent = "선택된 항목이 없어요"; }
+    return;
+  }
+  bar.style.display = "flex";
+  if (emptyEl) emptyEl.style.display = "none";
+  items.forEach(it => {
+    const chip = document.createElement("span");
+    chip.className = "sel-chip";
+    chip.dataset.sumKey = it.key;
+    chip.dataset.sumCat = it.cat;
+    chip.textContent = it.label;
+    if (it.clearable) {
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "sel-chip-x";
+      x.textContent = "×";
+      x.dataset.sumClear = it.key;
+      x.setAttribute("aria-label", it.label + " 해제");
+      x.onclick = function (ev) {
+        if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+        selSummaryClear(it.key);
+      };
+      chip.appendChild(x);
+    }
+    bar.appendChild(chip);
+  });
+}
+
 function buildPrompt() {
   const curAction = getCurrentAction();
   const selectedActions = state.multiAction
@@ -4577,7 +5389,11 @@ function buildPrompt() {
   const isMmf = isTsCat ? (state.threesomeMode === "mmf" || selectedActions.some(a => !!a.mmf)) : selectedActions.some(a => !!a.mmf);
   const hasMale = isMmf ? true : (isDomCat ? (domMale || subMale) : (isTsCat ? true : (isYuriCat ? false : !isSolo)));
 
-  const personTag = personTagFor({ cat: state.cat, charCount: state.charIds.length, isMmf: isMmf, domYuri: domYuri, isSolo: isSolo });
+  let personTag = personTagFor({ cat: state.cat, charCount: state.charIds.length, isMmf: isMmf, domYuri: domYuri, isSolo: isSolo });
+  // v45: 들박(suspended)은 남녀 커플 구도 고정 — couple, two people을 중복 없이 주입한다
+  if (selectedActions.some(a => a.id === "suspended")) {
+    personTag = [personTag, "couple, two people"].filter(Boolean).join(", ");
+  }
   document.getElementById("personBadge").textContent = personTag;
   // v44: 1boy, 1girl 커플(2인) 구도 판정 — 솔로·쓰리썸·그룹·MMF·FFM·백합은 제외
   const isCouplePerson = isCouplePersonContext({ personTag: personTag, cat: state.cat, isMmf: isMmf, isDomCat: isDomCat, domYuri: domYuri });
@@ -4669,9 +5485,12 @@ function buildPrompt() {
   } else if (state.outfitMode === "wet_no_underwear") {
     outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
     negExtra.push("bra, panties, underwear");
-  } else if (state.outfitMode === "exposed") {
-    // 'no panties'(팬티 없음)와 'panties pulled down'(팬티 내림)이 동시에 나오면 모순이다 → 팬티를 내린 상태로 통일
-    outfitPart = (outfitRaw ? outfitRaw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes";
+  } else if (EXPOSED_MODES.has(state.outfitMode)) {
+    // v45: 가슴노출 · 하의탈의 · 둘 다 — 니트/스웨터가 가운데 뚫린 컷아웃(keyhole)으로 그려지지 않게 밑단 걷어 올리기로 바꾸고,
+    //      단추 있는 셔츠·코트일 때만 open clothes를 허용한다(스마트 분기). no panties 같은 충돌 태그는 자동 제거
+    const exposedPlan = exposedOutfitPlan(outfitRaw, state.outfitMode);
+    outfitPart = exposedPlan.text;
+    exposedPlan.neg.forEach(n => negExtra.push(n));
   } else {
     outfitPart = "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, glossy skin";
     negExtra.push("clothes, dressed, dress, coat, fur coat, corset, underwear, panties, bra");
@@ -4836,7 +5655,7 @@ function buildPrompt() {
     ]);
     actionTag = actionTag.split(",").map(t => t.trim()).filter(t => t && !HAND_CONFLICT.has(t)).join(", ");
   }
-  const activeEffects = EFFECT_OPTS.filter(item => state.effects.includes(item.id));
+  const activeEffects = EFFECT_OPTS.filter(item => state.effects.includes(item.id) && (!state.safeMode || isEffectAllowedInSafeMode(item)));
   let effectPart = activeEffects.map(item => item.tags).filter(Boolean).join(", ");
   activeEffects.forEach(item => { if (item.negTags) negExtra.push(item.negTags); });
 
@@ -4862,6 +5681,16 @@ function buildPrompt() {
     }
   }
   updateAreolaGateHint(areolaAllowed);
+
+  // v45: 교배프레스 · 애널 교배프레스 — 얼굴·앞머리·점·귀·눈썹·눈꺼풀 태그는 인셋 뒤로 보내 본체 얼굴 복제를 막는다
+  const matingPressInset = selectedActions.some(a => isMatingPressInsetId(a.id));
+  if (matingPressInset && appearance) {
+    const mpFaceSplit = splitMatingPressFaceTags(appearance);
+    appearance = mpFaceSplit.body;
+    if (mpFaceSplit.face) exprTags = [mpFaceSplit.face, exprTags].filter(Boolean).join(", ");
+  }
+  // v45: 동작별 충돌 태그 자동 제거(들박 · 애널 입위 등)
+  const posStripCores = actionPositiveStripCores(selectedActions);
 
   // 중요도 순서대로 조립:
   // 0) 자동 시청등급(v37) -> 1) 트리거 -> 2) 인원·성별 -> 3) 캐릭터 외모·복장 -> 4) 동작·체위 -> 5) 카메라 구도/앵글 -> 6) 표정 · 체액/효과 -> 7) 배경 -> 8) 선화·채색·디테일
@@ -4909,7 +5738,10 @@ function buildPrompt() {
     return out.join(", ");
   }
 
-  const outText = dedupeTagList(parts);
+  let outText = dedupeTagList(parts);
+  // v45: 교배프레스(애널 포함)는 full body를 빼고, 들박·애널 입위는 침대·1인칭 등 충돌 태그를 긍정에서 뺀다
+  if (matingPressInset) outText = stripCoreTagsFromText(outText, MATING_PRESS_POS_STRIP_CORES);
+  if (posStripCores.length) outText = stripCoreTagsFromText(outText, posStripCores);
   // v43: 자동 검열 넣기 — 켜져 있으면 긍정에 censored, blank censor, white censor를 붙인다(기본 OFF)
   const withCensor = state.censored ? dedupeTagList([outText, CENSOR_POS_TAGS]) : outText;
   document.getElementById("posOut").value = state.safeMode ? stripSafeModeLeaks(withCensor) : withCensor;
@@ -4923,8 +5755,10 @@ function buildPrompt() {
   const charNegText = selectedCharNegText();
   if (charNegText) negExtra.push(charNegText);
   const negText = dedupeTagList([BASE_NEG, ...negExtra]);
+  // v45: 교배프레스·애널 교배프레스 선택 시 단독 duplicate · clone · comparison · cropped를 빼서 인셋 컷인이 지워지지 않게 한다
+  const negScoped = matingPressInset ? stripMatingPressInsetNeg(negText) : negText;
   // v43: 자동 검열 ON이면 검열 충돌 태그를 먼저 뺀 뒤 네거티브 전용 태그를 더한다
-  const censorNegText = state.censored ? dedupeTagList([stripCensorConflict(negText), CENSOR_NEG_TAGS]) : negText;
+  const censorNegText = state.censored ? dedupeTagList([stripCensorConflict(negScoped), CENSOR_NEG_TAGS]) : negScoped;
   document.getElementById("negOut").value = censorNegText;
 
   // v20: 같은 조립 재료를 노벨AI 출력(Base/캐릭터별/네거티브)에서도 쓴다
@@ -4941,11 +5775,14 @@ function buildPrompt() {
       camera: cameraPart,
       bg: bg,
       negExtra: negExtra,
+      insetStrip: matingPressInset,
+      posStripCores: posStripCores,
       shotId: shotObj.id,
       stripSolo: isCouplePerson
     });
     renderNovelAiOutput();
   } catch (e) {}
+  try { renderSelectionSummary(); } catch (e) {}
   autoGrowAll();
 }
 
@@ -5088,6 +5925,7 @@ document.getElementById("editModeBtn").onclick = () => {
   renderActionSection();
   renderExprChips();
   renderBgChips();
+  renderCameraChips();
   buildPrompt();
 };
 
@@ -5378,6 +6216,65 @@ document.getElementById("deleteOutfitBtn").onclick = () => {
   buildPrompt();
 };
 
+// v45: 커스텀 연출 토글 추가 · 수정 · 삭제 핸들러
+document.getElementById("cancelAddEffectBtn").onclick = () => {
+  document.getElementById("addEffectBox").style.display = "none";
+};
+document.getElementById("saveNewEffectBtn").onclick = () => {
+  const item = createCustomEffect({
+    name: document.getElementById("newEffectName").value,
+    tags: document.getElementById("newEffectTags").value,
+    negTags: document.getElementById("newEffectNeg").value
+  });
+  if (!item) return;
+  // v45: 세이프 모드 ON에서는 저장만 하고 자동으로 켜지 않는다(세이프 모드를 끄면 목록에 다시 보이고 그때 켤 수 있음)
+  if (!state.safeMode && !state.effects.includes(item.id)) {
+    state.effects = [...state.effects, item.id];
+    localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+  }
+  effectEditId = item.id;
+  document.getElementById("newEffectName").value = "";
+  document.getElementById("newEffectTags").value = "";
+  document.getElementById("newEffectNeg").value = "";
+  document.getElementById("addEffectBox").style.display = "none";
+  renderCameraChips();
+  buildPrompt();
+};
+document.getElementById("saveEffectEditBtn").onclick = () => {
+  const item = EFFECT_OPTS.find(x => x.id === effectEditId);
+  if (!item) return;
+  const nm = document.getElementById("editEffectName").value.trim();
+  const tg = document.getElementById("editEffectTags").value.trim();
+  const ng = document.getElementById("editEffectNeg").value.trim();
+  if (nm) item.name = nm;
+  item.tags = tg;
+  item.negTags = ng;
+  persistEffectEdit(item);
+  renderCameraChips();
+  buildPrompt();
+};
+document.getElementById("deleteEffectBtn").onclick = () => {
+  const item = EFFECT_OPTS.find(x => x.id === effectEditId);
+  if (!item) return;
+  const idx = EFFECT_OPTS.findIndex(x => x.id === item.id);
+  if (idx >= 0) EFFECT_OPTS.splice(idx, 1);
+  if (item.custom) {
+    persistCustomEffects();
+  } else {
+    markItemDeleted("effects", item.id);
+    try {
+      const ee = JSON.parse(localStorage.getItem(EFFECT_EDITS_KEY) || "{}");
+      delete ee[item.id];
+      localStorage.setItem(EFFECT_EDITS_KEY, JSON.stringify(ee));
+    } catch (e) {}
+  }
+  state.effects = state.effects.filter(x => x !== item.id);
+  localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
+  effectEditId = null;
+  renderCameraChips();
+  buildPrompt();
+};
+
 document.getElementById("charAppearance").oninput = () => { if (isEditMode) buildPrompt(); };
 document.getElementById("charOutfit").oninput = () => { if (isEditMode) buildPrompt(); };
 
@@ -5558,7 +6455,8 @@ function applySafeModeUI() {
     localStorage.setItem("pixai_exprId", "auto");
   }
   if (on) {
-    state.effects = state.effects.filter(x => SAFE_EFFECT_IDS.has(x));
+    // v45: 커스텀 연출 토글(custom:true)은 세이프 모드에서 전부 선택 해제(state.effects 제외)
+    state.effects = state.effects.filter(x => isEffectAllowedInSafeMode(x));
     localStorage.setItem("pixai_effects", JSON.stringify(state.effects));
   }
   if (window.__cstReady && typeof cstOnSafeModeChange === "function") cstOnSafeModeChange();
@@ -7118,8 +8016,8 @@ function naiResolveCharOutfit(baseOutfit) {
   if (state.outfitMode === "wet_no_underwear") {
     return (raw ? raw + ", " : "") + "wet, wet clothes, wet skin, wet hair, see-through, translucent, clinging clothes, no bra, no panties, nipples visible through clothes, water droplets";
   }
-  if (state.outfitMode === "exposed") {
-    return (raw ? raw + ", " : "") + "clothed, partially undressed, clothes pulled down, open clothes, breasts out, bare breasts, nipples, panties pulled down, pussy, disheveled clothes";
+  if (EXPOSED_MODES.has(state.outfitMode)) {
+    return exposedOutfitText(raw, state.outfitMode);
   }
   if (state.outfitMode === "nude") {
     return "nude, completely nude, naked, no clothes, bare breasts, nipples, pussy, glossy skin";
@@ -7127,13 +8025,15 @@ function naiResolveCharOutfit(baseOutfit) {
   return raw;
 }
 
-function naiCharacterList(shotId, actionTag, effectPart, stripSolo) {
+function naiCharacterList(shotId, actionTag, effectPart, stripSolo, insetSplit) {
   const mk = (id) => {
     const d = getSavedCharData(id) || {};
     const resolvedOutfit = naiResolveCharOutfit(d.outfit || "");
     let charAppearance = filterAppearanceByShot(String(d.appearance || ""), shotId, []);
     // v44: 1boy, 1girl 커플 구도면 노벨AI 캐릭터 외모에서도 solo / solo focus를 덜어낸다
     if (stripSolo) charAppearance = stripSoloFromAppearance(charAppearance);
+    // v45: 교배프레스 계열은 얼굴·앞머리·점·귀 태그를 인셋 뒤로 옮긴다(여기서는 몸 쪽 외모만 남김)
+    if (insetSplit) charAppearance = splitMatingPressFaceTags(charAppearance).body;
     return {
       id: id,
       name: (CHARS[id] && CHARS[id].name) || id,
@@ -7174,7 +8074,9 @@ function naiSnapshot(o) {
     camera: o.camera || "",
     bg: o.bg || "",
     negExtra: Array.isArray(o.negExtra) ? o.negExtra.slice() : [],
-    chars: naiCharacterList(shotId, o.action || "", o.effect || "", !!o.stripSolo)
+    insetStrip: !!o.insetStrip,
+    posStripCores: Array.isArray(o.posStripCores) ? o.posStripCores.slice() : [],
+    chars: naiCharacterList(shotId, o.action || "", o.effect || "", !!o.stripSolo, !!o.insetStrip)
   };
 }
 
@@ -7308,6 +8210,9 @@ function buildNovelAiPrompts() {
       const action = idx === 0 ? naiConvertText(naiDropCores(S.action || "", dropCore)) : "";
       const expr = idx === 0 ? naiConvertText(S.expr || "") : "";
       const pose = idx === 0 ? core.map(t => "2::" + t + " ::").join(", ") : naiSubPose(idx, c);
+      const actBlock = [action, pose].filter(Boolean).join(", ");
+      // v45: 교배프레스 계열은 인셋(action) 뒤에 얼굴·표정(expr)을 둔다
+      const exprAfterAction = !!(S.insetStrip && idx === 0);
       charParts.push({
         label: "Character " + (idx + 1) + (c.name ? " · " + c.name : ""),
         text: naiJoinSections([
@@ -7315,13 +8220,17 @@ function buildNovelAiPrompts() {
           naiConvertText(c.outfit || ""),
           idx === 0 ? naiConvertText(S.areola || "") : "",
           idx === 0 ? workPart : "",
-          expr,
-          [action, pose].filter(Boolean).join(", ")
+          exprAfterAction ? "" : expr,
+          actBlock,
+          exprAfterAction ? expr : ""
         ])
       });
     });
   } else {
     const c = chars[0] || null;
+    const exprSingle = naiConvertText(S.expr || "");
+    const actionSingle = naiConvertText(S.action || "");
+    // v45: 교배프레스 계열은 인셋(action) 뒤에 얼굴·표정(expr)을 둔다(인셋 앞에 두면 본체 얼굴이 복제된다)
     base = naiJoinSections([
       qualityFirst ? quality : "",
       stylePart,
@@ -7330,8 +8239,8 @@ function buildNovelAiPrompts() {
       naiConvertText(S.outfit !== undefined ? S.outfit : (c ? (c.outfit || "") : "")),
       naiConvertText(S.areola || ""),
       workPart,
-      naiConvertText(S.expr || ""),
-      naiConvertText(S.action || ""),
+      S.insetStrip ? actionSingle : exprSingle,
+      S.insetStrip ? exprSingle : actionSingle,
       camera,
       effect,
       bg,
@@ -7369,6 +8278,16 @@ function buildNovelAiPrompts() {
   // v42: Base·캐릭터 칸 전체에서 같은 태그가 두 번 나오지 않게 정리 (1girl, solo · gentle smile · looking at viewer 등)
   base = naiDedupeText(base);
   charParts.forEach(cp => { cp.text = naiDedupeText(cp.text); });
+  // v45: 교배프레스(애널 포함) full body 제거 · 들박/입위 계열은 침대·1인칭 등 충돌 태그 제거 (Base·캐릭터 공통)
+  if (S.insetStrip) {
+    base = stripCoreTagsFromText(base, MATING_PRESS_POS_STRIP_CORES);
+    charParts.forEach(cp => { cp.text = stripCoreTagsFromText(cp.text, MATING_PRESS_POS_STRIP_CORES); });
+  }
+  const naiPosStrip = Array.isArray(S.posStripCores) ? S.posStripCores : [];
+  if (naiPosStrip.length) {
+    base = stripCoreTagsFromText(base, naiPosStrip);
+    charParts.forEach(cp => { cp.text = stripCoreTagsFromText(cp.text, naiPosStrip); });
+  }
 
   return { base: base, chars: charParts, negative: buildNovelAiNegative(), multi: multi };
 }
@@ -7383,6 +8302,7 @@ function buildNovelAiNegative() {
   // v43: 자동 검열 ON이면 검열 충돌 태그를 먼저 빼고, 새 네거티브 검열 태그를 더한다(이 태그는 다시 지우지 않음)
   if (state.censored) text = [naiRemoveCensorConflict(text), CENSOR_NEG_TAGS].filter(Boolean).join(", ");
   if (!state.safeMode) text = naiStripNsfw(text);
+  if (S.insetStrip) text = stripMatingPressInsetNegNai(text);
   return naiResolveVars(text);
 }
 
@@ -8878,7 +9798,7 @@ function showBackupStatus(msg, isErr) {
 // 🛡️ 백업 불러오기 검증: 알 수 없는 키·잘못된 타입이 앱 상태를 망가뜨리지 않게 막는다
 const BACKUP_ENUM_KEYS = {
   pixai_cat: ["pose", "sex", "genital", "touch", "dominant", "yuri", "threesome"],
-  pixai_outfitMode: ["normal", "underwear", "wet_underwear", "wet_no_underwear", "exposed", "nude"],
+  pixai_outfitMode: ["normal", "underwear", "wet_underwear", "wet_no_underwear", "top_exposed", "bottom_exposed", "exposed", "nude"],
   pixai_intensity: ["base", "before", "climax", "male_cum", "after"],
   pixai_maleType: ["normal", "alpha", "beta", "fat"],
   // v40: 유륜 크기·색깔 (기본 ""은 저장하지 않으므로 빈 값은 목록에 없다)
@@ -8905,7 +9825,7 @@ const BACKUP_LIST_KEYS = new Set(["pixai_charIds", "pixai_actionIds", "pixai_eff
 const BACKUP_ARRAY_KEYS = new Set(["pixai_custom_exprs", "pixai_custom_bgs", "pixai_custom_outfits", "pixai_custom_works"]);
 const BACKUP_BANNED_IDS = new Set(["__proto__", "constructor", "prototype"]);
 // pixai_deleted_items에 담기는 삭제 기록 종류(작품·캐릭터·동작·표정·배경·의상)
-const BACKUP_DELETED_KINDS = ["works", "chars", "actions", "exprs", "bgs", "outfits"];
+const BACKUP_DELETED_KINDS = ["works", "chars", "actions", "exprs", "bgs", "outfits", "effects"];
 
 function backupIsPlainObject(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
 function backupParseMaybe(v) {
@@ -8951,12 +9871,14 @@ function sanitizeBackupStorage(storageObj) {
       if (Array.isArray(arr)) {
         const clean = arr.filter(x => typeof x === "string" && x.trim()).map(x => x.trim());
         if (clean.length) value = JSON.stringify(clean);
+        else if (arr.length === 0) value = "[]"; // v45: 백업에 빈 배열이 명시돼 있으면 기존 값을 비운다
       }
     } else if (BACKUP_ARRAY_KEYS.has(k)) {
       const arr = backupParseMaybe(raw);
       if (Array.isArray(arr)) {
         const clean = arr.filter(item => backupIsPlainObject(item) && typeof item.id === "string" && item.id.trim());
         if (clean.length) value = JSON.stringify(clean);
+        else if (arr.length === 0) value = "[]"; // v45: 빈 배열이면 기존 값을 비운다
       }
     } else if (k === "pixai_action_edits" || k === "pixai_expr_edits" || k === "pixai_bg_edits" || k === "pixai_outfit_edits") {
       const obj = backupParseMaybe(raw);
@@ -8969,6 +9891,7 @@ function sanitizeBackupStorage(storageObj) {
           if (item) clean[id] = item;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_custom_actions") {
       const obj = backupParseMaybe(raw);
@@ -8985,6 +9908,7 @@ function sanitizeBackupStorage(storageObj) {
           if (items.length) clean[cat] = items;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_custom_chars") {
       const obj = backupParseMaybe(raw);
@@ -8996,6 +9920,7 @@ function sanitizeBackupStorage(storageObj) {
           if (item) clean[id] = item;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_cst") {
       const obj = backupParseMaybe(raw);
@@ -9023,6 +9948,7 @@ function sanitizeBackupStorage(storageObj) {
           if (Object.keys(sel).length) clean.sel = sel;
         }
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_preSafe") {
       const obj = backupParseMaybe(raw);
@@ -9033,6 +9959,7 @@ function sanitizeBackupStorage(storageObj) {
         const clean = {};
         Object.keys(obj).forEach(cat => { if (BACKUP_ENUM_KEYS.pixai_cat.includes(cat) && typeof obj[cat] === "string") clean[cat] = obj[cat]; });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_deleted_items") {
       // 삭제한 기본 항목 기록 — 복원해도 지웠던 작품·캐릭터·동작 등이 되살아나지 않게 유지한다
@@ -9046,10 +9973,12 @@ function sanitizeBackupStorage(storageObj) {
           if (kept.length) clean[kind] = kept;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_char_thumbs") {
       // 캐릭터별 대표 사진 ID 맵({charId: photoId}) — 사진 자체는 IndexedDB에 있고 여기엔 ID만 둔다
-      const map = backupStrMap(backupParseMaybe(raw));
+      const parsedThumbs = backupParseMaybe(raw);
+      const map = backupStrMap(parsedThumbs);
       if (map) {
         const clean = {};
         Object.keys(map).forEach(cid => {
@@ -9057,6 +9986,8 @@ function sanitizeBackupStorage(storageObj) {
           if (pid) clean[cid] = pid;
         });
         if (Object.keys(clean).length) value = JSON.stringify(clean);
+      } else if (backupIsPlainObject(parsedThumbs) && Object.keys(parsedThumbs).length === 0) {
+        value = "{}"; // v45: 빈 객체면 기존 값을 비운다
       }
     } else if (k === "pixai_nai_vars") {
       // v20: 변수/랜덤 변수 정의([{cat, key, values[], random}])
@@ -9073,6 +10004,51 @@ function sanitizeBackupStorage(storageObj) {
           clean.push({ cat: cat, key: key, values: values.slice(0, 10), random: !!v.random });
         });
         if (clean.length) value = JSON.stringify(clean);
+        else if (arr.length === 0) value = "[]"; // v45: 빈 배열이면 기존 값을 비운다
+      }
+    } else if (k === "pixai_custom_effects") {
+      // v45: 커스텀 연출 토글([{id, name, tags, negTags}])
+      const arr = backupParseMaybe(raw);
+      if (Array.isArray(arr)) {
+        const clean = [];
+        arr.forEach(item => {
+          if (!backupIsPlainObject(item) || typeof item.id !== "string" || !item.id.trim() || BACKUP_BANNED_IDS.has(item.id)) return;
+          const o = { id: item.id.trim(), name: (typeof item.name === "string" && item.name.trim()) ? item.name.trim() : item.id.trim(), tags: typeof item.tags === "string" ? item.tags : "", negTags: typeof item.negTags === "string" ? item.negTags : "" };
+          clean.push(o);
+        });
+        if (clean.length) value = JSON.stringify(clean);
+        else if (arr.length === 0) value = "[]"; // v45: 빈 배열이 명시돼 있으면 기존 커스텀 토글을 비운다
+      }
+    } else if (k === "pixai_effect_edits") {
+      // v45: 기본 연출 토글 수정값({id: {name, tags, negTags}})
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        Object.keys(obj).forEach(id => {
+          if (BACKUP_BANNED_IDS.has(id)) return;
+          const item = backupStrFields(obj[id], ["name", "tags", "negTags"]);
+          if (item) clean[id] = item;
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 수정값을 비운다
+      }
+    } else if (k === "pixai_chip_order") {
+      // v45: 수정 모드에서 꾹 눌러 바꾼 칩 순서(그룹별 id 배열 맵: expr · action:<탭> · time · scene)
+      const obj = backupParseMaybe(raw);
+      if (backupIsPlainObject(obj)) {
+        const clean = {};
+        Object.keys(obj).forEach(g => {
+          const key = String(g || "").trim();
+          if (!key || key.length > 60 || BACKUP_BANNED_IDS.has(key)) return;
+          const list = backupStrList(obj[g]);
+          if (!list) return;
+          const seenIds = {};
+          const kept = [];
+          list.forEach(id => { if (BACKUP_BANNED_IDS.has(id) || seenIds[id]) return; seenIds[id] = 1; kept.push(id); });
+          if (kept.length) clean[key] = kept.slice(0, 500);
+        });
+        if (Object.keys(clean).length) value = JSON.stringify(clean);
+        else if (Object.keys(obj).length === 0) value = "{}"; // v45: 빈 객체면 기존 칩 순서를 비운다
       }
     } else if (/^pixai_char_edited_[A-Za-z0-9_\-]+$/.test(k)) {
       if (raw === "1" || raw === "0" || raw === 1 || raw === 0 || raw === true || raw === false) value = (raw === "1" || raw === 1 || raw === true) ? "1" : "0";
