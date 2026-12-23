@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v45 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v46 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -143,22 +143,42 @@
   · 🏷️ 최종 출력 칸(OUTPUT/NAI 영역) 바로 위 「현재 선택된 항목」 요약 칩 바 — 캐릭터 · 복장/복장 상태 · 표정 · 동작(단계 포함) ·
     카메라/구도 · 시간대 · 장소 · 켜진 연출 토글(커스텀 포함)을 한눈에 표시. 아무것도 없으면 「선택된 항목이 없어요」 안내,
     각 칩의 × 로 해당 항목을 해제/OFF하고 buildPrompt()로 프롬프트·요약 바를 바로 동기화
-  · 💭 수정 컷인(fertilization_inset) 토글 — EFFECT_OPTS에 💭 수정 컷인 (인셋): inset, cut-in, circular inset,
-    inset border, panel inset, fertilization, sperm, ovum, egg cell, uterus, internal cumshot, cross-section, multiple views.
-    negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay)는 PixAI negOut·노벨AI Undesired Content에 자동 병합.
-    SAFE_EFFECT_IDS 밖이라 세이프 모드에서는 자동 숨김, 세이프 진입 시 선택 해제·해제 시 복원
   · 🛡️ 세이프 모드(19금 필터)에서 커스텀 연출 토글은 전부 숨김 · 선택 해제(state.effects에서 제외) · 최종 출력·요약 바에서도 제외.
     세이프 모드 ON 중 새 커스텀 토글을 추가해도 저장만 되고 자동으로 켜지지 않으며, 세이프 모드를 끄면 다시 보이고 켤 수 있음
   · 💾 빈 배열([]) · 빈 객체({}) 백업도 그대로 덮어쓰기 — pixai_custom_effects · pixai_effect_edits · pixai_chip_order 등
     백업에 빈 값이 들어 있으면 skipped로 건너뛰지 않고 기기에서 비움(키 자체가 없을 때만 건너뜀)
   · 🧹 교배프레스 네거티브 스트립 보강 — 1.2::duplicate, clone :: 같은 노벨AI 가중치 그룹 안쪽의 단독 duplicate · clone ·
     comparison · cropped도 함께 제거(duplicate body · extra torso와 그룹의 다른 태그는 유지)
+  [v46]
+  · 🩹 질내사정(creampie) 동작 정비 — 이름 「질내사정(수정컷인)」. 자궁 단면·투시(x-ray, cross-section, uterus)를 긍정에서 모두 빼고
+    동그란 말풍선 인셋(1.2::inset, cut-in, circular inset, thought bubble, round bubble, inset border ::) + 정자·난자 수정 그림
+    (fertilization, sperm, ovum, egg cell, internal cumshot, multiple views) + creampie, cum overflow, cum string, heart로 교체.
+    동작 전용 neg(x-ray, cross-section, uterus, transparent body, belly cutout, anatomy diagram, overlay)를 PixAI negOut·노벨AI Undesired Content에 자동 반영
+  · 💭 수정 컷인(fertilization_inset) 토글 개선 — EFFECT_OPTS의 같은 토글 하나로 통합. 긍정은
+    1.2::inset, cut-in, circular inset, speech bubble, thought bubble, round bubble, inset border, panel inset ::,
+    fertilization, sperm, ovum, egg cell, internal cumshot, multiple views (cross-section·uterus 없음 — 원치 않는 투시 스티커 방지).
+    negTags(x-ray, cross-section, uterus, transparent body, belly cutout, glowing uterus, anatomy diagram, overlay, tattoo, belly tattoo, heart tattoo)를
+    PixAI negOut·노벨AI Undesired Content에 자동 병합. SAFE_EFFECT_IDS 밖이라 세이프 모드에서는 자동 숨김, 세이프 진입 시 선택 해제·해제 시 복원
+    ※ 배 위에 하트를 문신처럼 그리는 별도 토글(creampie_heart·heart mark on belly 등)은 넣지 않음 — 사용자가 원한 것은 말풍선 인셋 안의 정자·난자 그림
+  · ✋ 폰 실기기에서 수정 모드 칩 꾹 눌러 순서 바꾸기 안 되던 버그 수정 — 원인은 ① 칩의 touch-action: manipulation 이라 손을 움직이는 순간
+    브라우저가 스크롤 제스처를 가져가 pointercancel 로 끌기를 취소하던 것, ② 8px 허용 오차가 손가락 떨림에 바로 취소되던 것,
+    ③ 길게 누를 때 텍스트 선택·길게 누르기 메뉴(user-select·touch-callout 미차단), ④ 끌고 있는 칩이 손가락 아래 그대로 있어
+    elementFromPoint 가 자기 자신을 돌려줘 대상 칩을 못 찾던 것. 수정 모드의 칩에 touch-action: none + user-select/touch-callout 차단,
+    허용 오차 16px, 끌기 시작하면 칩이 손가락을 따라오는 고스트(position: fixed · pointer-events: none · z-index 9999)와 원래 자리를 지키는
+    자리표시(.chip-drag-placeholder)를 남겨 나머지 칩이 밀리지 않음. 대상 칩은 elementsFromPoint 로 탐지(자기 자신 제외), 칩 위를 쓸면 끌기 대신
+    페이지를 직접 스크롤(window.scrollBy), 놓기 전에 pointercancel 이 와도 칩·스타일·자리표시가 남지 않게 정리. 순서는 localStorage pixai_chip_order(expr · action:<탭> · time · scene)에 그대로 저장
+  · 🎬 기본 장소 2종 추가 — 🎬 영화관(movie_theater): movie theater, cinema, indoors, dark, very dark, dim lighting, movie theater seating,
+    rows of red velvet seats, aisle lights, cup holder, soft screen glow (스크린 자체는 안 보이게, neg: daylight, sunlight, bright lighting, window, sky, outdoors),
+    🎡 놀이동산(amusement_park): amusement park, outdoors, theme park, ferris wheel, roller coaster, carousel, colorful lights, balloons,
+    festival banners, paved walkway, crowd in background. 영화관 배경은 계절·시간대의 햇살·하늘 태그(daylight·sunlight·blue sky·sunset 등)를 자동으로 빼 충돌 방지
+  · 🧦 스타킹 + 하의탈의 보강 — 복장 상태가 하의탈의(bottom_exposed) 또는 가슴노출·하의탈의(exposed)이고 의상에 pantyhose·tights 가 있으면
+    pantyhose pulled down 태그를 자동 추가(이미 있으면 중복 없음, torn/ripped pantyhose 네거티브 유지, PixAI·노벨AI·기본 이미지 공통)
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v45</title>
+<title>PivelAi 조합기 v46</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -1004,19 +1024,38 @@
   .lightbox-namebtn .lt-name-text { flex:1 1 auto; min-width:0; font-size:11.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .lightbox-namebtn.empty .lt-name-text { color:var(--muted); font-weight:500; }
   .lightbox-namebtn .lt-name-edit { flex:0 0 auto; font-size:9.5px; color:var(--muted); }
-  /* v45: 수정 모드 — 표정·동작·시간대·장소 칩 꾹 눌러 끌어서 순서 바꾸기 */
-  .chip.chip-dragging {
-    opacity: 0.6;
+  /* v46: 수정 모드 칩 — 폰에서 꾹 눌러 끌 때 브라우저 스크롤·텍스트 선택·길게 누르기 메뉴가 터치를 가로채지 않게 */
+  .chip.chip-drag-arm {
+    touch-action: none;
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
-    transform: scale(1.07);
+    -webkit-user-drag: none;
+  }
+  /* v46: 끌고 있는 칩은 손가락을 따라오는 고스트(position: fixed) — 아래 깔린 대상 칩은 elementsFromPoint로 찾는다 */
+  .chip.chip-dragging {
+    position: fixed;
+    margin: 0;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.86;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transform: scale(1.06);
     outline: 2px dashed var(--accent);
     outline-offset: 2px;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.40);
     touch-action: none;
-    position: relative;
-    z-index: 6;
+  }
+  /* v46: 끌고 있는 칩이 빠진 자리 — 나머지 칩이 밀리지 않게 같은 크기의 자리표시를 남긴다 */
+  .chip-drag-placeholder {
+    flex: 0 0 auto;
+    border: 1px dashed var(--accent);
+    border-radius: 10px;
+    background: var(--accent-soft);
+    opacity: 0.55;
+    pointer-events: none;
   }
   .chip.chip-drop-before { box-shadow: -4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
   .chip.chip-drop-after { box-shadow: 4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
@@ -1035,7 +1074,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v45</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v46</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -2470,7 +2509,7 @@ const ACTIONS = {
     { id: "spooning", name: "측위", base: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, spooning, sex from side, lying on side, from behind, embracing, from side, one leg lifted, holding thigh, propped up on elbow, looking back, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, panting, trembling, cum overflow, heart" },
     { id: "reverse_cowgirl", name: "역기승위", base: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, heavy blush, parted lips", climax: "sex, vaginal, penetration, penis, reverse cowgirl position, girl on top, straddling, back turned, head turned, looking back over shoulder, looking at viewer, from behind, top-down, ass, hands on ass, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, cum overflow, pussy juice, heart" },
     { id: "full_nelson", name: "풀넬슨", base: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body", climax: "sex, vaginal, penetration, penis, full nelson, arms up, legs spread, lifted, from front, full body, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, panting, trembling, female ejaculation, pussy juice, squirting, splashing, overflowing" },
-    { id: "creampie", name: "질내사정(하트단면)", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, internal cumshot, cum overflow, cum string, x-ray, cross-section, uterus, heart, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, panting, trembling" },
+    { id: "creampie", name: "질내사정(수정컷인)", neg: "x-ray, cross-section, uterus, transparent body, belly cutout, anatomy diagram, overlay", base: "sex, vaginal, penetration, penis, missionary, lying on back, on bed, creampie, cum overflow, cum string, heart, 1.2::inset, cut-in, circular inset, thought bubble, round bubble, inset border ::, fertilization, sperm, ovum, egg cell, internal cumshot, multiple views, pov, from above, top-down, spread legs, knees up, orgasm, ecstasy, half-closed eyes, unfocused eyes, heavy blush, tongue out, panting, trembling" },
     { id: "pussy_grinding", name: "보지 문지르기", base: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, pussy juice, heavy blush, half-closed eyes, parted lips, panting", climax: "grinding, penis on pussy, rubbing penis on pussy, lying on back, on bed, spread legs, pov, from above, top-down, orgasm, ecstasy, eyes rolled up, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, pussy juice, cum on pussy, ejaculation, splashing, heart" },
     { id: "anal_doggystyle", name: "애널 후배위", base: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, heavy blush, parted lips", climax: "sex, anal, anal penetration, penis, doggystyle, sex from behind, on all fours, ass, from behind, from side, holding hips, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, arched back, panting, trembling, cum in ass, cum overflow, heart" },
     { id: "anal_missionary", name: "애널 정상위", base: "sex, anal, anal penetration, penis, missionary, lying on back, legs up, spread legs, knees up, from front, looking at viewer, heavy blush, parted lips", climax: "sex, anal, anal penetration, penis, missionary, lying on back, legs up, spread legs, knees up, from front, orgasm, ecstasy, eyes rolled up, half-closed eyes, unfocused eyes, heavy blush, tongue out, drooling, saliva, panting, trembling, cum in ass, cum overflow, heart" },
@@ -2715,8 +2754,17 @@ const BGS = [
   { id: "teachers_office", name: "🗂️ 교무실", tags: "teacher's lounge, office, office desk, stack of papers, computer monitor, office chair, bookshelf, window, indoors", neg: "outdoors, bedroom, on bed, classroom, chalkboard" },
   { id: "classroom_podium", name: "🧑‍🏫 교탁 앞 (칠판)", tags: "classroom, podium, lectern, teacher's desk, green chalkboard, blackboard, chalk, eraser, writing on chalkboard, front of classroom, window, sunlight, indoors", neg: "outdoors, bedroom, on bed" },
   { id: "roadside", name: "🛣️ 길가 · 도로변", tags: "roadside, street, pavement, crosswalk, guardrail, streetlight, city street, trees, outdoors", neg: "indoors, bedroom, on bed" },
-  { id: "hotel_room", name: "🏨 호텔 방", tags: "hotel room, luxury bedroom, king bed, dim lighting, warm lighting, large window, city view, indoors", neg: "outdoors, classroom, school" }
+  { id: "hotel_room", name: "🏨 호텔 방", tags: "hotel room, luxury bedroom, king bed, dim lighting, warm lighting, large window, city view, indoors", neg: "outdoors, classroom, school" },
+  { id: "movie_theater", name: "🎬 영화관", tags: "movie theater, cinema, indoors, dark, very dark, dim lighting, movie theater seating, rows of red velvet seats, aisle lights, cup holder, soft screen glow", neg: "daylight, sunlight, bright lighting, window, sky, outdoors" },
+  { id: "amusement_park", name: "🎡 놀이동산", tags: "amusement park, outdoors, theme park, ferris wheel, roller coaster, carousel, colorful lights, balloons, festival banners, paved walkway, crowd in background", neg: "indoors, bedroom, on bed" }
 ];
+
+// v46: 실내 암실 배경(영화관) — 시간대·계절이 붙이는 햇살·하늘 태그가 충돌하므로 자동으로 거른다
+const BG_DARK_INDOOR_IDS = new Set(["movie_theater"]);
+const BG_SUN_TAG_RE = /^(daylight|sunlight|bright lighting|natural light|soft sunlight|warm sunlight|bright sunlight|sunset|golden hour|orange sky|blue sky)$/i;
+function stripConflictingSunTags(text) {
+  return String(text || "").split(",").map(t => t.trim()).filter(t => t && !BG_SUN_TAG_RE.test(t)).join(", ");
+}
 
 // 저장된 커스텀 항목 및 수정 내역 불러오기
 const CAT_LABELS = { pose: "기본 포즈", sex: "섹스 체위", genital: "성기 애무", touch: "일반 애무", dominant: "도미넌트", yuri: "백합", threesome: "쓰리썸" };
@@ -2963,7 +3011,7 @@ const EFFECT_OPTS = [
   { id: "spanking", name: "🍑 스팽킹", tags: "spanking, handprint, red mark, red butt, impact lines, motion blur" },
   { id: "stomach_bulge", name: "🔸 배 볼록 (윤곽)", tags: "stomach bulge, penis-shaped bulge, belly bulge, deep penetration" },
   { id: "daisuki_hold", name: "🥰 다이슈키 홀드", tags: "leg lock, legs wrapped around waist, locked ankles, arms around neck, hug, clinging" },
-  { id: "fertilization_inset", name: "💭 수정 컷인 (인셋)", tags: "inset, cut-in, circular inset, inset border, panel inset, fertilization, sperm, ovum, egg cell, uterus, internal cumshot, cross-section, multiple views", negTags: "x-ray, transparent body, belly cutout, glowing uterus, overlay" },
+  { id: "fertilization_inset", name: "💭 수정 컷인 (인셋)", tags: "1.2::inset, cut-in, circular inset, speech bubble, thought bubble, round bubble, inset border, panel inset ::, fertilization, sperm, ovum, egg cell, internal cumshot, multiple views", negTags: "x-ray, cross-section, uterus, transparent body, belly cutout, glowing uterus, anatomy diagram, overlay, tattoo, belly tattoo, heart tattoo" },
   { id: "drool", name: "🤤 침 흘리기", tags: "drooling, saliva, saliva string" },
   { id: "squirt", name: "🌊 애액 분출", tags: "pussy juice, female ejaculation, squirting" },
   { id: "cum", name: "🤍 정액 사정", tags: "cum, cum on body, cum drip" },
@@ -3334,7 +3382,7 @@ function loadCharFields() {
     document.getElementById("charAppearance").value = "";
     document.getElementById("charOutfit").value = "";
   } else {
-    hint.textContent = isEditMode ? "수정 중 (상단 저장 버튼 누르기)" : "보기 모드";
+    hint.textContent = isEditMode ? "수정 중 — 칩을 꾹 눌러 끌면 순서 변경 · 상단 저장 버튼 누르기" : "보기 모드";
     const data = getSavedCharData(state.charIds[0]);
     document.getElementById("charAppearance").value = data.appearance || "";
     document.getElementById("charOutfit").value = data.outfit || "";
@@ -3554,14 +3602,15 @@ function isEffectAllowedInSafeMode(itemOrId) {
   return SAFE_EFFECT_IDS.has(item.id);
 }
 
-/* ===== v45: 수정 모드 칩 꾹 눌러 끌어서 순서 바꾸기 (표정 · 동작 · 시간대 · 장소) ===== */
+/* ===== v46: 수정 모드 칩 꾹 눌러 끌어서 순서 바꾸기 (표정 · 동작 · 시간대 · 장소) — 폰 실기기 터치 대응 ===== */
 const CHIP_ORDER_KEY = "pixai_chip_order";
 const CHIP_ORDER_GROUP_LABELS = { expr: "표정", time: "시간대", scene: "장소" };
 const CHIP_LONGPRESS_MS = 350;
-const CHIP_DRAG_MOVE_TOL = 8;
+const CHIP_DRAG_MOVE_TOL = 16; // v46: 옛 8px는 손가락 떨림에 바로 취소됐다 — 넉넉하게(스크롤 전환 임계값)
 let chipDrag = null;
 let chipSuppressClick = false;
 let chipDragSeq = 0;
+
 
 function chipOrderGroupLabel(group) {
   if (CHIP_ORDER_GROUP_LABELS[group]) return CHIP_ORDER_GROUP_LABELS[group];
@@ -3665,45 +3714,124 @@ function chipDragClearHighlights(container) {
     if (c && c.classList) { c.classList.remove("chip-drop-before"); c.classList.remove("chip-drop-after"); }
   });
 }
+function chipDragResetGhost(el) {
+  if (!el) return;
+  if (el.classList) el.classList.remove("chip-dragging");
+  if (el.style) {
+    el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
+    el.style.position = ""; el.style.zIndex = ""; el.style.pointerEvents = "";
+    el.style.touchAction = isEditMode ? "none" : "";
+  }
+}
 function chipDragCleanup() {
   if (!chipDrag) return;
   try { clearTimeout(chipDrag.timer); } catch (e) {}
+  chipDragClearHighlights(chipDrag.container);
+  if (chipDrag.placeholder) {
+    const ph = chipDrag.placeholder;
+    try {
+      if (ph.parentNode && ph.parentNode.removeChild) ph.parentNode.removeChild(ph);
+      else if (chipDrag.container && chipDrag.container.removeChild) chipDrag.container.removeChild(ph);
+    } catch (e) {}
+    chipDrag.placeholder = null;
+  }
   if (chipDrag.active) {
-    if (chipDrag.el && chipDrag.el.classList) chipDrag.el.classList.remove("chip-dragging");
-    if (chipDrag.el && chipDrag.el.style) chipDrag.el.style.touchAction = "";
+    chipDragResetGhost(chipDrag.el);
     try { if (chipDrag.pointerId !== null && chipDrag.el && chipDrag.el.releasePointerCapture) chipDrag.el.releasePointerCapture(chipDrag.pointerId); } catch (e) {}
-    chipDragClearHighlights(chipDrag.container);
     try { document.body.classList.remove("chip-drag-active"); } catch (e) {}
   }
   chipDrag = null;
 }
+// v46: 끌고 있는 칩은 손가락을 따라가고, 원래 자리에는 같은 크기의 자리표시(placeholder)를 남겨
+//      나머지 칩이 밀리지 않게 한다(대상 칩이 손가락 밑에서 도망가지 않는다)
+function chipDragPlacePlaceholder() {
+  if (!chipDrag || chipDrag.placeholder) return;
+  const el = chipDrag.el;
+  const r = chipDrag.rect || { width: 0, height: 0 };
+  try {
+    if (!el || !el.parentNode || typeof document.createElement !== "function") return;
+    const ph = document.createElement("span");
+    ph.className = "chip-drag-placeholder";
+    if (ph.style) {
+      if (r.width) ph.style.width = Math.round(r.width) + "px";
+      if (r.height) ph.style.height = Math.round(r.height) + "px";
+    }
+    el.parentNode.insertBefore(ph, el);
+    chipDrag.placeholder = ph;
+  } catch (e) {}
+}
+function chipDragMoveGhost(x, y) {
+  if (!chipDrag || !chipDrag.active || !chipDrag.el || !chipDrag.el.style) return;
+  const gx = Math.round(x - (chipDrag.grabDX || 0));
+  const gy = Math.round(y - (chipDrag.grabDY || 0));
+  chipDrag.el.style.position = "fixed";
+  chipDrag.el.style.left = gx + "px";
+  chipDrag.el.style.top = gy + "px";
+  chipDrag.ghostX = gx; chipDrag.ghostY = gy;
+}
 function chipDragActivate() {
   if (!chipDrag || chipDrag.active) return;
   chipDrag.active = true;
+  chipDrag.scrollMode = false;
   const el = chipDrag.el;
+  const r = (el && typeof el.getBoundingClientRect === "function") ? el.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+  // v46: 손가락이 잡은 지점과 칩 모서리의 차이 — 이만큼 유지한 채 칩이 손가락을 따라온다
+  chipDrag.grabDX = chipDrag.curX - r.left;
+  chipDrag.grabDY = chipDrag.curY - r.top;
+  chipDrag.rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+  chipDragPlacePlaceholder();
+  if (el.style) {
+    if (r.width) el.style.width = Math.round(r.width) + "px";
+    if (r.height) el.style.height = Math.round(r.height) + "px";
+    el.style.touchAction = "none";
+  }
   if (el.classList) el.classList.add("chip-dragging");
-  if (el.style) el.style.touchAction = "none";
+  chipDragMoveGhost(chipDrag.curX, chipDrag.curY);
   try { if (chipDrag.pointerId !== null && el.setPointerCapture) el.setPointerCapture(chipDrag.pointerId); } catch (e) {}
   try { document.body.classList.add("chip-drag-active"); } catch (e) {}
   if (typeof navigator !== "undefined" && navigator && typeof navigator.vibrate === "function") {
     try { navigator.vibrate(15); } catch (e) {}
   }
 }
+// v46: 손가락 아래 칩을 찾는다 — 끌고 있는 칩 자신(고스트)은 건너뛴다.
+//      elementsFromPoint 가 있으면 그 목록에서, 없으면 elementFromPoint 하나로 판단(구형·테스트 환경).
+function chipDragChipAt(x, y) {
+  if (!chipDrag) return null;
+  const nodes = [];
+  if (typeof document.elementsFromPoint === "function") {
+    const list = document.elementsFromPoint(x, y) || [];
+    for (let i = 0; i < list.length; i++) nodes.push(list[i]);
+  } else if (typeof document.elementFromPoint === "function") {
+    nodes.push(document.elementFromPoint(x, y));
+  }
+  for (let i = 0; i < nodes.length; i++) {
+    const c = chipDragChipOf(nodes[i], chipDrag.group);
+    if (c && c !== chipDrag.el && c.parentNode === chipDrag.container) return c;
+  }
+  return null;
+}
 function chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn) {
-  if (!isEditMode) return; // v45: 수정 모드에서만 꾹 눌러 끌기
-  if (chipDrag) return;
+  if (!isEditMode) return; // v46: 수정 모드에서만 꾹 눌러 끌기
+  if (ev && ev.isPrimary === false) return; // 두 번째 손가락은 무시
   if (ev && ev.pointerType === "mouse" && typeof ev.button === "number" && ev.button !== 0) return;
+  if (chipDrag) {
+    // 끝 신호를 못 받고 남은 이전 끌기가 있으면 정리(같은 손가락으로 이미 끌고 있으면 유지)
+    if (chipDrag.active && chipDrag.el === el && (ev.pointerId === undefined || ev.pointerId === null || chipDrag.pointerId === ev.pointerId)) return;
+    chipDragCleanup();
+  }
   const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
   const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
   const token = ++chipDragSeq;
   chipDrag = {
     token: token, group: group, id: id, el: el, container: el.parentNode,
-    startX: x, startY: y, active: false, overId: null, overAfter: false, timer: null,
+    startX: x, startY: y, curX: x, curY: y, active: false, scrollMode: false, lastY: y,
+    overId: null, overAfter: false, timer: null,
     pointerId: (ev && ev.pointerId !== undefined) ? ev.pointerId : null,
+    pointerType: (ev && ev.pointerType) ? ev.pointerType : "",
     fullIdsFn: fullIdsFn, rerenderFn: rerenderFn
   };
   const t = setTimeout(() => {
-    if (!chipDrag || chipDrag.token !== token || chipDrag.active) return;
+    if (!chipDrag || chipDrag.token !== token || chipDrag.active || chipDrag.scrollMode) return;
     chipDragActivate();
   }, CHIP_LONGPRESS_MS);
   if (chipDrag && chipDrag.token === token) chipDrag.timer = t;
@@ -3712,20 +3840,32 @@ function chipDragOnMove(ev) {
   if (!chipDrag) return;
   const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
   const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
+  chipDrag.curX = x; chipDrag.curY = y;
   if (!chipDrag.active) {
+    if (chipDrag.scrollMode) {
+      // v46: 칩에 touch-action: none 을 줬으니 브라우저가 스크롤하지 않는다 — 손가락 움직임만큼 직접 스크롤
+      const step = chipDrag.lastY - y;
+      if (step && typeof window !== "undefined" && typeof window.scrollBy === "function") {
+        try { window.scrollBy(0, step); } catch (e) {}
+      }
+      chipDrag.lastY = y;
+      if (ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
+      return;
+    }
     const dx = x - chipDrag.startX, dy = y - chipDrag.startY;
-    if (Math.sqrt(dx * dx + dy * dy) > CHIP_DRAG_MOVE_TOL) chipDragCleanup(); // 손가락 스크롤 → 취소
+    if (Math.sqrt(dx * dx + dy * dy) > CHIP_DRAG_MOVE_TOL) {
+      // 길게 누르기 전에 손가락이 움직였다 → 끌기가 아니라 스크롤로 넘긴다(타이머 취소)
+      try { clearTimeout(chipDrag.timer); } catch (e) {}
+      chipDrag.timer = null;
+      chipDrag.scrollMode = true;
+      chipDrag.lastY = y;
+    }
     return;
   }
   if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-  let target = null;
-  if (typeof document.elementFromPoint === "function") {
-    const under = document.elementFromPoint(x, y);
-    target = chipDragChipOf(under, chipDrag.group);
-    if (target && target.parentNode !== chipDrag.container) target = null;
-  }
-  if (!target) target = chipDragChipOf(ev && ev.target, chipDrag.group);
-  if (!target || target === chipDrag.el) { chipDrag.overId = null; chipDragClearHighlights(chipDrag.container); return; }
+  chipDragMoveGhost(x, y);
+  const target = chipDragChipAt(x, y);
+  if (!target) { chipDrag.overId = null; chipDragClearHighlights(chipDrag.container); return; }
   const r = (typeof target.getBoundingClientRect === "function") ? target.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const sameRow = (r.height > 0) && y >= r.top && y <= r.top + r.height;
@@ -3738,7 +3878,16 @@ function chipDragOnMove(ev) {
 function chipDragOnUp() {
   if (!chipDrag) return null;
   const d = chipDrag;
-  if (!d.active) { chipDragCleanup(); return null; } // 짧은 탭 → 그대로 클릭 선택
+  if (!d.active) {
+    const wasScroll = d.scrollMode;
+    chipDragCleanup();
+    if (wasScroll) {
+      // 스크롤로 넘긴 손가락이 칩을 눌러 선택해 버리지 않게 한 번 막는다
+      chipSuppressClick = true;
+      try { setTimeout(() => { chipSuppressClick = false; }, 400); } catch (e) {}
+    }
+    return null; // 짧은 탭 → 그대로 클릭 선택
+  }
   const visible = chipDragVisibleIds(d.container, d.group);
   let saved = null;
   if (d.overId && d.overId !== d.id && visible.indexOf(d.id) >= 0 && visible.indexOf(d.overId) >= 0) {
@@ -3767,14 +3916,24 @@ function chipDragBind(el, group, id, fullIdsFn, rerenderFn) {
   el.dataset.chipId = id;
   if (!isEditMode) return; // 수정 모드 OFF: 일반 탭 선택만
   el.title = chipOrderGroupLabel(group) + " 칩 — 꾹 눌러서 끌면 순서를 바꿀 수 있어요";
-  el.style.touchAction = "manipulation";
+  // v46: 폰 실기기 — touch-action: manipulation 이면 손을 움직이는 순간 브라우저가 스크롤을 가져가며
+  //      pointercancel 로 터치를 끊는다. 칩마다 touch-action: none 으로 끌기를 보장하고,
+  //      텍스트 선택·길게 누르기 메뉴도 차단한다. 스크롤은 chipDragOnMove 가 직접 처리.
+  el.style.touchAction = "none";
+  if (el.classList) el.classList.add("chip-drag-arm");
   el.addEventListener("pointerdown", ev => chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn));
+  el.addEventListener("touchmove", ev => {
+    if (chipDrag && chipDrag.active && ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
+  }, { passive: false });
+  el.addEventListener("contextmenu", ev => {
+    if (isEditMode && ev && typeof ev.preventDefault === "function") ev.preventDefault();
+  });
 }
 if (typeof document !== "undefined" && document.addEventListener) {
   document.addEventListener("pointermove", chipDragOnMove, { passive: false });
   document.addEventListener("pointerup", chipDragOnUp);
   document.addEventListener("pointercancel", chipDragOnCancel);
-  document.addEventListener("contextmenu", ev => { if (chipDrag && chipDrag.active && ev && typeof ev.preventDefault === "function") ev.preventDefault(); });
+  document.addEventListener("contextmenu", ev => { if (chipDrag && ev && typeof ev.preventDefault === "function") ev.preventDefault(); });
 }
 
 function renderActionSection() {
@@ -5143,6 +5302,8 @@ const EXPOSED_TOP_NEG_CUTOUT = "clothing cutout, breast cutout, keyhole, center 
 const EXPOSED_TOP_NEG_OPEN = "open sweater";
 const EXPOSED_BOTTOM_TAGS = "panties pulled down, pussy";
 const EXPOSED_BOTTOM_NEG = "torn pantyhose, ripped pantyhose";
+// v46: 스타킹(pantyhose/tights) + 하의탈의 — 팬티와 함께 스타킹도 내린다(찢지 않음)
+const EXPOSED_PANTYHOSE_PULLED_TAG = "pantyhose pulled down";
 const EXPOSED_KNIT_RE = /\b(sweater|knit|hoodie|pullover|jumper|t-shirt|tee|turtleneck|sweatshirt|jersey|camisole|tank top|crop top|tube top|off-shoulder|strapless|spaghetti straps|slip|negligee|nightgown)\b/i;
 const EXPOSED_BUTTONED_RE = /\b(shirt|blouse|cardigan|coat|jacket|blazer|vest|suit|uniform|serafuku|dress|gown|robe|pajamas?|hanbok|parka|windbreaker|tuxedo|leotard|bodysuit|kimono|yukata)\b/i;
 const EXPOSED_RAW_CONFLICT_RE = /^(no panties|bottomless|panties aside|clothed sex)$/i;
@@ -5173,7 +5334,12 @@ function exposedOutfitPlan(rawOutfit, mode) {
   if (bottomOn) {
     tags.push(EXPOSED_BOTTOM_TAGS);
     // 팬티스타킹·타이즈 조합: 팬티만 내리고 스타킹은 그대로 — 찢김은 막는다
-    if (/\b(pantyhose|tights)\b/i.test(raw)) neg.push(EXPOSED_BOTTOM_NEG);
+    if (/\b(pantyhose|tights)\b/i.test(raw)) {
+      neg.push(EXPOSED_BOTTOM_NEG);
+      // v46: 스타킹·타이즈가 있으면 팬티와 함께 내린다(이미 있으면 중복 추가 없음)
+      const hasPulled = /\bpantyhose pulled down\b/i.test(raw) || /\bpantyhose pulled down\b/i.test(tags.join(", "));
+      if (!hasPulled) tags.push(EXPOSED_PANTYHOSE_PULLED_TAG);
+    }
   }
   tags.push("disheveled clothes");
   return { text: tags.filter(Boolean).join(", "), neg: neg };
@@ -5605,8 +5771,11 @@ function buildPrompt() {
     exprTags = [exprTags, gazeTags].filter(Boolean).join(", ");
   }
   const lightObj = LIGHTINGS.find(l => l.id === state.lightingId) || LIGHTINGS[0];
+  // v46: 영화관처럼 실내 암실인 배경은 시간대·계절의 햇살·하늘 태그를 거른다(충돌 방지)
+  const darkIndoorBg = !actionScene && BG_DARK_INDOOR_IDS.has(curBgObj.id);
   if (lightObj.tags) {
-    bg = [bg, lightObj.tags].filter(Boolean).join(", ");
+    const lTags = darkIndoorBg ? stripConflictingSunTags(lightObj.tags) : lightObj.tags;
+    if (lTags) bg = [bg, lTags].filter(Boolean).join(", ");
   }
   const seasonObj = SEASONS.find(s => s.id === state.seasonId) || SEASONS[0];
   if (!isBlackBgNow && seasonObj.tags) {
@@ -5616,6 +5785,7 @@ function buildPrompt() {
     } else if (state.lightingId === "sunset") {
       sTags = sTags.split(",").map(t => t.trim()).filter(t => t && !/^(bright sunlight|blue sky)$/.test(t)).join(", ");
     }
+    if (darkIndoorBg) sTags = stripConflictingSunTags(sTags);
     if (sTags) bg = [bg, sTags].filter(Boolean).join(", ");
   }
   const shotObj = SHOT_SIZES.find(x => x.id === state.shotSize) || SHOT_SIZES[0];

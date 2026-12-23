@@ -86,7 +86,14 @@
 //      수정 컷인(fertilization_inset) 토글(EFFECT_OPTS, 세이프 모드 숨김) + negTags(x-ray, transparent body, belly cutout, glowing uterus, overlay) 자동 병합,
 //      세이프 모드에서 커스텀 연출 토글 숨김·선택 해제·출력/요약 바 제외(세이프 중 추가 시 저장만),
 //      빈 배열·빈 객체 백업 덮어쓰기, 노벨AI 가중치 그룹 안 단독 duplicate·clone·comparison·cropped 제거 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v45";
+// v46: 질내사정(creampie) 동작·💭 수정 컷인(fertilization_inset) 토글에서 x-ray·cross-section·uterus 단면 태그 제거 →
+//      동그란 말풍선 인셋(1.2::inset, cut-in, circular inset, thought bubble, round bubble, inset border ::) + 정자·난자 수정 그림으로 교체,
+//      둘 다 negTerms로 x-ray·cross-section·uterus·transparent body·belly cutout·anatomy diagram·overlay 자동 네거티브,
+//      폰 실기기 롱프레스 순서 이동 수정(터치 드래그 칩 touch-action none + user-select/touch-callout 차단 + pointercancel 원인 제거,
+//      손가락이 잡은 칩이 따라오는 고스트(fixed) + 원래 자리 자리표시(.chip-drag-placeholder) + elementsFromPoint 로 대상 칩 탐지, 8px→16px 허용 오차, 스와이프는 직접 스크롤),
+//      기본 장소 🎬 영화관(movie_theater)·🎡 놀이동산(amusement_park) 추가(영화관은 시간대·계절 햇살 태그 충돌 제거),
+//      스타킹(pantyhose/tights) + 하의탈의·가슴노출·하의탈의(exposed) → pantyhose pulled down 자동 추가 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v46";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
