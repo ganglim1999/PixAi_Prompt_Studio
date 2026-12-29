@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v47 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v48 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -188,12 +188,21 @@
     (업로드 호스트가 아니라 외부 이미지 URL 템플릿을 미리보기해 주는 뷰어라고 안내 · 템플릿 URL + 캐릭터 코드 | 또는 ~ + 의상 코드 + 상황 범위 → https://si-ran.com/preview?t=…&c=…&l=…&s=…
     링크 복사·새 탭 열기·바로가기 .html 파일(window.location.href) 다운로드).
   · 🔗 갤러리 카드 썸네일에 외부 호스팅 완료 사진 표시(🔗 배지) + 크게 보기에서 외부 URL 복사 버튼.
+  [v48]
+  · 🗑️ 갤러리 다중 선택 삭제 — 툴바 「☑️ 선택」 토글. 선택 모드에서는 각 사진 왼쪽 위에 체크박스가 보이고,
+    사진 카드(썸네일·이름 바)를 탭하면 크게 보기 대신 선택/해제가 토글된다. 선택 액션 바(전체 선택 · 선택 해제 · 선택 N장 삭제 · 취소)에서
+    「선택 N장 삭제」(빨간 버튼, 0장이면 비활성) → confirm("선택한 N장을 삭제할까요? 되돌릴 수 없습니다.") → IndexedDB pixai_gallery_db/photos 에서
+    고른 사진을 한 트랜잭션으로 일괄 삭제 → 대표 이미지 정리 → 즉시 재렌더 + 토스트 "N장을 삭제했어요".
+  · 🗑️ 갤러리 「전체 삭제」 버튼(빨간 아웃라인, 현재 표시 중인 사진이 0장이면 비활성) — 캐릭터 필터가 걸려 있으면
+    "현재 필터(캐릭터명) 사진 M장을 모두 삭제할까요?", 전체 보기면 "갤러리 사진 M장을 모두 삭제할까요? 백업하지 않은 사진은 되돌릴 수 없습니다."
+    확인 시 현재 표시 중인 사진을 IndexedDB 에서 일괄 삭제 → 재렌더 + 토스트.
+  · 기존 개별 사진 삭제(×) · 외부 호스팅 모달(v47) · 롱프레스 칩 드래그 · ◀ ▶ 순서 바 · 백업/복원은 그대로.
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v47</title>
+<title>PivelAi 조합기 v48</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -1019,6 +1028,25 @@
   .gallery-thumb .thumb-del { position:absolute; top:3px; right:3px; width:22px; height:22px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,0.35); background:rgba(0,0,0,0.62); color:#fff; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .gallery-thumb .thumb-del:active { background:rgba(220,38,38,0.85); }
   .gallery-empty { font-size:11.5px; color:var(--muted); background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:14px 12px; text-align:center; word-break:keep-all; }
+  /* ===== v48: 갤러리 다중 선택 · 전체 삭제 ===== */
+  .gallery-toolbar .mini-btn.v48-select.active { background:var(--accent); border-color:transparent; color:#fff; }
+  .gallery-toolbar .mini-btn.v48-danger-outline { color:#d32f2f; border-color:#d32f2f; background:var(--surface); font-weight:700; }
+  .gallery-toolbar .mini-btn.v48-danger-outline:disabled { opacity:0.4; cursor:not-allowed; }
+  .gallery-select-bar { display:none; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; padding:8px; border:1px solid var(--accent); border-radius:12px; background:var(--accent-soft); min-width:0; }
+  .gallery-select-bar.show { display:flex; }
+  .gallery-select-count { flex:1 1 auto; min-width:64px; font-size:11.5px; font-weight:800; color:var(--text); }
+  .gallery-select-bar .mini-btn { flex:0 0 auto; padding:6px 9px; }
+  .gallery-select-bar .mini-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .mini-btn.v48-danger { background:#d32f2f; border-color:#d32f2f; color:#fff; font-weight:700; }
+  .gallery-thumb .thumb-check { display:none; position:absolute; top:4px; left:4px; z-index:2; width:22px; height:22px; border-radius:6px; border:2px solid rgba(255,255,255,0.92); background:rgba(0,0,0,0.45); color:#fff; font-size:13px; font-weight:900; line-height:1; align-items:center; justify-content:center; pointer-events:none; box-sizing:border-box; }
+  .gallery-selecting .gallery-thumb .thumb-check { display:flex; }
+  .gallery-selecting .gallery-thumb .primary-pin,
+  .gallery-selecting .gallery-thumb .thumb-del { display:none; }
+  .gallery-selecting .gallery-label { cursor:pointer; }
+  .gallery-selecting .gallery-label-mark { display:none; }
+  .gallery-thumb.selected { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .gallery-thumb.selected .thumb-check { background:var(--accent); border-color:#fff; }
+  .gallery-thumb.selected img { opacity:0.72; }
 
   /* ===== 크게 보기 모달 (라이트박스) ===== */
   .lightbox { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.8); display:none; align-items:center; justify-content:center; padding:12px; }
@@ -1155,7 +1183,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v47</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v48</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -2263,12 +2291,22 @@
           <span class="sec-title"><span class="step-badge">GALLERY</span> 🖼️ 캐릭터 갤러리</span>
           <span class="hint" style="margin:0; white-space:nowrap;">IndexedDB 저장</span>
         </div>
-        <div class="hint" style="margin-top:0; margin-bottom:8px;">캐릭터별 기준·참고 사진을 모아 두는 앨범입니다. 긴 변 1600px JPEG로 줄여 저장하고, 사진을 누르면 크게 보고 내려받거나 삭제할 수 있어요.</div>
+        <div class="hint" style="margin-top:0; margin-bottom:8px;">캐릭터별 기준·참고 사진을 모아 두는 앨범입니다. 긴 변 1600px JPEG로 줄여 저장하고, 사진을 누르면 크게 보고 내려받거나 삭제할 수 있어요. 「☑️ 선택」으로 여러 장을 골라 한 번에 지우거나 「🗑️ 전체 삭제」로 비울 수 있어요.</div>
         <div class="gallery-toolbar">
           <button type="button" class="mini-btn primary" id="galleryAddCharBtn">+ 캐릭터 추가</button>
           <button type="button" class="mini-btn" id="galleryRefreshBtn">🔄 새로고침</button>
           <button type="button" class="mini-btn" id="galleryHostBtn">📤 외부 호스팅 · si-ran 링크</button>
+          <button type="button" class="mini-btn v48-select" id="gallerySelectBtn" aria-pressed="false" title="여러 장을 골라 한 번에 삭제">☑️ 선택</button>
+          <button type="button" class="mini-btn v48-danger-outline" id="galleryDeleteAllBtn" title="현재 표시 중인 사진 모두 삭제" disabled>🗑️ 전체 삭제</button>
           <span class="hint" id="galleryStatus" style="margin:0; display:none;"></span>
+        </div>
+        <!-- v48: 다중 선택 액션 바 (선택 모드 ON일 때만 보임) -->
+        <div class="gallery-select-bar" id="gallerySelectBar" role="region" aria-label="사진 선택 삭제" aria-hidden="true">
+          <span class="gallery-select-count" id="gallerySelectCount">0장 선택됨</span>
+          <button type="button" class="mini-btn" id="gallerySelectAllBtn">전체 선택</button>
+          <button type="button" class="mini-btn" id="gallerySelectNoneBtn">선택 해제</button>
+          <button type="button" class="mini-btn v48-danger" id="galleryDeleteSelectedBtn" disabled>선택 0장 삭제</button>
+          <button type="button" class="mini-btn" id="gallerySelectCancelBtn">취소</button>
         </div>
         <div class="chips" id="galleryFilterChips" style="margin-bottom:10px;"></div>
         <div id="gallerySections"></div>
@@ -7093,6 +7131,11 @@ function setAppView(viewName, options) {
     try { loadCharFields(); renderCharChips(); buildPrompt(); } catch (e) {}
   }
 
+  // v48: 갤러리를 벗어나면 다중 선택 모드를 끝낸다
+  if (appCurrentView === "gallery" && target !== "gallery" && typeof gallerySelectMode !== "undefined" && gallerySelectMode) {
+    try { gallerySetSelectMode(false); } catch (e) {}
+  }
+
   Object.keys(APP_VIEW_IDS).forEach(v => {
     const el = document.getElementById(APP_VIEW_IDS[v]);
     if (el) el.style.display = v === target ? "block" : "none";
@@ -7181,6 +7224,10 @@ var galleryLbState = null;
 var galleryLbUrl = "";
 var GALLERY_THUMB_CACHE = {};
 var galleryReturnAfterAdd = false;
+/* v48: 갤러리 다중 선택 · 전체 삭제 */
+var galleryShownIds = [];
+var gallerySelectMode = false;
+var gallerySelectedIds = {};
 
 function galleryOpenDb() {
   if (galleryDbPromise) return galleryDbPromise;
@@ -7250,6 +7297,20 @@ function galleryCountAll() {
     const rq = db.transaction(GALLERY_STORE, "readonly").objectStore(GALLERY_STORE).count();
     rq.onsuccess = () => resolve(rq.result || 0);
     rq.onerror = () => reject(rq.error || new Error("사진 수를 세지 못했어요."));
+  }));
+}
+
+/* v48: 여러 장을 한 트랜잭션으로 일괄 삭제 */
+function galleryRemoveMany(ids) {
+  const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
+  if (!list.length) return Promise.resolve(0);
+  return galleryOpenDb().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(GALLERY_STORE, "readwrite");
+    const store = tx.objectStore(GALLERY_STORE);
+    list.forEach(id => { store.delete(id); });
+    tx.oncomplete = () => resolve(list.length);
+    tx.onerror = () => reject(tx.error || new Error("사진을 삭제하지 못했어요."));
+    tx.onabort = () => reject(tx.error || new Error("사진 삭제가 취소됐어요."));
   }));
 }
 
@@ -7518,6 +7579,8 @@ function buildGalleryLabelBar(charId, photo) {
   const startEdit = (e) => {
     if (e && e.stopPropagation) e.stopPropagation();
     if (e && e.preventDefault) e.preventDefault();
+    // v48: 선택 모드에서는 이름 편집 대신 선택/해제 토글
+    if (gallerySelectMode) { galleryTogglePhotoSelect(photo && photo.id); return; }
     openGalleryLabelEditor(bar, charId, photo);
   };
   bar.onclick = startEdit;
@@ -7712,6 +7775,9 @@ function renderGallery() {
   charIds.forEach(id => chipsEl.appendChild(makeChip(CHARS[id].name, id)));
 
   secEl.innerHTML = "";
+  // v48: 다시 불러오는 동안 이전 표시 목록을 비우고 전체 삭제 버튼 상태를 맞춘다
+  galleryShownIds = [];
+  galleryUpdateSelectBar();
   gallerySetStatus("불러오는 중…", false);
 
   galleryGetAll().then(list => {
@@ -7729,18 +7795,27 @@ function renderGallery() {
     const thumbs = readCharThumbs();
     const shown = galleryFilter === "all" ? charIds.slice() : [galleryFilter];
     let shownCount = 0;
+    const shownIds = []; // v48: 현재 표시 중인 사진 id (전체 선택 · 전체 삭제 대상)
     shown.forEach(id => {
       const photos = byChar[id] || [];
       shownCount += photos.length;
+      photos.forEach(p => { if (p && p.id) shownIds.push(p.id); });
       secEl.appendChild(buildGalleryCard(id, photos, thumbs[id] || "", false));
     });
     if (galleryFilter === "all") {
       Object.keys(byChar).forEach(cid => {
         if (CHARS[cid]) return;
         shownCount += byChar[cid].length;
+        byChar[cid].forEach(p => { if (p && p.id) shownIds.push(p.id); });
         secEl.appendChild(buildGalleryCard(cid, byChar[cid], "", true));
       });
     }
+    // v48: 선택 상태는 지금 보이는 사진에만 유지하고, 전체 삭제 버튼 활성 상태를 맞춘다
+    galleryShownIds = shownIds;
+    if (gallerySelectMode) {
+      Object.keys(gallerySelectedIds).forEach(id => { if (shownIds.indexOf(id) < 0) delete gallerySelectedIds[id]; });
+    }
+    galleryUpdateSelectBar();
     gallerySetStatus(shownCount ? "" : "아직 저장된 사진이 없어요. 카드의 ‘+ 사진 추가’로 시작해 보세요.", false);
   }).catch(err => {
     if (seq !== galleryRenderSeq) return;
@@ -7828,6 +7903,11 @@ function buildGalleryCard(charId, photos, primaryId, orphan) {
     wrap.className = "gallery-thumb";
     wrap.setAttribute("role", "button");
     wrap.tabIndex = 0;
+    // v48: 선택 모드 체크 표시 대상 (data-photo-id 로 선택 상태를 맞춘다)
+    wrap.dataset.photoId = photo.id;
+    const selected = !!(gallerySelectMode && gallerySelectedIds[photo.id]);
+    if (selected) wrap.classList.add("selected");
+    if (gallerySelectMode) wrap.setAttribute("aria-pressed", selected ? "true" : "false");
     const url = galleryPhotoUrl(photo);
     if (url) {
       const im = document.createElement("img");
@@ -7850,6 +7930,12 @@ function buildGalleryCard(charId, photos, primaryId, orphan) {
       hpin.title = "외부 호스팅됨";
       wrap.appendChild(hpin);
     }
+    // v48: 선택 모드 체크박스 (왼쪽 위)
+    const chk = document.createElement("span");
+    chk.className = "thumb-check";
+    chk.setAttribute("aria-hidden", "true");
+    chk.textContent = selected ? "✓" : "";
+    wrap.appendChild(chk);
     const del = document.createElement("button");
     del.type = "button";
     del.className = "thumb-del";
@@ -7861,7 +7947,11 @@ function buildGalleryCard(charId, photos, primaryId, orphan) {
       galleryDeletePhoto(charId, photo.id);
     };
     wrap.appendChild(del);
-    const open = () => openGalleryLightbox(charId, photos, photos.indexOf(photo));
+    const open = () => {
+      // v48: 선택 모드에서는 크게 보기 대신 선택/해제 토글
+      if (gallerySelectMode) { galleryTogglePhotoSelect(photo.id); return; }
+      openGalleryLightbox(charId, photos, photos.indexOf(photo));
+    };
     wrap.onclick = open;
     wrap.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
     cell.appendChild(wrap);
@@ -8102,6 +8192,141 @@ function galleryDeletePhoto(charId, photoId) {
   })();
 }
 
+/* ===== v48: 갤러리 다중 선택 · 전체 삭제 =====
+   · 「☑️ 선택」 토글 → 선택 모드에서는 사진 카드(썸네일·이름 바) 탭이 크게 보기 대신 선택/해제.
+     선택 액션 바(전체 선택 · 선택 해제 · 선택 N장 삭제 · 취소)에서 고른 사진을 한 번에 삭제한다.
+   · 「🗑️ 전체 삭제」 → 현재 표시 중인 사진(캐릭터 필터가 걸려 있으면 그 캐릭터 사진)을 모두 삭제.
+   · 삭제는 IndexedDB(pixai_gallery_db/photos) 한 트랜잭션(galleryRemoveMany)으로 처리하고,
+     대표 이미지(pixai_char_thumbs)가 지워졌으면 남은 사진 중 첫 장으로 다시 지정한다.
+   ===== */
+function galleryShowToast(text, hideMs) {
+  if (typeof chipDragToastShow === "function") chipDragToastShow(text, hideMs || 1800, false);
+}
+function gallerySelectedShownIds() {
+  const shown = Array.isArray(galleryShownIds) ? galleryShownIds : [];
+  return shown.filter(id => !!(id && gallerySelectedIds && gallerySelectedIds[id]));
+}
+function gallerySyncSelectionDom() {
+  const thumbs = document.querySelectorAll("#gallerySections .gallery-thumb[data-photo-id]");
+  for (let i = 0; i < thumbs.length; i++) {
+    const w = thumbs[i];
+    const id = (w.dataset && w.dataset.photoId) || "";
+    const on = !!(gallerySelectMode && id && gallerySelectedIds && gallerySelectedIds[id]);
+    if (w.classList) w.classList.toggle("selected", on);
+    if (on) w.setAttribute("aria-pressed", "true"); else w.removeAttribute("aria-pressed");
+    const chk = w.querySelector ? w.querySelector(".thumb-check") : null;
+    if (chk) chk.textContent = on ? "✓" : "";
+  }
+  galleryUpdateSelectBar();
+}
+function galleryUpdateSelectBar() {
+  const selecting = !!gallerySelectMode;
+  const root = document.getElementById("galleryView");
+  if (root && root.classList) root.classList.toggle("gallery-selecting", selecting);
+  const selBtn = document.getElementById("gallerySelectBtn");
+  if (selBtn) {
+    if (selBtn.classList) selBtn.classList.toggle("active", selecting);
+    selBtn.setAttribute("aria-pressed", selecting ? "true" : "false");
+  }
+  const bar = document.getElementById("gallerySelectBar");
+  if (bar) {
+    if (bar.classList) bar.classList.toggle("show", selecting);
+    bar.setAttribute("aria-hidden", selecting ? "false" : "true");
+  }
+  const n = selecting ? gallerySelectedShownIds().length : 0;
+  const cnt = document.getElementById("gallerySelectCount");
+  if (cnt) cnt.textContent = n + "장 선택됨";
+  const delSel = document.getElementById("galleryDeleteSelectedBtn");
+  if (delSel) {
+    delSel.disabled = (n === 0);
+    delSel.textContent = "선택 " + n + "장 삭제";
+  }
+  const delAll = document.getElementById("galleryDeleteAllBtn");
+  if (delAll) delAll.disabled = !(Array.isArray(galleryShownIds) && galleryShownIds.length > 0);
+}
+function gallerySetSelectMode(on) {
+  gallerySelectMode = !!on;
+  if (!gallerySelectMode) gallerySelectedIds = {};
+  gallerySyncSelectionDom();
+}
+function galleryTogglePhotoSelect(photoId) {
+  if (!gallerySelectMode || !photoId) return false;
+  if (gallerySelectedIds[photoId]) delete gallerySelectedIds[photoId];
+  else gallerySelectedIds[photoId] = true;
+  gallerySyncSelectionDom();
+  return !!gallerySelectedIds[photoId];
+}
+function gallerySelectAllShown() {
+  if (!gallerySelectMode) return;
+  (galleryShownIds || []).forEach(id => { if (id) gallerySelectedIds[id] = true; });
+  gallerySyncSelectionDom();
+}
+function galleryClearSelection() {
+  gallerySelectedIds = {};
+  gallerySyncSelectionDom();
+}
+function galleryConfirmDeleteSelected() {
+  const ids = gallerySelectedShownIds().slice();
+  if (!ids.length) return Promise.resolve(0);
+  const msg = "선택한 " + ids.length + "장을 삭제할까요? 되돌릴 수 없습니다.";
+  const ok = typeof confirm === "function" ? confirm(msg) : true;
+  if (!ok) return Promise.resolve(0);
+  return galleryBulkDeletePhotos(ids);
+}
+function galleryConfirmDeleteAll() {
+  const ids = (galleryShownIds || []).slice();
+  if (!ids.length) return Promise.resolve(0);
+  let msg;
+  if (galleryFilter !== "all") {
+    const nm = CHARS[galleryFilter] ? CHARS[galleryFilter].name : galleryFilter;
+    msg = "현재 필터(" + nm + ") 사진 " + ids.length + "장을 모두 삭제할까요?";
+  } else {
+    msg = "갤러리 사진 " + ids.length + "장을 모두 삭제할까요? 백업하지 않은 사진은 되돌릴 수 없습니다.";
+  }
+  const ok = typeof confirm === "function" ? confirm(msg) : true;
+  if (!ok) return Promise.resolve(0);
+  return galleryBulkDeletePhotos(ids);
+}
+function galleryBulkDeletePhotos(ids) {
+  return (async () => {
+    const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
+    if (!list.length) return 0;
+    const deletedSet = {};
+    list.forEach(id => { deletedSet[id] = true; });
+    try {
+      await galleryRemoveMany(list);
+    } catch (err) {
+      gallerySetStatus("삭제하지 못했어요: " + (err && err.message ? err.message : err), true);
+      return 0;
+    }
+    // 대표 이미지가 지워졌으면 남은 사진 중 첫 장으로 바꾸고, 남은 게 없으면 비운다
+    try {
+      const rest = await galleryGetAll();
+      const thumbs = readCharThumbs();
+      let changed = false;
+      Object.keys(thumbs).forEach(cid => {
+        if (!deletedSet[thumbs[cid]]) return;
+        const left = rest.filter(p => p && p.charId === cid)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id)));
+        if (left.length) thumbs[cid] = left[0].id; else delete thumbs[cid];
+        changed = true;
+      });
+      if (changed) writeCharThumbs(thumbs);
+    } catch (e) {}
+    Object.keys(deletedSet).forEach(id => { delete gallerySelectedIds[id]; });
+    const remainingShown = (galleryShownIds || []).filter(id => !deletedSet[id]);
+    if (gallerySelectMode && remainingShown.length === 0) gallerySetSelectMode(false);
+    else gallerySyncSelectionDom();
+    closeGalleryLightbox();
+    const n = list.length;
+    galleryShowToast(n + "장을 삭제했어요", 1800);
+    try { await refreshCharThumbs(); } catch (e) {}
+    renderGallery();
+    refreshHomeSummary();
+    return n;
+  })();
+}
+
 /* ---------- 홈/갤러리 이벤트 연결 ---------- */
 document.querySelectorAll("#homeMenuMain [data-home-view]").forEach(btn => {
   btn.onclick = () => setAppView(btn.dataset.homeView);
@@ -8147,6 +8372,22 @@ const galleryRefreshBtn = document.getElementById("galleryRefreshBtn");
 if (galleryRefreshBtn) {
   galleryRefreshBtn.onclick = () => { renderGallery(); refreshCharThumbs(); };
 }
+
+/* v48: 갤러리 다중 선택 · 전체 삭제 버튼 연결 */
+const gallerySelectBtn = document.getElementById("gallerySelectBtn");
+if (gallerySelectBtn) {
+  gallerySelectBtn.onclick = () => { gallerySetSelectMode(!gallerySelectMode); };
+}
+const gallerySelectAllBtn = document.getElementById("gallerySelectAllBtn");
+if (gallerySelectAllBtn) gallerySelectAllBtn.onclick = () => gallerySelectAllShown();
+const gallerySelectNoneBtn = document.getElementById("gallerySelectNoneBtn");
+if (gallerySelectNoneBtn) gallerySelectNoneBtn.onclick = () => galleryClearSelection();
+const gallerySelectCancelBtn = document.getElementById("gallerySelectCancelBtn");
+if (gallerySelectCancelBtn) gallerySelectCancelBtn.onclick = () => gallerySetSelectMode(false);
+const galleryDeleteSelectedBtn = document.getElementById("galleryDeleteSelectedBtn");
+if (galleryDeleteSelectedBtn) galleryDeleteSelectedBtn.onclick = () => galleryConfirmDeleteSelected();
+const galleryDeleteAllBtn = document.getElementById("galleryDeleteAllBtn");
+if (galleryDeleteAllBtn) galleryDeleteAllBtn.onclick = () => galleryConfirmDeleteAll();
 
 const galleryAddCharCancel = document.getElementById("cancelAddCharBtn");
 if (galleryAddCharCancel && galleryAddCharCancel.addEventListener) {

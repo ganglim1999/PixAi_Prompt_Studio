@@ -96,7 +96,10 @@
 // v47: 폰 롱프레스 칩 드래그를 touch 이벤트(touchstart·touchmove{passive:false}·touchend·touchcancel)+마우스 이중 경로로 재작성(pointercancel 무시·문서 레벨 touchmove preventDefault·누르는 중 표시·진동 25ms·상태 배지),
 //      수정 모드 4그룹(표정·동작·시간대·장소)에 ◀ ▶ 순서 이동 바(.chip-order-ctl) 추가,
 //      갤러리 외부 호스팅 모달 추가 — imgbb 자동 업로드(localStorage pixai_imgbb_key·진행률·hostedUrl 기록·백업 포함), itimg.kr 무압축 store ZIP + URL 목록, si-ran.com 미리보기 링크(복사·열기·.html 바로가기) (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v47";
+// v48: 갤러리 다중 선택·전체 삭제 — 툴바 「☑️ 선택」 토글(사진 왼쪽 위 체크박스·카드 탭으로 선택/해제·선택 액션 바: 전체 선택/선택 해제/선택 N장 삭제/취소),
+//      「🗑️ 전체 삭제」(캐릭터 필터면 그 캐릭터만, 전체 보기면 모든 사진 M장) — 확인 창 뒤 IndexedDB pixai_gallery_db/photos 한 트랜잭션 일괄 삭제(galleryRemoveMany),
+//      대표 이미지(pixai_char_thumbs) 재지정·재렌더·토스트 "N장을 삭제했어요" (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v48";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)
