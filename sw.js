@@ -93,7 +93,10 @@
 //      손가락이 잡은 칩이 따라오는 고스트(fixed) + 원래 자리 자리표시(.chip-drag-placeholder) + elementsFromPoint 로 대상 칩 탐지, 8px→16px 허용 오차, 스와이프는 직접 스크롤),
 //      기본 장소 🎬 영화관(movie_theater)·🎡 놀이동산(amusement_park) 추가(영화관은 시간대·계절 햇살 태그 충돌 제거),
 //      스타킹(pantyhose/tights) + 하의탈의·가슴노출·하의탈의(exposed) → pantyhose pulled down 자동 추가 (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v46";
+// v47: 폰 롱프레스 칩 드래그를 touch 이벤트(touchstart·touchmove{passive:false}·touchend·touchcancel)+마우스 이중 경로로 재작성(pointercancel 무시·문서 레벨 touchmove preventDefault·누르는 중 표시·진동 25ms·상태 배지),
+//      수정 모드 4그룹(표정·동작·시간대·장소)에 ◀ ▶ 순서 이동 바(.chip-order-ctl) 추가,
+//      갤러리 외부 호스팅 모달 추가 — imgbb 자동 업로드(localStorage pixai_imgbb_key·진행률·hostedUrl 기록·백업 포함), itimg.kr 무압축 store ZIP + URL 목록, si-ran.com 미리보기 링크(복사·열기·.html 바로가기) (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v47";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

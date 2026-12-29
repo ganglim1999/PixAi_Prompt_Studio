@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v46 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v47 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -173,12 +173,27 @@
     festival banners, paved walkway, crowd in background. 영화관 배경은 계절·시간대의 햇살·하늘 태그(daylight·sunlight·blue sky·sunset 등)를 자동으로 빼 충돌 방지
   · 🧦 스타킹 + 하의탈의 보강 — 복장 상태가 하의탈의(bottom_exposed) 또는 가슴노출·하의탈의(exposed)이고 의상에 pantyhose·tights 가 있으면
     pantyhose pulled down 태그를 자동 추가(이미 있으면 중복 없음, torn/ripped pantyhose 네거티브 유지, PixAI·노벨AI·기본 이미지 공통)
+  [v47]
+  · ✋ 폰 실기기 롱프레스 칩 드래그 재수정 — Pointer Events 전용이던 v46을 **touch 이벤트(touchstart·touchmove{passive:false}·touchend·touchcancel) + 마우스(mousedown·mousemove·mouseup) 이중 경로**로 다시 작성.
+    안드로이드 Chrome/WebView 가 길게 누르기(≈500ms)에서 pointercancel 을 보내면 v46은 그 신호에 정리돼 버렸고, 누르는 동안 touchmove 를 막지 않아 스크롤 제스처로 예약돼
+    끌기가 취소됐다. v47은 ① 후보가 시작되면 문서 레벨 touchmove 를 {passive:false} 로 preventDefault 해 스크롤·pointercancel 예약 자체를 막고(손가락이 16px 넘게 움직이면
+    끌기 대신 JS 직접 스크롤) ② touch/마우스 중복 발동 방지(최근 터치 800ms 내 mousedown 무시) ③ pointercancel·contextmenu 가 와도 끌기를 죽이지 않고
+    ④ 누르는 중 표시(.chip-hold) → 활성 시 진동 25ms + 고스트(.chip-dragging) + 자리표시 + 하단 상태 배지(#chipDragToast) + 놓을 자리 강조 ⑤ getSelection().removeAllRanges()·
+    selectstart/contextmenu 차단 ⑥ 놓을 때 진동 10ms. 수정 모드에서만 작동(보기 모드·힌트 없음)은 그대로.
+  · ◀ ▶ 칩 순서 이동 버튼 추가 — 수정 모드에서 표정·동작·시간대·장소 칩 아래에 「◀ 앞으로 / 뒤로 ▶」 바(.chip-order-ctl)를 띄워, 고른 칩을 버튼으로 확실히 옮길 수 있게 함
+    (롱프레스가 잘 안 되는 기기용 보완 — pixai_chip_order 에 똑같이 저장, 세이프 모드 숨김 칩 자리 유지). 일반(보기) 모드에는 보이지 않음.
+  · 📤 갤러리 외부 호스팅 모달 추가 — ① imgbb 자동 업로드(API 키 입력칸 type=text · localStorage pixai_imgbb_key · 붙여넣기 · 진행률 바 · 장별 성공/실패 표시 ·
+    성공 URL 전체 복사 · 성공 사진은 IndexedDB 레코드에 hostedUrl/hostedHost/hostedAt 기록, 백업 JSON 에도 hostedUrl 포함) ② itimg.kr 준비(공개 업로드 API가 없어
+    파일명 규칙대로 무압축 store-mode ZIP 한 번에 내려받기 + 베이스 URL·확장자·이름규칙·캐릭터 폴더로 URL 목록 자동 생성·복사) ③ si-ran.com 미리보기 링크 생성기
+    (업로드 호스트가 아니라 외부 이미지 URL 템플릿을 미리보기해 주는 뷰어라고 안내 · 템플릿 URL + 캐릭터 코드 | 또는 ~ + 의상 코드 + 상황 범위 → https://si-ran.com/preview?t=…&c=…&l=…&s=…
+    링크 복사·새 탭 열기·바로가기 .html 파일(window.location.href) 다운로드).
+  · 🔗 갤러리 카드 썸네일에 외부 호스팅 완료 사진 표시(🔗 배지) + 크게 보기에서 외부 URL 복사 버튼.
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v46</title>
+<title>PivelAi 조합기 v47</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -1000,6 +1015,7 @@
   .gallery-thumb { position:relative; padding:0; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-2); aspect-ratio:3 / 4; cursor:pointer; }
   .gallery-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
   .gallery-thumb .primary-pin { position:absolute; top:4px; left:4px; font-size:10px; font-weight:800; background:rgba(0,0,0,0.62); color:#ffd76a; border-radius:999px; padding:1px 6px; pointer-events:none; }
+  .gallery-thumb .hosted-pin { position:absolute; bottom:4px; left:4px; font-size:9.5px; font-weight:800; background:rgba(20,120,60,0.85); color:#fff; border-radius:999px; padding:1px 5px; pointer-events:none; }
   .gallery-thumb .thumb-del { position:absolute; top:3px; right:3px; width:22px; height:22px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,0.35); background:rgba(0,0,0,0.62); color:#fff; font-size:13px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
   .gallery-thumb .thumb-del:active { background:rgba(220,38,38,0.85); }
   .gallery-empty { font-size:11.5px; color:var(--muted); background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:14px 12px; text-align:center; word-break:keep-all; }
@@ -1060,6 +1076,71 @@
   .chip.chip-drop-before { box-shadow: -4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
   .chip.chip-drop-after { box-shadow: 4px 0 0 0 var(--accent), inset 0 0 0 1px var(--accent); border-color: var(--accent); }
   body.chip-drag-active { user-select: none; -webkit-user-select: none; }
+  /* v47: 롱프레스 후보(누르는 중) 표시 — 손가락이 닿자마자 살짝 눌린 듯한 링이 보인다 */
+  .chip.chip-hold {
+    transform: scale(0.95);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 0 0 1px var(--accent);
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .chip.chip-dragging { transform: scale(1.08) rotate(-1.5deg) !important; }
+  body.chip-drag-active { -webkit-touch-callout: none; }
+  body.chip-drag-active * { -webkit-user-select: none; user-select: none; }
+  /* v47: 끌기 중 화면 아래 상태 배지 */
+  #chipDragToast {
+    position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%);
+    z-index: 10000; display: none; max-width: 86vw;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(20, 20, 26, 0.92); color: #fff;
+    font-size: 12.5px; font-weight: 700; letter-spacing: -0.2px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #chipDragToast.show { display: block; }
+  #chipDragToast.armed { background: var(--accent); }
+  /* v47: ◀ ▶ 순서 이동 바 (수정 모드 전용) */
+  .chip-order-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 6px 8px; border: 1px dashed var(--border); border-radius: 10px; background: var(--surface-2); min-width: 0; }
+  .chip-order-ctl-label { flex: 1 1 120px; min-width: 0; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip-order-ctl .mini-btn { flex: 0 0 auto; padding: 5px 9px; font-size: 11.5px; }
+  .chip-order-ctl .mini-btn:disabled { opacity: 0.38; }
+  .chip-order-ctl-hint { flex: 1 1 100%; font-size: 10.5px; color: var(--muted); word-break: keep-all; }
+  /* v47: 갤러리 외부 호스팅 모달 */
+  .host-panel { width: min(96vw, 760px); max-height: 92vh; overflow-y: auto; }
+  .host-sec { border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; background: var(--surface-2); display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .host-sec + .host-sec { margin-top: 10px; }
+  .host-sec-title { font-size: 13px; font-weight: 800; }
+  .host-sec-desc { font-size: 11px; line-height: 1.5; color: var(--muted); word-break: keep-all; }
+  .host-warn { font-size: 11px; line-height: 1.5; font-weight: 700; color: #9a5b00; background: rgba(255,196,0,0.14); border: 1px solid rgba(255,196,0,0.5); border-radius: 9px; padding: 6px 8px; word-break: keep-all; }
+  .host-info { font-size: 11px; line-height: 1.5; font-weight: 600; color: #1f4d8a; background: rgba(70,140,255,0.10); border: 1px solid rgba(70,140,255,0.35); border-radius: 9px; padding: 6px 8px; word-break: keep-all; }
+  .host-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .host-row > input[type="text"], .host-row > select { flex: 1 1 130px; min-width: 0; padding: 8px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font-size: 12px; font-family: inherit; }
+  .host-field-label { flex: 0 0 100%; font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  .host-mini-check { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; }
+  .host-photo-list { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); padding: 6px; }
+  .host-photo-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; min-width: 0; }
+  .host-photo-row img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); flex: 0 0 auto; }
+  .host-photo-row .hp-label { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .host-photo-row .hp-tag { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #1f6b2e; }
+  .host-progress { height: 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); overflow: hidden; display: none; }
+  .host-progress.show { display: block; }
+  .host-progress > i { display: block; height: 100%; width: 0%; background: var(--accent); transition: width 0.15s ease; }
+  .host-out {
+    width: 100%; min-width: 0; min-height: 52px; max-height: 150px; overflow-y: auto;
+    border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+    color: var(--text); font-size: 11px; line-height: 1.5; padding: 6px 8px; white-space: pre-wrap; word-break: break-all;
+  }
+  .host-out:empty::before { content: "여기에 URL 목록이 만들어져요"; color: var(--muted); }
+  .host-status { font-size: 11px; font-weight: 600; color: var(--muted); min-height: 15px; word-break: keep-all; }
+  .host-status.ok { color: var(--ok); }
+  .host-status.err { color: #c62828; }
+  .host-results { display: flex; flex-direction: column; gap: 3px; max-height: 150px; overflow-y: auto; }
+  .host-result { font-size: 10.5px; word-break: break-all; color: var(--text); }
+  .host-result.err { color: #c62828; }
+  .host-result a { color: var(--accent); }
 </style>
 <meta name="theme-color" content="#6d4aff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1074,7 +1155,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v46</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v47</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -2186,6 +2267,7 @@
         <div class="gallery-toolbar">
           <button type="button" class="mini-btn primary" id="galleryAddCharBtn">+ 캐릭터 추가</button>
           <button type="button" class="mini-btn" id="galleryRefreshBtn">🔄 새로고침</button>
+          <button type="button" class="mini-btn" id="galleryHostBtn">📤 외부 호스팅 · si-ran 링크</button>
           <span class="hint" id="galleryStatus" style="margin:0; display:none;"></span>
         </div>
         <div class="chips" id="galleryFilterChips" style="margin-bottom:10px;"></div>
@@ -2274,11 +2356,109 @@
     <div class="lightbox-actions">
       <a class="mini-btn primary" id="lbDownloadBtn" download>📥 저장(다운로드)</a>
       <button type="button" class="mini-btn" id="lbSetPrimaryBtn">⭐ 기본 이미지로 설정</button>
+      <button type="button" class="mini-btn" id="lbCopyHostedBtn" style="display:none;">🔗 외부 URL 복사</button>
       <button type="button" class="mini-btn danger" id="lbDeleteBtn">🗑️ 삭제</button>
       <button type="button" class="mini-btn" id="lbCloseBtn2">닫기</button>
     </div>
   </div>
 </div>
+
+<!-- v47: 갤러리 외부 호스팅 모달 (imgbb 자동 업로드 · itimg.kr ZIP/URL · si-ran.com 미리보기 링크) -->
+<div class="lightbox" id="galleryHostModal" aria-hidden="true" role="dialog" aria-label="갤러리 외부 호스팅">
+  <div class="lightbox-panel host-panel">
+    <div class="lightbox-head">
+      <div style="min-width:0;">
+        <div class="lightbox-title">📤 갤러리 외부 호스팅 · si-ran 미리보기</div>
+        <div class="lightbox-date">imgbb 자동 업로드 · itimg.kr ZIP/URL 준비 · si-ran.com 미리보기 링크</div>
+      </div>
+      <button type="button" class="mini-btn" id="hostCloseBtn">닫기 ✕</button>
+    </div>
+
+    <div class="host-sec">
+      <div class="host-sec-title">1) 올릴 캐릭터 · 사진 고르기</div>
+      <div class="host-row">
+        <select id="hostCharSel" aria-label="캐릭터 선택"></select>
+        <button type="button" class="mini-btn" id="hostSelectAllBtn">전체 선택</button>
+        <button type="button" class="mini-btn" id="hostSelectNoneBtn">전체 해제</button>
+      </div>
+      <div class="host-photo-list" id="hostPhotoList"></div>
+      <div class="host-status" id="hostPickStatus"></div>
+    </div>
+
+    <div class="host-sec">
+      <div class="host-sec-title">2) imgbb 자동 업로드</div>
+      <div class="host-warn">⚠️ imgbb는 공개 이미지 호스팅이에요 — 업로드한 사진은 URL을 아는 누구나 볼 수 있어요. 공개돼도 되는 사진만 올려 주세요.</div>
+      <div class="host-row">
+        <input type="text" id="imgbbKeyInput" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="imgbb API 키 붙여넣기">
+        <button type="button" class="mini-btn primary" id="imgbbKeySaveBtn">저장</button>
+      </div>
+      <div class="host-row">
+        <button type="button" class="mini-btn" id="imgbbKeyPasteBtn">📋 붙여넣기</button>
+        <button type="button" class="mini-btn" id="imgbbKeyDeleteBtn">키 삭제</button>
+        <a href="https://api.imgbb.com/" target="_blank" rel="noopener" style="font-size:11.5px; color:var(--accent); font-weight:700; text-decoration:none;">무료 API 키 발급 ↗</a>
+      </div>
+      <div class="host-status" id="imgbbKeyStatus"></div>
+      <div class="host-row">
+        <button type="button" class="mini-btn primary" id="hostImgbbUploadBtn">⬆️ 선택한 사진 imgbb에 업로드</button>
+        <button type="button" class="mini-btn" id="hostImgbbCopyBtn">📋 성공 URL 전체 복사</button>
+      </div>
+      <div class="host-progress" id="hostImgbbProgress"><i id="hostImgbbProgressBar"></i></div>
+      <div class="host-status" id="hostImgbbStatus"></div>
+      <div class="host-results" id="hostImgbbResults"></div>
+    </div>
+
+    <div class="host-sec">
+      <div class="host-sec-title">3) itimg.kr 준비 — ZIP 다운로드 + URL 목록</div>
+      <div class="host-info">ℹ️ itimg.kr은 공개 업로드 API가 없어요(웹에서 드래그&amp;드롭으로 올림). 그래서 ① 올릴 파일을 파일명 규칙대로 한 번에 ZIP으로 내려받고 ② itimg.kr에 올린 뒤 주소가 될 URL 목록을 만들어 드려요.</div>
+      <div class="host-row">
+        <span class="host-field-label">itimg.kr 베이스 URL (회원번호/폴더까지, 예: https://itimg.kr/318/RAI)</span>
+        <input type="text" id="hostItimgBase" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://itimg.kr/회원번호/폴더">
+      </div>
+      <div class="host-row">
+        <select id="hostItimgExt" aria-label="확장자">
+          <option value=".webp">.webp</option>
+          <option value=".png">.png</option>
+          <option value=".jpg">.jpg</option>
+        </select>
+        <select id="hostItimgNameMode" aria-label="파일 이름 규칙">
+          <option value="label">갤러리 사진 이름 그대로</option>
+          <option value="index">번호 (01, 02, …)</option>
+        </select>
+        <label class="host-mini-check"><input type="checkbox" id="hostItimgCharFolder" checked> 캐릭터 폴더 넣기</label>
+      </div>
+      <div class="host-row">
+        <button type="button" class="mini-btn primary" id="hostItimgZipBtn">⬇️ ZIP으로 한 번에 내려받기</button>
+        <button type="button" class="mini-btn" id="hostItimgCopyBtn">📋 URL 전체 복사</button>
+      </div>
+      <div class="host-status" id="hostItimgStatus"></div>
+      <div class="host-out" id="hostItimgUrls"></div>
+    </div>
+
+    <div class="host-sec">
+      <div class="host-sec-title">4) si-ran.com 미리보기 링크</div>
+      <div class="host-info">ℹ️ <b>si-ran.com은 업로드 호스트가 아니라</b> 외부 이미지 URL 템플릿을 받아서 미리보기 해 주는 뷰어예요. 위 itimg.kr(또는 다른 외부 호스팅) URL 템플릿과 캐릭터·의상 코드, 상황 범위를 넣으면 미리보기 링크를 만들어 드려요.</div>
+      <div class="host-row">
+        <span class="host-field-label">이미지 URL 템플릿</span>
+        <input type="text" id="siranTemplate" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://itimg.kr/318/RAI/캐릭터/상황.webp">
+        <button type="button" class="mini-btn" id="siranUseFirstBtn">↑ 위 URL 첫 줄 넣기</button>
+      </div>
+      <div class="host-row">
+        <input type="text" id="siranChars" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="캐릭터 코드 (예: SGB|SGC 또는 SGB~SGC)">
+        <input type="text" id="siranOutfit" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="의상 코드 (예: X)">
+        <input type="text" id="siranRange" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="상황 범위 (예: 1..10)">
+      </div>
+      <div class="host-row">
+        <button type="button" class="mini-btn primary" id="siranCopyBtn">🔗 링크 복사</button>
+        <a class="mini-btn" id="siranOpenLink" href="https://si-ran.com/preview" target="_blank" rel="noopener">🌐 새 탭에서 열기</a>
+        <button type="button" class="mini-btn" id="siranHtmlBtn">💾 바로가기 .html 다운로드</button>
+      </div>
+      <div class="host-status" id="siranStatus"></div>
+      <div class="host-out" id="siranOutLink"></div>
+    </div>
+  </div>
+</div>
+
+<div id="chipDragToast" role="status" aria-live="polite"></div>
 
 <script>
 const TRIGGERS = "masterpiece, best quality, amazing quality";
@@ -3382,7 +3562,7 @@ function loadCharFields() {
     document.getElementById("charAppearance").value = "";
     document.getElementById("charOutfit").value = "";
   } else {
-    hint.textContent = isEditMode ? "수정 중 — 칩을 꾹 눌러 끌면 순서 변경 · 상단 저장 버튼 누르기" : "보기 모드";
+    hint.textContent = isEditMode ? "수정 중 — 칩을 0.35초 꾹 눌러 끌거나 ◀ ▶ 로 순서 변경 · 상단 💾 저장 누르기" : "보기 모드 — 칩 순서를 바꾸려면 상단 ✏️ 수정을 누르세요";
     const data = getSavedCharData(state.charIds[0]);
     document.getElementById("charAppearance").value = data.appearance || "";
     document.getElementById("charOutfit").value = data.outfit || "";
@@ -3602,15 +3782,22 @@ function isEffectAllowedInSafeMode(itemOrId) {
   return SAFE_EFFECT_IDS.has(item.id);
 }
 
-/* ===== v46: 수정 모드 칩 꾹 눌러 끌어서 순서 바꾸기 (표정 · 동작 · 시간대 · 장소) — 폰 실기기 터치 대응 ===== */
+/* ===== v47: 수정 모드 칩 꾹 눌러 끌어서 순서 바꾸기 (표정 · 동작 · 시간대 · 장소) =====
+   v46의 Pointer Events 전용 처리는 안드로이드 Chrome/WebView 가 길게 누르기(≈500ms)에서
+   pointercancel 을 보내면 그대로 정리돼 끌기가 죽었다(헤드리스 CDP 터치에는 이 제스처가 없다).
+   v47은 네이티브 touch 이벤트(touchstart · touchmove{passive:false} · touchend · touchcancel)를 1차 경로로,
+   마우스(mousedown · mousemove · mouseup)를 PC용 2차 경로로 쓰고 pointercancel 은 아예 듣지 않는다.
+   손가락이 닿는 순간부터 문서 레벨 touchmove 를 preventDefault 해 스크롤·pointercancel 예약을 막는다. */
 const CHIP_ORDER_KEY = "pixai_chip_order";
 const CHIP_ORDER_GROUP_LABELS = { expr: "표정", time: "시간대", scene: "장소" };
 const CHIP_LONGPRESS_MS = 350;
-const CHIP_DRAG_MOVE_TOL = 16; // v46: 옛 8px는 손가락 떨림에 바로 취소됐다 — 넉넉하게(스크롤 전환 임계값)
+const CHIP_DRAG_MOVE_TOL = 16; // 손가락 떨림 허용(넘으면 끌기 대신 스크롤)
+const CHIP_TOUCH_MOUSE_GUARD_MS = 800; // 터치 직후 따라오는 호환 마우스 이벤트(mousedown) 무시
 let chipDrag = null;
 let chipSuppressClick = false;
 let chipDragSeq = 0;
-
+let chipLastTouchAt = 0;
+let chipDragToastTimer = null;
 
 function chipOrderGroupLabel(group) {
   if (CHIP_ORDER_GROUP_LABELS[group]) return CHIP_ORDER_GROUP_LABELS[group];
@@ -3692,6 +3879,29 @@ function chipOrderMove(group, fullIds, visibleIds, dragId, targetId, placeAfter)
   return { order: cur, saved: chipOrderMergeVisible(group, fullIds, visibleIds, cur) };
 }
 
+/* v47: 상태 배지(화면 아래 고정 토스트) */
+function chipDragToastShow(text, autoHideMs, armed) {
+  const el = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("chipDragToast") : null;
+  if (!el) return;
+  try { clearTimeout(chipDragToastTimer); } catch (e) {}
+  chipDragToastTimer = null;
+  el.textContent = text || "";
+  if (el.classList) {
+    el.classList.add("show");
+    if (armed) el.classList.add("armed"); else el.classList.remove("armed");
+  }
+  if (autoHideMs && autoHideMs > 0) {
+    chipDragToastTimer = setTimeout(() => { chipDragToastHide(); }, autoHideMs);
+  }
+}
+function chipDragToastHide() {
+  const el = (typeof document !== "undefined" && document.getElementById) ? document.getElementById("chipDragToast") : null;
+  chipDragToastTimer = null;
+  if (!el) return;
+  if (el.classList) { el.classList.remove("show"); el.classList.remove("armed"); }
+  el.textContent = "";
+}
+
 function chipDragChipOf(node, group) {
   let el = node;
   let depth = 0;
@@ -3699,6 +3909,24 @@ function chipDragChipOf(node, group) {
     if (el.dataset && el.dataset.chipId !== undefined && el.dataset.chipGroup === group) return el;
     el = el.parentNode || null;
     depth++;
+  }
+  return null;
+}
+function chipDragTargetIsChip(node) {
+  let el = node;
+  let depth = 0;
+  while (el && depth < 6) {
+    if (el.dataset && el.dataset.chipId !== undefined && el.dataset.chipGroup) return true;
+    el = el.parentNode || null;
+    depth++;
+  }
+  return false;
+}
+function chipDragChipById(container, group, id) {
+  const kids = (container && container.children) || [];
+  for (let i = 0; i < kids.length; i++) {
+    const c = kids[i];
+    if (c && c.dataset && c.dataset.chipGroup === group && c.dataset.chipId === id) return c;
   }
   return null;
 }
@@ -3716,7 +3944,7 @@ function chipDragClearHighlights(container) {
 }
 function chipDragResetGhost(el) {
   if (!el) return;
-  if (el.classList) el.classList.remove("chip-dragging");
+  if (el.classList) { el.classList.remove("chip-dragging"); el.classList.remove("chip-hold"); }
   if (el.style) {
     el.style.left = ""; el.style.top = ""; el.style.width = ""; el.style.height = "";
     el.style.position = ""; el.style.zIndex = ""; el.style.pointerEvents = "";
@@ -3726,6 +3954,7 @@ function chipDragResetGhost(el) {
 function chipDragCleanup() {
   if (!chipDrag) return;
   try { clearTimeout(chipDrag.timer); } catch (e) {}
+  if (chipDrag.el && chipDrag.el.classList) chipDrag.el.classList.remove("chip-hold");
   chipDragClearHighlights(chipDrag.container);
   if (chipDrag.placeholder) {
     const ph = chipDrag.placeholder;
@@ -3737,12 +3966,12 @@ function chipDragCleanup() {
   }
   if (chipDrag.active) {
     chipDragResetGhost(chipDrag.el);
-    try { if (chipDrag.pointerId !== null && chipDrag.el && chipDrag.el.releasePointerCapture) chipDrag.el.releasePointerCapture(chipDrag.pointerId); } catch (e) {}
     try { document.body.classList.remove("chip-drag-active"); } catch (e) {}
   }
+  chipDragToastHide();
   chipDrag = null;
 }
-// v46: 끌고 있는 칩은 손가락을 따라가고, 원래 자리에는 같은 크기의 자리표시(placeholder)를 남겨
+// v47: 끌고 있는 칩은 손가락을 따라가고, 원래 자리에는 같은 크기의 자리표시(placeholder)를 남겨
 //      나머지 칩이 밀리지 않게 한다(대상 칩이 손가락 밑에서 도망가지 않는다)
 function chipDragPlacePlaceholder() {
   if (!chipDrag || chipDrag.placeholder) return;
@@ -3756,7 +3985,7 @@ function chipDragPlacePlaceholder() {
       if (r.width) ph.style.width = Math.round(r.width) + "px";
       if (r.height) ph.style.height = Math.round(r.height) + "px";
     }
-    el.parentNode.insertBefore(ph, el);
+    if (el.parentNode.insertBefore) el.parentNode.insertBefore(ph, el);
     chipDrag.placeholder = ph;
   } catch (e) {}
 }
@@ -3775,26 +4004,33 @@ function chipDragActivate() {
   chipDrag.scrollMode = false;
   const el = chipDrag.el;
   const r = (el && typeof el.getBoundingClientRect === "function") ? el.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
-  // v46: 손가락이 잡은 지점과 칩 모서리의 차이 — 이만큼 유지한 채 칩이 손가락을 따라온다
+  // 손가락이 잡은 지점과 칩 모서리의 차이 — 이만큼 유지한 채 칩이 손가락을 따라온다
   chipDrag.grabDX = chipDrag.curX - r.left;
   chipDrag.grabDY = chipDrag.curY - r.top;
   chipDrag.rect = { left: r.left, top: r.top, width: r.width, height: r.height };
   chipDragPlacePlaceholder();
-  if (el.style) {
+  if (el && el.style) {
     if (r.width) el.style.width = Math.round(r.width) + "px";
     if (r.height) el.style.height = Math.round(r.height) + "px";
     el.style.touchAction = "none";
   }
-  if (el.classList) el.classList.add("chip-dragging");
+  if (el && el.classList) { el.classList.remove("chip-hold"); el.classList.add("chip-dragging"); }
   chipDragMoveGhost(chipDrag.curX, chipDrag.curY);
-  try { if (chipDrag.pointerId !== null && el.setPointerCapture) el.setPointerCapture(chipDrag.pointerId); } catch (e) {}
   try { document.body.classList.add("chip-drag-active"); } catch (e) {}
+  // v47: 길게 누르면 브라우저가 단어를 선택해놓기 전에 선택을 지운다
+  try {
+    if (typeof window !== "undefined" && window.getSelection) {
+      const sel = window.getSelection();
+      if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    }
+  } catch (e) {}
   if (typeof navigator !== "undefined" && navigator && typeof navigator.vibrate === "function") {
-    try { navigator.vibrate(15); } catch (e) {}
+    try { navigator.vibrate(25); } catch (e) {}
   }
+  chipDragToastShow("↕ 손가락을 옮겨 자리를 정하세요", 0, true);
 }
-// v46: 손가락 아래 칩을 찾는다 — 끌고 있는 칩 자신(고스트)은 건너뛴다.
-//      elementsFromPoint 가 있으면 그 목록에서, 없으면 elementFromPoint 하나로 판단(구형·테스트 환경).
+// 손가락 아래 칩을 찾는다 — 끌고 있는 칩 자신(고스트)은 건너뛴다.
+// elementsFromPoint 가 있으면 그 목록에서, 없으면 elementFromPoint 하나로 판단(구형·테스트 환경).
 function chipDragChipAt(x, y) {
   if (!chipDrag) return null;
   const nodes = [];
@@ -3810,46 +4046,46 @@ function chipDragChipAt(x, y) {
   }
   return null;
 }
-function chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn) {
-  if (!isEditMode) return; // v46: 수정 모드에서만 꾹 눌러 끌기
-  if (ev && ev.isPrimary === false) return; // 두 번째 손가락은 무시
-  if (ev && ev.pointerType === "mouse" && typeof ev.button === "number" && ev.button !== 0) return;
+
+/* v47: 공통 시작 — touch(touchstart) 와 마우스(mousedown) 어느 쪽이든 여기로 들어온다 */
+function chipDragStart(x, y, el, group, id, fullIdsFn, rerenderFn, source, touchId) {
+  if (!isEditMode) return; // 수정 모드에서만 꾹 눌러 끌기
   if (chipDrag) {
-    // 끝 신호를 못 받고 남은 이전 끌기가 있으면 정리(같은 손가락으로 이미 끌고 있으면 유지)
-    if (chipDrag.active && chipDrag.el === el && (ev.pointerId === undefined || ev.pointerId === null || chipDrag.pointerId === ev.pointerId)) return;
+    // 끝 신호를 못 받고 남은 이전 후보가 있으면 정리(이미 끌고 있으면 새 후보 시작 안 함)
+    if (chipDrag.active) return;
     chipDragCleanup();
   }
-  const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
-  const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
   const token = ++chipDragSeq;
   chipDrag = {
     token: token, group: group, id: id, el: el, container: el.parentNode,
     startX: x, startY: y, curX: x, curY: y, active: false, scrollMode: false, lastY: y,
     overId: null, overAfter: false, timer: null,
-    pointerId: (ev && ev.pointerId !== undefined) ? ev.pointerId : null,
-    pointerType: (ev && ev.pointerType) ? ev.pointerType : "",
+    source: source || "touch", touchId: (touchId === undefined ? null : touchId),
+    grabDX: 0, grabDY: 0, rect: null,
     fullIdsFn: fullIdsFn, rerenderFn: rerenderFn
   };
+  // v47: 손가락이 닿는 즉시 눌리는 듯한 링(.chip-hold) + 상태 배지로 "지금 누르는 중"을 보여 준다
+  if (el && el.classList) el.classList.add("chip-hold");
+  chipDragToastShow("꾹 누르는 중… 계속 누르면 순서를 옮길 수 있어요", 0, false);
   const t = setTimeout(() => {
     if (!chipDrag || chipDrag.token !== token || chipDrag.active || chipDrag.scrollMode) return;
     chipDragActivate();
   }, CHIP_LONGPRESS_MS);
   if (chipDrag && chipDrag.token === token) chipDrag.timer = t;
 }
-function chipDragOnMove(ev) {
+
+/* v47: 공통 이동 처리 (touchmove · mousemove) */
+function chipDragMoveTo(x, y, ev) {
   if (!chipDrag) return;
-  const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
-  const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
   chipDrag.curX = x; chipDrag.curY = y;
   if (!chipDrag.active) {
     if (chipDrag.scrollMode) {
-      // v46: 칩에 touch-action: none 을 줬으니 브라우저가 스크롤하지 않는다 — 손가락 움직임만큼 직접 스크롤
+      // 칩 위를 바로 쓸면 끌기가 아니라 페이지 스크롤 — 네이티브 스크롤은 막아 두었으니 손가락만큼 직접 스크롤
       const step = chipDrag.lastY - y;
       if (step && typeof window !== "undefined" && typeof window.scrollBy === "function") {
         try { window.scrollBy(0, step); } catch (e) {}
       }
       chipDrag.lastY = y;
-      if (ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
       return;
     }
     const dx = x - chipDrag.startX, dy = y - chipDrag.startY;
@@ -3859,6 +4095,8 @@ function chipDragOnMove(ev) {
       chipDrag.timer = null;
       chipDrag.scrollMode = true;
       chipDrag.lastY = y;
+      if (chipDrag.el && chipDrag.el.classList) chipDrag.el.classList.remove("chip-hold");
+      chipDragToastHide();
     }
     return;
   }
@@ -3875,6 +4113,8 @@ function chipDragOnMove(ev) {
   chipDragClearHighlights(chipDrag.container);
   if (target.classList) target.classList.add(after ? "chip-drop-after" : "chip-drop-before");
 }
+
+/* v47: 놓기 — 끌고 있었으면 순서를 저장하고 다시 그린다. 짧은 탭이면 그대로 클릭 선택 */
 function chipDragOnUp() {
   if (!chipDrag) return null;
   const d = chipDrag;
@@ -3890,15 +4130,22 @@ function chipDragOnUp() {
   }
   const visible = chipDragVisibleIds(d.container, d.group);
   let saved = null;
+  let moved = false;
   if (d.overId && d.overId !== d.id && visible.indexOf(d.id) >= 0 && visible.indexOf(d.overId) >= 0) {
     const fullIds = (typeof d.fullIdsFn === "function") ? d.fullIdsFn() : visible;
     const res = chipOrderMove(d.group, fullIds, visible, d.id, d.overId, d.overAfter);
-    if (res) saved = res.saved;
+    if (res) { saved = res.saved; moved = true; }
   }
   chipDragCleanup();
   // 끌기 직후 따라오는 클릭 선택을 한 번 막는다
   chipSuppressClick = true;
   try { setTimeout(() => { chipSuppressClick = false; }, 400); } catch (e) {}
+  if (moved) {
+    if (typeof navigator !== "undefined" && navigator && typeof navigator.vibrate === "function") {
+      try { navigator.vibrate(10); } catch (e) {}
+    }
+    chipDragToastShow("✅ 자리를 옮겼어요", 900, true);
+  }
   if (saved) {
     if (typeof d.rerenderFn === "function") { try { d.rerenderFn(); } catch (e) {} }
     if (typeof buildPrompt === "function") { try { buildPrompt(); } catch (e) {} }
@@ -3911,29 +4158,211 @@ function chipConsumeClickSuppress() {
   chipSuppressClick = false;
   return true;
 }
+
+/* v47: touch 1차 경로 */
+function chipDragOnTouchStart(ev, el, group, id, fullIdsFn, rerenderFn) {
+  if (!isEditMode) return;
+  chipLastTouchAt = Date.now();
+  if (!ev || !ev.changedTouches || !ev.changedTouches.length) return;
+  if (ev.touches && ev.touches.length > 1) return; // 두 번째 손가락은 무시
+  if (chipDrag && chipDrag.active) return; // 이미 끌고 있으면 유지
+  const t = ev.changedTouches[0];
+  const x = typeof t.clientX === "number" ? t.clientX : 0;
+  const y = typeof t.clientY === "number" ? t.clientY : 0;
+  chipDragStart(x, y, el, group, id, fullIdsFn, rerenderFn, "touch", t.identifier === undefined ? null : t.identifier);
+  chipDragBindTouchDoc();
+}
+function chipDragTouchFromEvent(ev) {
+  if (!ev || !chipDrag) return null;
+  const id = chipDrag.touchId;
+  const lists = [ev.changedTouches, ev.touches];
+  for (let k = 0; k < lists.length; k++) {
+    const list = lists[k];
+    if (!list) continue;
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      if (t && (id === null || t.identifier === id)) return t;
+    }
+  }
+  return null;
+}
+function chipDragOnTouchMove(ev) {
+  chipLastTouchAt = Date.now();
+  if (!chipDrag || chipDrag.source !== "touch") return;
+  const t = chipDragTouchFromEvent(ev);
+  if (!t) return;
+  // v47: 후보·끌기·직접 스크롤 어느 상태에서도 네이티브 스크롤을 막는다
+  //      → 안드로이드 Chrome 이 스크롤 제스처로 넘어가며 pointercancel / 터치취소를 보내는 걸 원천 차단
+  if (ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
+  const x = typeof t.clientX === "number" ? t.clientX : chipDrag.curX;
+  const y = typeof t.clientY === "number" ? t.clientY : chipDrag.curY;
+  chipDragMoveTo(x, y, ev);
+}
+function chipDragOnTouchEnd(ev) {
+  chipLastTouchAt = Date.now();
+  if (!chipDrag || chipDrag.source !== "touch") return;
+  const t = chipDragTouchFromEvent(ev);
+  if (!t) return;
+  const x = (typeof t.clientX === "number") ? t.clientX : chipDrag.curX;
+  const y = (typeof t.clientY === "number") ? t.clientY : chipDrag.curY;
+  if (chipDrag.active) chipDragMoveTo(x, y, ev);
+  // 끌기·스크롤로 끝났으면 브라우저가 보내는 호환 클릭을 취소한다(짧은 탭은 그대로 클릭)
+  if ((chipDrag.active || chipDrag.scrollMode) && ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
+  chipDragOnUp();
+  chipDragUnbindTouchDoc();
+}
+function chipDragOnTouchCancel(ev) {
+  chipLastTouchAt = Date.now();
+  if (!chipDrag || chipDrag.source !== "touch") return;
+  chipDragOnCancel();
+  chipDragUnbindTouchDoc();
+}
+let chipDragTouchDocBound = false;
+function chipDragBindTouchDoc() {
+  if (chipDragTouchDocBound || typeof document === "undefined" || !document.addEventListener) return;
+  chipDragTouchDocBound = true;
+  document.addEventListener("touchmove", chipDragOnTouchMove, { passive: false });
+  document.addEventListener("touchend", chipDragOnTouchEnd, { passive: false });
+  document.addEventListener("touchcancel", chipDragOnTouchCancel);
+  document.addEventListener("selectstart", chipDragOnSelectStart);
+}
+function chipDragUnbindTouchDoc() {
+  if (!chipDragTouchDocBound) return;
+  if (typeof document === "undefined" || !document.removeEventListener) return;
+  chipDragTouchDocBound = false;
+  document.removeEventListener("touchmove", chipDragOnTouchMove);
+  document.removeEventListener("touchend", chipDragOnTouchEnd);
+  document.removeEventListener("touchcancel", chipDragOnTouchCancel);
+  document.removeEventListener("selectstart", chipDragOnSelectStart);
+}
+
+/* v47: 마우스 2차 경로 (PC) — 터치 직후 800ms 안의 호환 mousedown 은 무시해 중복 발동을 막는다 */
+function chipDragOnMouseDown(ev, el, group, id, fullIdsFn, rerenderFn) {
+  if (!isEditMode) return;
+  if (Date.now() - chipLastTouchAt < CHIP_TOUCH_MOUSE_GUARD_MS) return;
+  if (ev && typeof ev.button === "number" && ev.button !== 0) return;
+  const x = ev && typeof ev.clientX === "number" ? ev.clientX : 0;
+  const y = ev && typeof ev.clientY === "number" ? ev.clientY : 0;
+  chipDragStart(x, y, el, group, id, fullIdsFn, rerenderFn, "mouse", null);
+}
+function chipDragOnMouseMove(ev) {
+  if (!chipDrag || chipDrag.source !== "mouse") return;
+  const x = ev && typeof ev.clientX === "number" ? ev.clientX : chipDrag.curX;
+  const y = ev && typeof ev.clientY === "number" ? ev.clientY : chipDrag.curY;
+  if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+  chipDragMoveTo(x, y, ev);
+}
+function chipDragOnMouseUp() {
+  if (!chipDrag || chipDrag.source !== "mouse") return;
+  chipDragOnUp();
+}
+function chipDragOnSelectStart(ev) {
+  if (chipDrag && ev && typeof ev.preventDefault === "function") ev.preventDefault();
+}
+function chipDragOnContextMenu(ev) {
+  if (!ev || typeof ev.preventDefault !== "function") return;
+  if (chipDrag) { ev.preventDefault(); return; }
+  if (isEditMode && chipDragTargetIsChip(ev.target)) ev.preventDefault();
+}
+if (typeof document !== "undefined" && document.addEventListener) {
+  // 마우스·선택·메뉴 차단은 상시, touchmove 등은 후보가 시작될 때만 붙였다 뗀다(평소 스크롤 성능 보존)
+  document.addEventListener("mousemove", chipDragOnMouseMove);
+  document.addEventListener("mouseup", chipDragOnMouseUp);
+  document.addEventListener("contextmenu", chipDragOnContextMenu, true);
+}
+
 function chipDragBind(el, group, id, fullIdsFn, rerenderFn) {
   el.dataset.chipGroup = group;
   el.dataset.chipId = id;
   if (!isEditMode) return; // 수정 모드 OFF: 일반 탭 선택만
-  el.title = chipOrderGroupLabel(group) + " 칩 — 꾹 눌러서 끌면 순서를 바꿀 수 있어요";
-  // v46: 폰 실기기 — touch-action: manipulation 이면 손을 움직이는 순간 브라우저가 스크롤을 가져가며
-  //      pointercancel 로 터치를 끊는다. 칩마다 touch-action: none 으로 끌기를 보장하고,
-  //      텍스트 선택·길게 누르기 메뉴도 차단한다. 스크롤은 chipDragOnMove 가 직접 처리.
+  el.title = chipOrderGroupLabel(group) + " 칩 — 0.35초 꾹 누른 뒤 끌면 순서를 바꿀 수 있어요 (또는 고른 뒤 ◀ ▶)";
+  // v47: 폰 실기기 — 칩마다 touch-action: none + user-select/touch-callout 차단.
+  //      누르는 동안의 스크롤·pointercancel 예약은 문서 레벨 touchmove(preventDefault)가 막는다.
   el.style.touchAction = "none";
   if (el.classList) el.classList.add("chip-drag-arm");
-  el.addEventListener("pointerdown", ev => chipDragOnDown(ev, el, group, id, fullIdsFn, rerenderFn));
-  el.addEventListener("touchmove", ev => {
-    if (chipDrag && chipDrag.active && ev && ev.cancelable && typeof ev.preventDefault === "function") ev.preventDefault();
-  }, { passive: false });
+  if (el.setAttribute) { try { el.setAttribute("draggable", "false"); } catch (e) {} }
+  el.addEventListener("touchstart", ev => chipDragOnTouchStart(ev, el, group, id, fullIdsFn, rerenderFn));
+  el.addEventListener("mousedown", ev => chipDragOnMouseDown(ev, el, group, id, fullIdsFn, rerenderFn));
   el.addEventListener("contextmenu", ev => {
     if (isEditMode && ev && typeof ev.preventDefault === "function") ev.preventDefault();
   });
 }
-if (typeof document !== "undefined" && document.addEventListener) {
-  document.addEventListener("pointermove", chipDragOnMove, { passive: false });
-  document.addEventListener("pointerup", chipDragOnUp);
-  document.addEventListener("pointercancel", chipDragOnCancel);
-  document.addEventListener("contextmenu", ev => { if (chipDrag && ev && typeof ev.preventDefault === "function") ev.preventDefault(); });
+
+/* ===== v47: 수정 모드 ◀ ▶ 칩 순서 이동 바 — 롱프레스가 안 되는 기기에서도 확실히 옮기기 ===== */
+function chipOrderCtlVisible(container, group) {
+  const out = [];
+  const kids = (container && container.children) || [];
+  for (let i = 0; i < kids.length; i++) {
+    const c = kids[i];
+    if (c && c.dataset && c.dataset.chipGroup === group && c.dataset.chipId) out.push(c.dataset.chipId);
+  }
+  return out;
+}
+function chipOrderStep(opts, container, dir) {
+  const visible = chipOrderCtlVisible(container, opts.group);
+  const idx = visible.indexOf(opts.selectedId);
+  if (idx < 0) return null;
+  const neighbor = dir === "prev" ? visible[idx - 1] : visible[idx + 1];
+  if (!neighbor) return null;
+  const fullIds = (typeof opts.fullIdsFn === "function") ? opts.fullIdsFn() : visible.slice();
+  const res = chipOrderMove(opts.group, fullIds, visible, opts.selectedId, neighbor, dir === "next");
+  if (!res) return null;
+  if (typeof opts.rerenderFn === "function") { try { opts.rerenderFn(); } catch (e) {} }
+  if (typeof buildPrompt === "function") { try { buildPrompt(); } catch (e) {} }
+  return res.saved;
+}
+function chipOrderCtlUpdate(containerId, opts) {
+  const container = document.getElementById(containerId);
+  if (!container) return null;
+  let bar = document.getElementById(containerId + "OrderCtl");
+  if (!isEditMode) {
+    if (bar && bar.parentNode && bar.parentNode.removeChild) { try { bar.parentNode.removeChild(bar); } catch (e) {} }
+    return null;
+  }
+  if (!bar && typeof document.createElement === "function") {
+    bar = document.createElement("div");
+    bar.id = containerId + "OrderCtl";
+    bar.className = "chip-order-ctl";
+    bar.dataset.orderCtlFor = containerId;
+    if (container.parentNode && container.parentNode.insertBefore) {
+      try { container.parentNode.insertBefore(bar, container.nextSibling || null); } catch (e) {}
+    }
+  }
+  if (!bar) return null;
+  bar.innerHTML = "";
+  const visible = chipOrderCtlVisible(container, opts.group);
+  const idx = visible.indexOf(opts.selectedId);
+  const groupName = chipOrderGroupLabel(opts.group);
+  const label = document.createElement("span");
+  label.className = "chip-order-ctl-label";
+  let selName = "";
+  if (idx >= 0) {
+    const selEl = chipDragChipById(container, opts.group, opts.selectedId);
+    selName = selEl ? String(selEl.textContent || "") : String(opts.selectedId);
+  }
+  label.textContent = (idx >= 0)
+    ? ("↕ " + groupName + " ‘" + selName + "’ " + (idx + 1) + "/" + visible.length)
+    : ("↕ " + groupName + " 순서 (" + visible.length + "개)");
+  bar.appendChild(label);
+  const mkBtn = (txt, dir, disabled) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mini-btn";
+    b.textContent = txt;
+    b.disabled = !!disabled;
+    b.dataset.orderMove = dir;
+    b.setAttribute("aria-label", txt);
+    b.onclick = () => { if (!b.disabled) chipOrderStep(opts, container, dir); };
+    bar.appendChild(b);
+    return b;
+  };
+  mkBtn("◀ 앞으로", "prev", idx <= 0);
+  mkBtn("뒤로 ▶", "next", idx < 0 || idx >= visible.length - 1);
+  const hint = document.createElement("span");
+  hint.className = "chip-order-ctl-hint";
+  hint.textContent = "칩을 0.35초 이상 꾹 누른 뒤 끌어도 옮길 수 있어요";
+  bar.appendChild(hint);
+  return bar;
 }
 
 function renderActionSection() {
@@ -4131,6 +4560,7 @@ function renderActionSection() {
       sumWrap.style.display = "none";
     }
   }
+  chipOrderCtlUpdate("actionChips", { group: actionOrderGroup, selectedId: state.actionId, fullIdsFn: actionFullIds, rerenderFn: renderActionSection });
   autoGrowAll();
 }
 
@@ -4172,6 +4602,7 @@ function renderExprChips() {
   } else {
     exprEditBox.style.display = "none";
   }
+  chipOrderCtlUpdate("exprChips", { group: "expr", selectedId: state.exprId, fullIdsFn: exprFullIds, rerenderFn: renderExprChips });
   autoGrowAll();
 }
 
@@ -4307,6 +4738,7 @@ function renderCameraChips() {
     renderEffectEditBox();
   }
   renderAreolaControls();
+  chipOrderCtlUpdate("lightingChips", { group: "time", selectedId: state.lightingId, fullIdsFn: () => LIGHTINGS.map(x => x.id), rerenderFn: renderCameraChips });
 }
 
 // v45: 커스텀 연출 토글 편집 칸 — 수정 모드에서만 표시
@@ -4492,6 +4924,7 @@ function renderBgChips() {
   } else {
     bgEditBox.style.display = "none";
   }
+  chipOrderCtlUpdate("bgChips", { group: "scene", selectedId: state.bgId, fullIdsFn: sceneFullIds, rerenderFn: renderBgChips });
   autoGrowAll();
 }
 
@@ -7409,6 +7842,14 @@ function buildGalleryCard(charId, photos, primaryId, orphan) {
       pin.textContent = "⭐ 기본";
       wrap.appendChild(pin);
     }
+    if (photo.hostedUrl) {
+      // v47: 외부 호스팅에 올라간 사진 표시
+      const hpin = document.createElement("span");
+      hpin.className = "hosted-pin";
+      hpin.textContent = "🔗";
+      hpin.title = "외부 호스팅됨";
+      wrap.appendChild(hpin);
+    }
     const del = document.createElement("button");
     del.type = "button";
     del.className = "thumb-del";
@@ -7625,6 +8066,8 @@ function openGalleryLightbox(charId, photos, index) {
     dl.href = galleryLbUrl;
     dl.download = galleryFileName(charId, photo, photos);
   }
+  const copyHosted = document.getElementById("lbCopyHostedBtn");
+  if (copyHosted) copyHosted.style.display = photo.hostedUrl ? "" : "none";
 
   const box = document.getElementById("galleryLightbox");
   if (box) { box.classList.add("open"); box.setAttribute("aria-hidden", "false"); }
@@ -7770,7 +8213,712 @@ document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   const box = document.getElementById("galleryLightbox");
   if (box && box.classList.contains("open")) closeGalleryLightbox();
+  const hbox = document.getElementById("galleryHostModal");
+  if (hbox && hbox.classList.contains("open")) { try { hostCloseModal(); } catch (err) {} }
 });
+
+/* ===== v47: 갤러리 외부 호스팅 모달 (imgbb 자동 업로드 · itimg.kr ZIP/URL 준비 · si-ran.com 미리보기 링크) =====
+   · imgbb : POST https://api.imgbb.com/1/upload?key={KEY} — API 키는 localStorage(pixai_imgbb_key, 입력칸 type=text)
+   · itimg.kr : 공개 업로드 API가 없어서(웹에서 드래그&드롭) 파일명 규칙대로 무압축 ZIP을 만들어 한 번에 내려받고,
+     same 규칙으로 itimg.kr 베이스 URL + 확장자 → URL 목록을 만들어 복사한다.
+   · si-ran.com : 업로드 호스트가 아니라 외부 이미지 URL 템플릿을 미리보기 해 주는 뷰어 —
+     https://si-ran.com/preview?t={encodeURIComponent(템플릿)}&c={캐릭터코드(~)}&l={의상코드}&s={상황범위} 링크 생성 + .html 바로가기. */
+const IMGBB_KEY_STORAGE = "pixai_imgbb_key";
+const HOST_SETTINGS_KEY = "pixai_host_settings";
+const IMGBB_API_ENDPOINT = "https://api.imgbb.com/1/upload";
+const SIRAN_PREVIEW_BASE = "https://si-ran.com/preview";
+
+function hostLsGet(key) { try { return localStorage.getItem(key) || ""; } catch (e) { return ""; } }
+function hostLsSet(key, val) {
+  try { if (val === null || val === undefined) localStorage.removeItem(key); else localStorage.setItem(key, String(val)); } catch (e) {}
+}
+function imgbbReadKey() { return hostLsGet(IMGBB_KEY_STORAGE).trim(); }
+function imgbbWriteKey(key) { hostLsSet(IMGBB_KEY_STORAGE, String(key || "").trim()); }
+function imgbbUploadUrl(key) { return IMGBB_API_ENDPOINT + "?key=" + encodeURIComponent(key); }
+
+function hostSettingsLoad() {
+  let o = {};
+  try { o = JSON.parse(hostLsGet(HOST_SETTINGS_KEY) || "{}"); } catch (e) { o = {}; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) o = {};
+  return o;
+}
+function hostSettingsSave(patch) {
+  const cur = hostSettingsLoad();
+  Object.keys(patch || {}).forEach(k => { cur[k] = patch[k]; });
+  hostLsSet(HOST_SETTINGS_KEY, JSON.stringify(cur));
+  return cur;
+}
+
+/* ---------- 파일명 규칙 (itimg.kr ZIP 안의 이름과 URL 목록이 같은 규칙을 쓴다) ---------- */
+function hostSanitizeSeg(s, fallback) {
+  const cleaned = String(s === null || s === undefined ? "" : s)
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, "_")
+    .replace(/^[._]+|[._]+$/g, "")
+    .slice(0, 60);
+  return cleaned || (fallback || "item");
+}
+function hostCharFolderName(charId) {
+  const c = CHARS[charId];
+  const nm = c ? String(c.name || "") : "";
+  // "샬럿 (푸른수염)" 처럼 괄호 부제가 있으면 떼고 이름만
+  const base = nm.replace(/\s*\([^)]*\)\s*$/, "").trim() || nm || charId || "캐릭터";
+  return hostSanitizeSeg(base, "캐릭터");
+}
+function hostPhotoBaseName(photo, index, nameMode) {
+  if (nameMode === "index") return String(index + 1).padStart(2, "0");
+  const label = (typeof galleryPhotoLabel === "function") ? galleryPhotoLabel(photo) : (photo && photo.label) || "";
+  return hostSanitizeSeg(label, "사진_" + String(index + 1).padStart(2, "0"));
+}
+function hostEntryPath(opts, photo, index) {
+  const ext = opts.ext || ".webp";
+  const base = hostPhotoBaseName(photo, index, opts.nameMode) + ext;
+  if (opts.charFolder) return hostCharFolderName((photo && photo.charId) || opts.charId) + "/" + base;
+  return base;
+}
+function hostBuildItimgUrl(baseUrl, relPath) {
+  let base = String(baseUrl || "").trim().replace(/\/+$/, "");
+  if (!base) return "";
+  if (!/^https?:\/\//i.test(base)) base = "https://" + base;
+  const segs = String(relPath || "").split("/").filter(Boolean).map(s => encodeURIComponent(s));
+  return base + "/" + segs.join("/");
+}
+
+/* ---------- 무압축(store, method 0) ZIP — 외부 라이브러리 0개 순수 JS ---------- */
+function hostUtf8Bytes(str) {
+  const s = String(str === null || str === undefined ? "" : str);
+  if (typeof TextEncoder !== "undefined") { try { return new TextEncoder().encode(s); } catch (e) {} }
+  const out = [];
+  for (let i = 0; i < s.length; i++) {
+    let code = s.charCodeAt(i);
+    if (code >= 0xD800 && code <= 0xDBFF && i + 1 < s.length) {
+      const next = s.charCodeAt(i + 1);
+      if (next >= 0xDC00 && next <= 0xDFFF) { code = 0x10000 + ((code - 0xD800) << 10) + (next - 0xDC00); i++; }
+    }
+    if (code < 0x80) out.push(code);
+    else if (code < 0x800) out.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+    else if (code < 0x10000) out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+    else out.push(0xF0 | (code >> 18), 0x80 | ((code >> 12) & 0x3F), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+  }
+  return new Uint8Array(out);
+}
+let hostCrcTable = null;
+function hostCrc32(bytes) {
+  if (!hostCrcTable) {
+    hostCrcTable = new Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      hostCrcTable[n] = c >>> 0;
+    }
+  }
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = hostCrcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function hostDosDateTime(d) {
+  const dt = (d && typeof d.getFullYear === "function") ? d : new Date();
+  const year = Math.max(1980, dt.getFullYear());
+  const time = ((dt.getHours() & 0x1F) << 11) | ((dt.getMinutes() & 0x3F) << 5) | ((Math.floor(dt.getSeconds() / 2)) & 0x1F);
+  const date = (((year - 1980) & 0x7F) << 9) | (((dt.getMonth() + 1) & 0x0F) << 5) | (dt.getDate() & 0x1F);
+  return { time: time & 0xFFFF, date: date & 0xFFFF };
+}
+function hostZipPushU16(arr, v) { arr.push(v & 0xFF, (v >>> 8) & 0xFF); }
+function hostZipPushU32(arr, v) { arr.push(v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF); }
+function buildStoreZipBytes(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  list.forEach(ent => {
+    const nameBytes = hostUtf8Bytes(ent && ent.name);
+    const raw = ent && ent.data;
+    const data = (raw && typeof raw.length === "number") ? raw : hostUtf8Bytes(String(raw || ""));
+    const crc = hostCrc32(data);
+    const dt = hostDosDateTime(ent && ent.date);
+    const local = [];
+    hostZipPushU32(local, 0x04034b50); // local file header
+    hostZipPushU16(local, 20); // version needed to extract
+    hostZipPushU16(local, 0x0800); // UTF-8 파일명 flag
+    hostZipPushU16(local, 0); // method: store(무압축)
+    hostZipPushU16(local, dt.time);
+    hostZipPushU16(local, dt.date);
+    hostZipPushU32(local, crc);
+    hostZipPushU32(local, data.length);
+    hostZipPushU32(local, data.length);
+    hostZipPushU16(local, nameBytes.length);
+    hostZipPushU16(local, 0);
+    const localHead = new Uint8Array(local);
+    chunks.push(localHead); chunks.push(nameBytes); chunks.push(data);
+    const cd = [];
+    hostZipPushU32(cd, 0x02014b50); // central directory header
+    hostZipPushU16(cd, 20); // version made by
+    hostZipPushU16(cd, 20); // version needed
+    hostZipPushU16(cd, 0x0800);
+    hostZipPushU16(cd, 0);
+    hostZipPushU16(cd, dt.time);
+    hostZipPushU16(cd, dt.date);
+    hostZipPushU32(cd, crc);
+    hostZipPushU32(cd, data.length);
+    hostZipPushU32(cd, data.length);
+    hostZipPushU16(cd, nameBytes.length);
+    hostZipPushU16(cd, 0); // extra len
+    hostZipPushU16(cd, 0); // comment len
+    hostZipPushU16(cd, 0); // disk number start
+    hostZipPushU16(cd, 0); // internal attrs
+    hostZipPushU32(cd, 0); // external attrs
+    hostZipPushU32(cd, offset); // local header offset
+    central.push(new Uint8Array(cd)); central.push(nameBytes);
+    offset += localHead.length + nameBytes.length + data.length;
+  });
+  let cdSize = 0;
+  central.forEach(c => { cdSize += c.length; });
+  const eocd = [];
+  hostZipPushU32(eocd, 0x06054b50);
+  hostZipPushU16(eocd, 0);
+  hostZipPushU16(eocd, 0);
+  hostZipPushU16(eocd, list.length);
+  hostZipPushU16(eocd, list.length);
+  hostZipPushU32(eocd, cdSize);
+  hostZipPushU32(eocd, offset);
+  hostZipPushU16(eocd, 0);
+  const all = [];
+  chunks.forEach(c => all.push(c));
+  central.forEach(c => all.push(c));
+  all.push(new Uint8Array(eocd));
+  let total = 0;
+  all.forEach(c => { total += c.length; });
+  const out = new Uint8Array(total);
+  let p = 0;
+  all.forEach(c => { out.set(c, p); p += c.length; });
+  return out;
+}
+
+/* ---------- si-ran.com 미리보기 링크 ---------- */
+function siranNormalizeChars(raw) {
+  // '|' 또는 '~' 구분 → si-ran 공식 예시처럼 '~' 로 통일
+  return String(raw || "").split(/[|~]/).map(s => s.trim()).filter(Boolean).join("~");
+}
+function siranEncodeChars(c) {
+  return encodeURIComponent(c).replace(/~/g, "%7E");
+}
+function siranBuildPreviewUrl(template, chars, outfit, range) {
+  const t = String(template || "").trim();
+  if (!t) return "";
+  const c = siranNormalizeChars(chars);
+  const l = String(outfit || "").trim();
+  const s = String(range || "").trim();
+  const parts = ["t=" + encodeURIComponent(t)];
+  if (c) parts.push("c=" + siranEncodeChars(c));
+  if (l) parts.push("l=" + encodeURIComponent(l));
+  if (s) parts.push("s=" + encodeURIComponent(s));
+  return SIRAN_PREVIEW_BASE + "?" + parts.join("&");
+}
+function siranBuildShortcutHtml(url) {
+  const hrefAttr = String(url || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const metaUrl = String(url || "").replace(/"/g, "%22");
+  return '<!DOCTYPE html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<title>si-ran 미리보기 바로가기</title>\n'
+    + '<meta http-equiv="refresh" content="0; url=' + metaUrl + '">\n</head>\n<body>\n'
+    + '<p><a href="' + hrefAttr + '">si-ran 미리보기 열기</a></p>\n'
+    + '<script>window.location.href = ' + JSON.stringify(String(url || "")) + ';<\/script>\n</body>\n</html>\n';
+}
+
+/* ---------- 공통 다운로드·복사 ---------- */
+function hostDownloadBlob(blob, fileName) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    try { a.style.display = "none"; } catch (e) {}
+    document.body.appendChild(a);
+    if (a.click) a.click();
+    setTimeout(() => {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      try { if (a.parentNode && a.parentNode.removeChild) a.parentNode.removeChild(a); } catch (e) {}
+    }, 1500);
+    return true;
+  } catch (e) { return false; }
+}
+function hostCopyText(text) {
+  const t = String(text || "");
+  if (!t) return Promise.resolve(false);
+  try {
+    if (typeof navigator !== "undefined" && navigator && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      return navigator.clipboard.writeText(t).then(() => true).catch(() => hostCopyFallback(t));
+    }
+  } catch (e) {}
+  return Promise.resolve(hostCopyFallback(t));
+}
+function hostCopyFallback(t) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    ta.setAttribute("readonly", "readonly");
+    ta.style.position = "fixed"; ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    if (ta.focus) ta.focus();
+    if (ta.select) ta.select();
+    const ok = (typeof document.execCommand === "function") && document.execCommand("copy");
+    try { if (ta.parentNode && ta.parentNode.removeChild) ta.parentNode.removeChild(ta); } catch (e) {}
+    return !!ok;
+  } catch (e) { return false; }
+}
+
+/* ---------- imgbb 업로드 ---------- */
+function imgbbParseError(data, status) {
+  if (data && data.error) {
+    if (typeof data.error === "string") return data.error;
+    if (data.error.message) return String(data.error.message);
+  }
+  return "HTTP " + status;
+}
+function imgbbUploadBlob(blob, key, name) {
+  return new Promise((resolve, reject) => {
+    if (!key) { reject(new Error("imgbb API 키가 없어요")); return; }
+    if (typeof fetch !== "function" || typeof FormData === "undefined") { reject(new Error("이 브라우저는 업로드를 지원하지 않아요")); return; }
+    let form;
+    try {
+      form = new FormData();
+      form.append("image", blob, (name || "image") + ".jpg");
+      if (name) form.append("name", String(name));
+    } catch (e) { reject(e); return; }
+    fetch(imgbbUploadUrl(key), { method: "POST", body: form })
+      .then(res => {
+        if (res && typeof res.json === "function") {
+          return res.json().then(j => ({ res, j })).catch(() => ({ res, j: null }));
+        }
+        return { res, j: null };
+      })
+      .then(({ res, j }) => {
+        const ok = res && res.ok !== false && (!res.status || (res.status >= 200 && res.status < 300));
+        if (!ok || !j || !j.success || !j.data || !j.data.url) {
+          reject(new Error(imgbbParseError(j, res && res.status)));
+          return;
+        }
+        resolve({ url: String(j.data.url), deleteUrl: j.data.delete_url ? String(j.data.delete_url) : "" });
+      })
+      .catch(err => reject(err || new Error("네트워크 오류")));
+  });
+}
+function galleryUpdatePhotoHostedUrl(photoId, url, host) {
+  return galleryGet(photoId).then(rec => {
+    if (!rec) throw new Error("사진을 찾지 못했어요.");
+    if (url) {
+      rec.hostedUrl = String(url);
+      rec.hostedHost = String(host || "imgbb");
+      rec.hostedAt = Date.now();
+    } else {
+      delete rec.hostedUrl; delete rec.hostedHost; delete rec.hostedAt;
+    }
+    return galleryPut(rec).then(() => rec);
+  });
+}
+
+/* ---------- 모달 상태·렌더 ---------- */
+let hostAllPhotos = [];
+let hostModalState = { charId: "__all__", selected: {}, lastImgbbUrls: [], uploadBusy: false };
+
+function hostSetStatus(id, text, kind) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text || "";
+  if (el.classList) {
+    el.classList.remove("ok"); el.classList.remove("err");
+    if (kind === "ok") el.classList.add("ok");
+    else if (kind === "err") el.classList.add("err");
+  }
+}
+function hostCharPhotos(all, charId) {
+  return (Array.isArray(all) ? all : [])
+    .filter(p => p && p.id && (charId === "__all__" || p.charId === charId))
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id)));
+}
+function hostVisiblePhotos() {
+  return hostCharPhotos(hostAllPhotos, hostModalState.charId);
+}
+function hostSelectedPhotos() {
+  const visible = hostVisiblePhotos();
+  return visible.filter(p => hostModalState.selected[p.id] !== false);
+}
+function hostItimgOptions() {
+  const baseEl = document.getElementById("hostItimgBase");
+  const extEl = document.getElementById("hostItimgExt");
+  const modeEl = document.getElementById("hostItimgNameMode");
+  const folderEl = document.getElementById("hostItimgCharFolder");
+  return {
+    base: baseEl ? String(baseEl.value || "").trim() : "",
+    ext: extEl ? String(extEl.value || ".webp") : ".webp",
+    nameMode: modeEl ? String(modeEl.value || "label") : "label",
+    charFolder: folderEl ? !!folderEl.checked : true
+  };
+}
+function hostItimgUrlList() {
+  const opts = hostItimgOptions();
+  if (!opts.base) return [];
+  const selected = hostSelectedPhotos();
+  return selected.map((photo, i) => hostBuildItimgUrl(opts.base, hostEntryPath({
+    ext: opts.ext, nameMode: opts.nameMode, charFolder: opts.charFolder, charId: photo.charId
+  }, photo, i))).filter(Boolean);
+}
+function hostRenderPhotoList() {
+  const list = document.getElementById("hostPhotoList");
+  if (!list) return;
+  list.innerHTML = "";
+  const visible = hostVisiblePhotos();
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "hint";
+    empty.style.margin = "0";
+    empty.textContent = "이 캐릭터에는 저장된 사진이 없어요. 갤러리에서 ‘+ 사진 추가’로 먼저 넣어 주세요.";
+    list.appendChild(empty);
+  } else {
+    visible.forEach(photo => {
+      const row = document.createElement("label");
+      row.className = "host-photo-row";
+      row.dataset.photoId = photo.id;
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = hostModalState.selected[photo.id] !== false;
+      cb.dataset.photoId = photo.id;
+      cb.onchange = () => { hostModalState.selected[photo.id] = !!cb.checked; hostRenderPhotoList(); hostUpdateOutputs(); };
+      row.appendChild(cb);
+      const url = (typeof galleryPhotoUrl === "function") ? galleryPhotoUrl(photo) : "";
+      if (url) {
+        const im = document.createElement("img");
+        im.src = url; im.alt = "";
+        row.appendChild(im);
+      }
+      const lab = document.createElement("span");
+      lab.className = "hp-label";
+      lab.textContent = (typeof galleryPhotoLabelText === "function") ? galleryPhotoLabelText(photo) : (photo.label || photo.id);
+      row.appendChild(lab);
+      if (photo.hostedUrl) {
+        const tag = document.createElement("span");
+        tag.className = "hp-tag";
+        tag.textContent = "🔗 호스팅됨";
+        row.appendChild(tag);
+      }
+      list.appendChild(row);
+    });
+  }
+  const total = visible.length;
+  const picked = hostSelectedPhotos().length;
+  hostSetStatus("hostPickStatus", total ? ("이 캐릭터 사진 " + total + "장 중 " + picked + "장 선택됨") : "", "");
+}
+function hostUpdateOutputs() {
+  const urls = hostItimgUrlList();
+  const box = document.getElementById("hostItimgUrls");
+  if (box) box.textContent = urls.join("\n");
+  hostSetStatus("hostItimgStatus", urls.length ? (urls.length + "개 URL 준비됨 · ZIP을 내려받아 itimg.kr에 올린 뒤 같은 이름으로 쓰세요.") : (hostItimgOptions().base ? "선택한 사진이 없어요." : "itimg.kr 베이스 URL을 넣으면 URL 목록이 만들어져요."), (urls.length && hostItimgOptions().base) ? "ok" : "");
+  hostRenderSiranLink();
+  const picked = hostSelectedPhotos().length;
+  hostSetStatus("hostPickStatus", hostVisiblePhotos().length ? ("이 캐릭터 사진 " + hostVisiblePhotos().length + "장 중 " + picked + "장 선택됨") : "", "");
+}
+function hostRenderSiranLink() {
+  const tplEl = document.getElementById("siranTemplate");
+  const charsEl = document.getElementById("siranChars");
+  const outfitEl = document.getElementById("siranOutfit");
+  const rangeEl = document.getElementById("siranRange");
+  const url = siranBuildPreviewUrl(
+    tplEl ? tplEl.value : "",
+    charsEl ? charsEl.value : "",
+    outfitEl ? outfitEl.value : "",
+    rangeEl ? rangeEl.value : ""
+  );
+  const out = document.getElementById("siranOutLink");
+  if (out) out.textContent = url;
+  const open = document.getElementById("siranOpenLink");
+  if (open) open.href = url || "https://si-ran.com/preview";
+  hostModalState.siranUrl = url;
+  hostSetStatus("siranStatus", url ? "✅ 링크가 만들어졌어요 — 복사하거나 새 탭에서 열어 보세요." : "이미지 URL 템플릿을 넣으면 si-ran.com 미리보기 링크가 만들어져요.", url ? "ok" : "");
+  return url;
+}
+function hostPopulateCharSel() {
+  const sel = document.getElementById("hostCharSel");
+  if (!sel) return;
+  sel.innerHTML = "";
+  const optAll = document.createElement("option");
+  optAll.value = "__all__";
+  optAll.textContent = "전체 캐릭터";
+  sel.appendChild(optAll);
+  const ids = (typeof galleryCharOrder === "function") ? galleryCharOrder() : Object.keys(CHARS);
+  ids.forEach(id => {
+    if (!CHARS[id]) return;
+    const o = document.createElement("option");
+    o.value = id;
+    o.textContent = CHARS[id].name;
+    sel.appendChild(o);
+  });
+  sel.value = hostModalState.charId;
+}
+function hostReloadPhotos() {
+  if (typeof galleryGetAll !== "function") return Promise.resolve();
+  return galleryGetAll().then(list => {
+    hostAllPhotos = Array.isArray(list) ? list : [];
+    hostRenderPhotoList();
+    hostUpdateOutputs();
+  }).catch(err => {
+    hostSetStatus("hostPickStatus", "갤러리를 읽지 못했어요: " + (err && err.message ? err.message : err), "err");
+  });
+}
+function hostApplySettingsToInputs() {
+  const keyEl = document.getElementById("imgbbKeyInput");
+  if (keyEl) keyEl.value = imgbbReadKey();
+  hostSetStatus("imgbbKeyStatus", imgbbReadKey() ? "✅ imgbb API 키가 저장돼 있어요." : "imgbb 무료 API 키를 넣고 저장해 주세요.", imgbbReadKey() ? "ok" : "");
+  const s = hostSettingsLoad();
+  const set = (id, v, def) => { const el = document.getElementById(id); if (el) el.value = (v === undefined || v === null) ? def : v; };
+  set("hostItimgBase", s.itimgBase, "");
+  set("hostItimgExt", s.itimgExt, ".webp");
+  set("hostItimgNameMode", s.itimgNameMode, "label");
+  const folder = document.getElementById("hostItimgCharFolder");
+  if (folder) folder.checked = (s.itimgCharFolder === undefined) ? true : !!s.itimgCharFolder;
+  set("siranChars", s.siranChars, "");
+  set("siranOutfit", s.siranOutfit, "X");
+  set("siranRange", s.siranRange, "");
+  set("siranTemplate", s.siranTemplate, "");
+}
+function hostSaveSettingsFromInputs() {
+  const val = id => { const el = document.getElementById(id); return el ? String(el.value || "") : ""; };
+  const folder = document.getElementById("hostItimgCharFolder");
+  hostSettingsSave({
+    itimgBase: val("hostItimgBase").trim(),
+    itimgExt: val("hostItimgExt") || ".webp",
+    itimgNameMode: val("hostItimgNameMode") || "label",
+    itimgCharFolder: folder ? !!folder.checked : true,
+    siranTemplate: val("siranTemplate").trim(),
+    siranChars: val("siranChars"),
+    siranOutfit: val("siranOutfit"),
+    siranRange: val("siranRange")
+  });
+}
+function hostOpenModal() {
+  const box = document.getElementById("galleryHostModal");
+  if (!box) return;
+  hostModalState.charId = (galleryFilter && galleryFilter !== "all" && CHARS[galleryFilter]) ? galleryFilter : "__all__";
+  hostApplySettingsToInputs();
+  hostPopulateCharSel();
+  box.classList.add("open");
+  box.setAttribute("aria-hidden", "false");
+  hostReloadPhotos();
+  hostUpdateOutputs();
+}
+function hostCloseModal() {
+  const box = document.getElementById("galleryHostModal");
+  if (!box) return;
+  box.classList.remove("open");
+  box.setAttribute("aria-hidden", "true");
+}
+
+/* ---------- 버튼 동작 ---------- */
+function hostRenderImgbbResults() {
+  const box = document.getElementById("hostImgbbResults");
+  if (!box) return;
+  box.innerHTML = "";
+  (hostModalState.results || []).forEach(r => {
+    const div = document.createElement("div");
+    div.className = "host-result" + (r.ok ? "" : " err");
+    if (r.ok) {
+      div.textContent = "✅ " + r.label + " — " + r.url;
+    } else {
+      div.textContent = "❌ " + r.label + " — " + r.error;
+    }
+    box.appendChild(div);
+  });
+}
+function hostSetImgbbProgress(done, total) {
+  const wrap = document.getElementById("hostImgbbProgress");
+  const bar = document.getElementById("hostImgbbProgressBar");
+  if (wrap) { if (done === null) wrap.classList.remove("show"); else wrap.classList.add("show"); }
+  if (bar) bar.style.width = (total > 0 ? Math.round((done / total) * 100) : 0) + "%";
+}
+function hostUploadSelectedToImgbb() {
+  const key = imgbbReadKey();
+  if (!key) { hostSetStatus("imgbbKeyStatus", "먼저 imgbb API 키를 입력하고 저장해 주세요.", "err"); return Promise.resolve({ ok: 0, failed: 0 }); }
+  if (hostModalState.uploadBusy) return Promise.resolve({ ok: 0, failed: 0 });
+  const sel = hostSelectedPhotos();
+  if (!sel.length) { hostSetStatus("hostImgbbStatus", "업로드할 사진을 먼저 골라 주세요.", "err"); return Promise.resolve({ ok: 0, failed: 0 }); }
+  hostModalState.uploadBusy = true;
+  hostModalState.results = [];
+  hostModalState.lastImgbbUrls = [];
+  hostRenderImgbbResults();
+  const btn = document.getElementById("hostImgbbUploadBtn");
+  if (btn) btn.disabled = true;
+  hostSetImgbbProgress(0, sel.length);
+  let ok = 0, failed = 0, done = 0;
+  const chain = sel.reduce((p, photo, i) => p.then(() => {
+    const label = (typeof galleryPhotoLabel === "function" && galleryPhotoLabel(photo)) || ("사진 " + (i + 1));
+    hostSetStatus("hostImgbbStatus", "업로드 중… " + (i + 1) + "/" + sel.length + " (" + label + ")", "");
+    const name = hostPhotoBaseName(photo, i, "label");
+    return imgbbUploadBlob(photo.blob, key, name).then(up => {
+      ok++;
+      photo.hostedUrl = up.url; photo.hostedHost = "imgbb"; photo.hostedAt = Date.now();
+      hostModalState.lastImgbbUrls.push(up.url);
+      hostModalState.results.push({ ok: true, label: label, url: up.url });
+      return galleryUpdatePhotoHostedUrl(photo.id, up.url, "imgbb").catch(() => {});
+    }).catch(err => {
+      failed++;
+      hostModalState.results.push({ ok: false, label: label, error: (err && err.message ? err.message : String(err)) });
+    }).then(() => {
+      done++;
+      hostSetImgbbProgress(done, sel.length);
+      hostRenderImgbbResults();
+    });
+  }), Promise.resolve());
+  return chain.then(() => {
+    hostModalState.uploadBusy = false;
+    if (btn) btn.disabled = false;
+    hostSetStatus("hostImgbbStatus", "✅ " + ok + "장 업로드 완료" + (failed ? " · ❌ " + failed + "장 실패" : ""), failed ? "err" : "ok");
+    hostRenderPhotoList();
+    try { if (appCurrentView === "gallery") renderGallery(); } catch (e) {}
+    return { ok: ok, failed: failed };
+  });
+}
+function hostDownloadItimgZip() {
+  const sel = hostSelectedPhotos();
+  if (!sel.length) { hostSetStatus("hostItimgStatus", "ZIP으로 만들 사진을 먼저 골라 주세요.", "err"); return Promise.resolve(null); }
+  const opts = hostItimgOptions();
+  hostSetStatus("hostItimgStatus", "ZIP 만드는 중… (" + sel.length + "장)", "");
+  const jobs = sel.map((photo, i) => {
+    const rel = hostEntryPath({ ext: opts.ext, nameMode: opts.nameMode, charFolder: opts.charFolder, charId: photo.charId }, photo, i);
+    const toBytes = () => {
+      if (photo.blob && typeof photo.blob.arrayBuffer === "function") {
+        return photo.blob.arrayBuffer().then(buf => new Uint8Array(buf)).catch(() => new Uint8Array(0));
+      }
+      return new Promise(resolve => {
+        try {
+          const fr = new FileReader();
+          fr.onload = () => resolve(new Uint8Array(fr.result || []));
+          fr.onerror = () => resolve(new Uint8Array(0));
+          fr.readAsArrayBuffer(photo.blob);
+        } catch (e) { resolve(new Uint8Array(0)); }
+      });
+    };
+    return toBytes().then(data => ({ name: rel, data: data, date: new Date(photo.createdAt || Date.now()) }));
+  });
+  return Promise.all(jobs).then(entries => {
+    const bytes = buildStoreZipBytes(entries);
+    const zipBlob = new Blob([bytes], { type: "application/zip" });
+    const baseName = hostModalState.charId === "__all__" ? "all" : hostCharFolderName(hostModalState.charId);
+    const fname = hostSanitizeSeg(baseName) + "_itimg.zip";
+    hostDownloadBlob(zipBlob, fname);
+    hostSetStatus("hostItimgStatus", "✅ " + entries.length + "장 ZIP을 만들었어요 (" + fname + " · " + bytes.length.toLocaleString() + "바이트). itimg.kr에 올린 뒤 URL 목록을 쓰세요.", "ok");
+    return { name: fname, count: entries.length, bytes: bytes.length, entries: entries.map(e => e.name), blob: zipBlob };
+  }).catch(err => {
+    hostSetStatus("hostItimgStatus", "ZIP을 만들지 못했어요: " + (err && err.message ? err.message : err), "err");
+    return null;
+  });
+}
+function siranDownloadShortcut() {
+  const url = hostRenderSiranLink();
+  if (!url) { hostSetStatus("siranStatus", "이미지 URL 템플릿을 먼저 넣어 주세요.", "err"); return null; }
+  const html = siranBuildShortcutHtml(url);
+  const blob = new Blob([html], { type: "text/html" });
+  hostDownloadBlob(blob, "siran_미리보기_바로가기.html");
+  hostSetStatus("siranStatus", "✅ 바로가기 .html 파일을 내려받았어요 — 열면 si-ran 미리보기로 바로 이동해요.", "ok");
+  return html;
+}
+
+/* ---------- 모달 이벤트 연결 ---------- */
+(function hostInitWiring() {
+  const on = (id, evName, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (evName === "click") el.onclick = fn;
+    else if (evName === "change") el.onchange = fn;
+    else if (evName === "input") el.oninput = fn;
+  };
+  on("galleryHostBtn", "click", hostOpenModal);
+  on("hostCloseBtn", "click", hostCloseModal);
+  const box = document.getElementById("galleryHostModal");
+  if (box) box.onclick = (e) => { if (e.target === box) hostCloseModal(); };
+  on("hostCharSel", "change", () => {
+    const sel = document.getElementById("hostCharSel");
+    hostModalState.charId = sel ? (sel.value || "__all__") : "__all__";
+    hostRenderPhotoList();
+    hostUpdateOutputs();
+  });
+  on("hostSelectAllBtn", "click", () => {
+    hostVisiblePhotos().forEach(p => { hostModalState.selected[p.id] = true; });
+    hostRenderPhotoList(); hostUpdateOutputs();
+  });
+  on("hostSelectNoneBtn", "click", () => {
+    hostVisiblePhotos().forEach(p => { hostModalState.selected[p.id] = false; });
+    hostRenderPhotoList(); hostUpdateOutputs();
+  });
+  on("imgbbKeySaveBtn", "click", () => {
+    const el = document.getElementById("imgbbKeyInput");
+    const key = el ? String(el.value || "").trim() : "";
+    imgbbWriteKey(key);
+    hostSetStatus("imgbbKeyStatus", key ? "✅ imgbb API 키를 저장했어요." : "키를 비웠어요.", key ? "ok" : "");
+  });
+  on("imgbbKeyPasteBtn", "click", () => {
+    const el = document.getElementById("imgbbKeyInput");
+    if (!el) return;
+    try {
+      if (navigator && navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(t => {
+          el.value = String(t || "").trim();
+          imgbbWriteKey(el.value);
+          hostSetStatus("imgbbKeyStatus", el.value ? "✅ 붙여넣어 저장했어요." : "클립보드가 비어 있어요.", el.value ? "ok" : "err");
+        }).catch(() => hostSetStatus("imgbbKeyStatus", "클립보드 읽기가 막혀 있어요 — 입력칸을 길게 눌러 직접 붙여넣어 주세요.", "err"));
+      } else {
+        hostSetStatus("imgbbKeyStatus", "입력칸을 길게 눌러 직접 붙여넣어 주세요.", "");
+      }
+    } catch (e) { hostSetStatus("imgbbKeyStatus", "입력칸을 길게 눌러 직접 붙여넣어 주세요.", ""); }
+  });
+  on("imgbbKeyDeleteBtn", "click", () => {
+    imgbbWriteKey("");
+    const el = document.getElementById("imgbbKeyInput");
+    if (el) el.value = "";
+    hostSetStatus("imgbbKeyStatus", "키를 삭제했어요.", "");
+  });
+  on("hostImgbbUploadBtn", "click", () => { hostUploadSelectedToImgbb(); });
+  on("hostImgbbCopyBtn", "click", () => {
+    const urls = hostModalState.lastImgbbUrls || [];
+    if (!urls.length) { hostSetStatus("hostImgbbStatus", "복사할 성공 URL이 아직 없어요.", "err"); return; }
+    hostCopyText(urls.join("\n")).then(ok => {
+      hostSetStatus("hostImgbbStatus", ok ? ("📋 성공 URL " + urls.length + "개를 복사했어요.") : "복사가 막혀 있어요 — 결과 목록을 길게 눌러 직접 복사해 주세요.", ok ? "ok" : "err");
+    });
+  });
+  ["hostItimgBase", "hostItimgExt", "hostItimgNameMode", "hostItimgCharFolder"].forEach(id => on(id, "input", () => { hostSaveSettingsFromInputs(); hostUpdateOutputs(); }));
+  on("hostItimgExt", "change", () => { hostSaveSettingsFromInputs(); hostUpdateOutputs(); });
+  on("hostItimgNameMode", "change", () => { hostSaveSettingsFromInputs(); hostUpdateOutputs(); });
+  on("hostItimgCharFolder", "change", () => { hostSaveSettingsFromInputs(); hostUpdateOutputs(); });
+  on("hostItimgZipBtn", "click", () => { hostDownloadItimgZip(); });
+  on("hostItimgCopyBtn", "click", () => {
+    const urls = hostItimgUrlList();
+    if (!urls.length) { hostSetStatus("hostItimgStatus", "복사할 URL이 아직 없어요 — 베이스 URL과 사진을 확인해 주세요.", "err"); return; }
+    hostCopyText(urls.join("\n")).then(ok => {
+      hostSetStatus("hostItimgStatus", ok ? ("📋 URL " + urls.length + "개를 복사했어요.") : "복사가 막혀 있어요 — 목록을 길게 눌러 직접 복사해 주세요.", ok ? "ok" : "err");
+    });
+  });
+  ["siranTemplate", "siranChars", "siranOutfit", "siranRange"].forEach(id => on(id, "input", () => { hostSaveSettingsFromInputs(); hostRenderSiranLink(); }));
+  on("siranUseFirstBtn", "click", () => {
+    const urls = hostItimgUrlList();
+    const tpl = document.getElementById("siranTemplate");
+    if (!tpl) return;
+    if (!urls.length) { hostSetStatus("siranStatus", "위 itimg.kr URL 목록이 비어 있어요 — 베이스 URL을 먼저 넣어 주세요.", "err"); return; }
+    tpl.value = urls[0];
+    hostSaveSettingsFromInputs();
+    hostRenderSiranLink();
+  });
+  on("siranCopyBtn", "click", () => {
+    const url = hostRenderSiranLink();
+    if (!url) { hostSetStatus("siranStatus", "이미지 URL 템플릿을 먼저 넣어 주세요.", "err"); return; }
+    hostCopyText(url).then(ok => hostSetStatus("siranStatus", ok ? "📋 si-ran 미리보기 링크를 복사했어요." : "복사가 막혀 있어요 — 링크를 길게 눌러 직접 복사해 주세요.", ok ? "ok" : "err"));
+  });
+  on("siranHtmlBtn", "click", siranDownloadShortcut);
+  // 크게 보기: 외부 호스팅 URL 복사 버튼
+  on("lbCopyHostedBtn", "click", () => {
+    const st = galleryLbState;
+    const photo = st && st.photos ? st.photos[st.index] : null;
+    if (!photo || !photo.hostedUrl) return;
+    hostCopyText(photo.hostedUrl).then(ok => {
+      try { gallerySetStatus(ok ? "🔗 외부 URL을 복사했어요: " + photo.hostedUrl : "복사가 막혀 있어요.", !ok); } catch (e) {}
+    });
+  });
+})();
 
 const safeModeBtnEl = document.getElementById("safeModeBtn");
 if (safeModeBtnEl) {
@@ -9869,6 +11017,9 @@ function galleryCollectForBackup() {
         workId: typeof p.workId === "string" ? p.workId : "",
         createdAt: Number(p.createdAt) || 0,
         label: typeof p.label === "string" ? p.label : "",
+        hostedUrl: typeof p.hostedUrl === "string" ? p.hostedUrl : "",
+        hostedHost: typeof p.hostedHost === "string" ? p.hostedHost : "",
+        hostedAt: Number(p.hostedAt) || 0,
         dataUrl: dataUrl
       };
     }).catch(() => null));
@@ -9913,6 +11064,9 @@ function backupValidGalleryPhotos(list) {
       workId: typeof p.workId === "string" ? p.workId : "",
       createdAt: Number(p.createdAt) || Date.now(),
       label: (typeof p.label === "string" ? p.label.replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) : ""),
+      hostedUrl: (typeof p.hostedUrl === "string" && /^https?:\/\//i.test(p.hostedUrl) ? p.hostedUrl.slice(0, 500) : ""),
+      hostedHost: (typeof p.hostedHost === "string" ? p.hostedHost.slice(0, 20) : ""),
+      hostedAt: Number(p.hostedAt) || 0,
       blob: blob
     });
   });
