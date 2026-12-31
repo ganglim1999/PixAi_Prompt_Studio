@@ -99,7 +99,10 @@
 // v48: 갤러리 다중 선택·전체 삭제 — 툴바 「☑️ 선택」 토글(사진 왼쪽 위 체크박스·카드 탭으로 선택/해제·선택 액션 바: 전체 선택/선택 해제/선택 N장 삭제/취소),
 //      「🗑️ 전체 삭제」(캐릭터 필터면 그 캐릭터만, 전체 보기면 모든 사진 M장) — 확인 창 뒤 IndexedDB pixai_gallery_db/photos 한 트랜잭션 일괄 삭제(galleryRemoveMany),
 //      대표 이미지(pixai_char_thumbs) 재지정·재렌더·토스트 "N장을 삭제했어요" (캐시를 올려 즉시 교체)
-const CACHE = "pixai-studio-v48";
+// v49: 🖊️ 점 찍기 · 이미지 수정 편집기 — 메뉴·홈·갤러리 툴바·사진 카드·크게 보기에서 진입, 원본 해상도 캔버스 + 1×·2×·4×·6× 확대/이동(휠·핀치),
+//      점 크기 0.5~8px(지름)·투명도 20~100%·번짐 0~80%·색 #240000+프리셋 4종·컬러피커·💧 스포이드, ↩ 되돌리기·↪ 다시 실행(50단계)·🔄 초기화,
+//      IndexedDB pixai_gallery_db/photos 무손실 PNG 덮어쓰기·새 사진 저장·PNG 다운로드 (캐시를 올려 즉시 교체)
+const CACHE = "pixai-studio-v49";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 // 캐시를 거치지 않고 바로 네트워크로 보낼 호스트(외부 API·CDN)

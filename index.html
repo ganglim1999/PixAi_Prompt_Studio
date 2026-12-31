@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  PivelAi 조합기 v48 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
+  PivelAi 조합기 v49 — 노벨AI 프롬프트 조합기 (v19 PixAI 조합기 기반 v20 대규모 개편을 이어 온 최신본)
   ------------------------------------------------------------------
   [바뀐 것]
   · 노벨AI(V4/V4.5/V5) 문법 변환: (tag:1.2) → 1.2::tag :: (숫자·마침표로 끝나면 닫는 :: 앞 공백 1칸),
@@ -197,12 +197,23 @@
     "현재 필터(캐릭터명) 사진 M장을 모두 삭제할까요?", 전체 보기면 "갤러리 사진 M장을 모두 삭제할까요? 백업하지 않은 사진은 되돌릴 수 없습니다."
     확인 시 현재 표시 중인 사진을 IndexedDB 에서 일괄 삭제 → 재렌더 + 토스트.
   · 기존 개별 사진 삭제(×) · 외부 호스팅 모달(v47) · 롱프레스 칩 드래그 · ◀ ▶ 순서 바 · 백업/복원은 그대로.
+  [v49]
+  · 🖊️ 점 찍기 · 이미지 수정 편집기 — 진입: 메뉴(☰) 「🖊️ 점 찍기 · 이미지 수정」 · 홈 카드 · 갤러리 툴바 「🖊️ 점 찍기」 ·
+    갤러리 사진 카드의 🖊️ 버튼 · 크게 보기 「🖊️ 점 찍기」 · 편집기 안 「📂 파일 불러오기」·「🖼️ 갤러리에서 고르기」.
+  · 원본 해상도 그대로 보존하는 내부 <canvas> + 화면만 확대/이동: 1×·2×·4×·6× 프리셋 · 🔍+ / 🔍− · 🖊️ 찍기 / ✋ 이동 모드 ·
+    PC 마우스 휠 줌(커서 기준) · 모바일 두 손가락 핀치 줌 · 호버/조준 커서 미리보기 원.
+  · 점 크기(지름) 0.5~8px(0.5px 단위 슬라이더, 기본 1.5px) · 투명도 20~100%(기본 90%) · 번짐(페더) 0~80%(기본 25%) ·
+    색 기본 #240000(RGB 36,0,0 진갈색) + 빠른 프리셋 4종(#240000·#1a1210·#4a2c24·#6e473b) + 컬러피커 +
+    💧 스포이드(캔버스를 눌러 기존 점의 색을 뽑아 그 색으로 설정).
+  · ↩ 되돌리기 · ↪ 다시 실행(최근 50단계) · 🔄 초기화(원본 복원).
+  · 저장(무손실 PNG, 원본 해상도): 💾 덮어쓰기(갤러리에서 연 사진만 활성) · ➕ 새 사진으로 저장(IndexedDB pixai_gallery_db/photos) ·
+    ⬇️ PNG 다운로드. v48 갤러리 다중 선택·전체 삭제, v47 외부 호스팅·롱프레스 드래그 등 기존 기능은 그대로.
 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PivelAi 조합기 v48</title>
+<title>PivelAi 조합기 v49</title>
 <style>
   :root {
     --bg: #f6f5f1;
@@ -1169,6 +1180,56 @@
   .host-result { font-size: 10.5px; word-break: break-all; color: var(--text); }
   .host-result.err { color: #c62828; }
   .host-result a { color: var(--accent); }
+  /* ===== v49: 🖊️ 점 찍기 · 이미지 수정 편집기 ===== */
+  .dot-open-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .dot-open-row .mini-btn { flex:1 1 130px; padding:10px 8px; }
+  .dot-gallery-picker { display:none; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; background:rgba(255,255,255,0.02); }
+  .dot-gallery-picker .dot-pick-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .dot-gallery-picker .dot-pick-head select { flex:1 1 auto; min-width:0; }
+  .dot-gallery-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(76px, 1fr)); gap:6px; max-height:240px; overflow-y:auto; }
+  .dot-pick-item { padding:0; border:1px solid var(--border); border-radius:8px; overflow:hidden; aspect-ratio:1/1; background:#111; cursor:pointer; }
+  .dot-pick-item img { width:100%; height:100%; object-fit:cover; display:block; }
+  .dot-toolbar { display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+  .dot-zoom-row { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+  .dot-zoom-row .mini-btn { padding:6px 9px; }
+  .dot-zoom-row .dot-zoom-preset { min-width:36px; }
+  .dot-zoom-row .dot-zoom-preset.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .dot-zoom-label { min-width:40px; text-align:center; font-size:12px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .dot-viewport { position:relative; height:min(56vh, 420px); min-height:240px; overflow:hidden; touch-action:none; background:#0b0b0f; border:1px solid var(--border); border-radius:12px; margin-bottom:6px; cursor:crosshair; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .dot-viewport canvas { position:absolute; left:0; top:0; display:block; touch-action:none; user-select:none; -webkit-user-drag:none; }
+  .dot-cursor { display:none; position:absolute; left:0; top:0; transform:translate(-50%, -50%); border:1px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(0,0,0,0.55); border-radius:50%; pointer-events:none; z-index:5; box-sizing:border-box; }
+  .dot-cursor.show { display:block; }
+  .dot-cursor.eyedrop { border-color:#ffd76a; }
+  .dot-meta { font-size:10.5px; color:var(--muted); line-height:1.5; margin-bottom:2px; word-break:break-all; }
+  .dot-status { font-size:11.5px; font-weight:700; color:var(--ok); min-height:16px; margin-bottom:6px; word-break:keep-all; }
+  .dot-status.err { color:#dc2626; }
+  .dot-settings { border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; background:rgba(255,255,255,0.02); }
+  .dot-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; min-width:0; }
+  .dot-row:last-child { margin-bottom:0; }
+  .dot-lbl { font-weight:700; color:var(--muted); white-space:nowrap; flex:0 0 auto; min-width:78px; }
+  .dot-row input[type="range"] { flex:1 1 auto; min-width:0; }
+  .dot-val { font-weight:800; min-width:44px; text-align:right; flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  .dot-color-row { display:flex; align-items:center; gap:6px; margin-bottom:8px; font-size:12px; min-width:0; }
+  .dot-color-row .dot-lbl { min-width:78px; }
+  .dot-color-row .chips { flex:1 1 auto; min-width:0; }
+  .dot-color-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; font-size:10.5px; font-weight:700; }
+  .dot-swatch { width:12px; height:12px; border-radius:50%; border:1px solid rgba(255,255,255,0.5); display:inline-block; flex:0 0 auto; }
+  .dot-color-chip.active .dot-swatch { border-color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,0.6); }
+  .dot-color-extra { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  #dotColorInput { width:34px; height:30px; padding:0; border:1px solid var(--border); border-radius:8px; background:var(--surface-2); flex:0 0 auto; }
+  #dotEyedropBtn { padding:7px 10px; }
+  #dotEyedropBtn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .dot-history-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:8px; }
+  .dot-history-row .mini-btn { padding:8px 10px; }
+  .dot-history-row .mini-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .dot-save-box { border:1px solid var(--border); border-radius:10px; padding:10px; background:rgba(255,255,255,0.02); }
+  .dot-save-title { font-size:12px; font-weight:800; margin-bottom:8px; }
+  .dot-save-btns { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+  .dot-save-btns .mini-btn { flex:1 1 140px; padding:9px 8px; }
+  .dot-save-btns .mini-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .gallery-thumb .thumb-dot { position:absolute; bottom:3px; right:3px; width:22px; height:22px; padding:0; border-radius:50%; border:1px solid rgba(255,255,255,0.35); background:rgba(0,0,0,0.62); color:#fff; font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .gallery-thumb .thumb-dot:active { background:var(--accent); }
+  .gallery-selecting .gallery-thumb .thumb-dot { display:none; }
 </style>
 <meta name="theme-color" content="#6d4aff">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1183,7 +1244,7 @@
   <div class="col">
     <header>
       <div class="title-box">
-        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v48</span></h1>
+        <h1>🎨 PivelAi 조합기 <span class="ver-badge" id="appVersionBadge">v49</span></h1>
         <p>NovelAI V4/V4.5/V5 규칙 조립 · PixAI 기본 이미지 · 원터치 복사</p>
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -1233,6 +1294,11 @@
             <span class="home-card-icon">🤍</span>
             <span class="home-card-title">하얀 김 · 모자이크 검열기</span>
             <span class="home-card-desc">이미지 자동·수동 검열</span>
+          </button>
+          <button type="button" class="home-card" data-home-view="dot">
+            <span class="home-card-icon">🖊️</span>
+            <span class="home-card-title">점 찍기 · 이미지 수정</span>
+            <span class="home-card-desc">0.5~8px 초미세 점 · 확대·스포이드·PNG 저장</span>
           </button>
           <button type="button" class="home-card" data-home-view="backup">
             <span class="home-card-icon">💾</span>
@@ -2255,6 +2321,106 @@
       </section>
     </div>
 
+    <!-- v49: 🖊️ 점 찍기 · 이미지 수정 편집기 -->
+    <div id="mainDotView" style="display:none;">
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title"><span class="step-badge">DOT</span> 🖊️ 점 찍기 · 이미지 수정</span>
+          <button type="button" class="mini-btn" id="backFromDotBtn">← 갤러리</button>
+        </div>
+        <div class="hint" style="margin-top:0; margin-bottom:10px;">사진 원본 해상도 그대로 초미세 점을 찍는 편집기예요. 확대(1×~6×)하고 원하는 곳을 탭/클릭하세요. 저장은 무손실 PNG예요.</div>
+        <div class="dot-open-row">
+          <button type="button" class="mini-btn primary" id="dotPickFileBtn">📂 파일 불러오기</button>
+          <button type="button" class="mini-btn" id="dotPickGalleryBtn">🖼️ 갤러리에서 고르기</button>
+        </div>
+        <input type="file" id="dotFileInput" accept="image/*" style="display:none;">
+        <div id="dotGalleryPicker" class="dot-gallery-picker">
+          <div class="dot-pick-head">
+            <select id="dotGalleryCharSel" class="nai-select" aria-label="갤러리 캐릭터 선택"></select>
+            <button type="button" class="mini-btn" id="dotGalleryCloseBtn">닫기</button>
+          </div>
+          <div id="dotGalleryGrid" class="dot-gallery-grid"></div>
+        </div>
+        <div id="dotEmptyHint" class="gallery-empty" style="margin-bottom:8px;">아직 사진이 없어요. 「📂 파일 불러오기」·「🖼️ 갤러리에서 고르기」로 열거나, 갤러리 사진 카드·크게 보기의 「🖊️ 점 찍기」로 바로 열 수 있어요.</div>
+
+        <div id="dotEditorBody" style="display:none;">
+          <div class="dot-toolbar">
+            <div class="seg two" id="dotModeSeg">
+              <button type="button" data-dotmode="draw" class="active" id="dotModeDraw">🖊️ 찍기</button>
+              <button type="button" data-dotmode="move" id="dotModeMove">✋ 이동</button>
+            </div>
+            <div class="dot-zoom-row">
+              <button type="button" class="mini-btn dot-zoom-preset active" data-dotzoom="1">1×</button>
+              <button type="button" class="mini-btn dot-zoom-preset" data-dotzoom="2">2×</button>
+              <button type="button" class="mini-btn dot-zoom-preset" data-dotzoom="4">4×</button>
+              <button type="button" class="mini-btn dot-zoom-preset" data-dotzoom="6">6×</button>
+              <button type="button" class="mini-btn" id="dotZoomOutBtn" title="축소">🔍−</button>
+              <span class="dot-zoom-label" id="dotZoomLabel">1.0×</span>
+              <button type="button" class="mini-btn" id="dotZoomInBtn" title="확대">🔍+</button>
+            </div>
+          </div>
+          <div id="dotViewport" class="dot-viewport">
+            <canvas id="dotCanvas"></canvas>
+            <div id="dotCursor" class="dot-cursor" aria-hidden="true"></div>
+          </div>
+          <div id="dotMeta" class="dot-meta"></div>
+          <div id="dotStatus" class="dot-status" aria-live="polite"></div>
+
+          <div class="dot-settings">
+            <div class="dot-row">
+              <span class="dot-lbl">점 크기(지름)</span>
+              <input type="range" id="dotSizeRange" min="0.5" max="8" step="0.5" value="1.5" aria-label="점 크기(지름)">
+              <span class="dot-val" id="dotSizeVal">1.5px</span>
+            </div>
+            <div class="dot-row">
+              <span class="dot-lbl">투명도</span>
+              <input type="range" id="dotOpacityRange" min="20" max="100" step="5" value="90" aria-label="투명도">
+              <span class="dot-val" id="dotOpacityVal">90%</span>
+            </div>
+            <div class="dot-row">
+              <span class="dot-lbl">번짐(페더)</span>
+              <input type="range" id="dotFeatherRange" min="0" max="80" step="5" value="25" aria-label="번짐(페더)">
+              <span class="dot-val" id="dotFeatherVal">25%</span>
+            </div>
+            <div class="dot-color-row">
+              <span class="dot-lbl">색상</span>
+              <div class="chips" id="dotColorPresets">
+                <button type="button" class="chip dot-color-chip active" data-color="#240000" title="진갈색 (RGB 36,0,0)"><span class="dot-swatch" style="background:#240000;"></span>#240000</button>
+                <button type="button" class="chip dot-color-chip" data-color="#1a1210" title="거의 검정"><span class="dot-swatch" style="background:#1a1210;"></span>#1a1210</button>
+                <button type="button" class="chip dot-color-chip" data-color="#4a2c24" title="옅은 갈색"><span class="dot-swatch" style="background:#4a2c24;"></span>#4a2c24</button>
+                <button type="button" class="chip dot-color-chip" data-color="#6e473b" title="연한 점"><span class="dot-swatch" style="background:#6e473b;"></span>#6e473b</button>
+              </div>
+            </div>
+            <div class="dot-color-extra">
+              <input type="color" id="dotColorInput" value="#240000" aria-label="점 색상 직접 고르기">
+              <button type="button" class="mini-btn" id="dotEyedropBtn" aria-pressed="false" title="캔버스를 눌러 기존 점 색 뽑기">💧 스포이드 (캔버스 탭으로 기존 점 색 뽑기)</button>
+            </div>
+          </div>
+
+          <div class="dot-history-row">
+            <button type="button" class="mini-btn" id="dotUndoBtn" disabled>↩ 되돌리기</button>
+            <button type="button" class="mini-btn" id="dotRedoBtn" disabled>↪ 다시 실행</button>
+            <button type="button" class="mini-btn danger" id="dotResetBtn" disabled>🔄 초기화(원본 복원)</button>
+            <span class="hint" id="dotHistoryInfo" style="margin:0;"></span>
+          </div>
+
+          <div class="dot-save-box">
+            <div class="dot-save-title">💾 저장 (무손실 PNG)</div>
+            <div class="dot-row">
+              <span class="dot-lbl">새 사진 캐릭터</span>
+              <select id="dotSaveCharSel" class="nai-select" style="flex:1; min-width:0;" aria-label="새 사진을 저장할 캐릭터"></select>
+            </div>
+            <div class="dot-save-btns">
+              <button type="button" class="mini-btn" id="dotSaveNewBtn">➕ 새 사진으로 저장</button>
+              <button type="button" class="mini-btn primary" id="dotSaveOverwriteBtn" disabled>💾 덮어쓰기</button>
+              <button type="button" class="mini-btn primary" id="dotDownloadBtn">⬇️ PNG 다운로드</button>
+            </div>
+            <div class="hint" id="dotSaveStatus" style="margin:4px 0 0;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
     <div id="mainBackupView" style="display:none;">
       <section class="card">
         <div class="sec-head">
@@ -2296,6 +2462,7 @@
           <button type="button" class="mini-btn primary" id="galleryAddCharBtn">+ 캐릭터 추가</button>
           <button type="button" class="mini-btn" id="galleryRefreshBtn">🔄 새로고침</button>
           <button type="button" class="mini-btn" id="galleryHostBtn">📤 외부 호스팅 · si-ran 링크</button>
+          <button type="button" class="mini-btn" id="galleryDotEditBtn" title="사진에 초미세 점 찍기 (이미지 수정)">🖊️ 점 찍기</button>
           <button type="button" class="mini-btn v48-select" id="gallerySelectBtn" aria-pressed="false" title="여러 장을 골라 한 번에 삭제">☑️ 선택</button>
           <button type="button" class="mini-btn v48-danger-outline" id="galleryDeleteAllBtn" title="현재 표시 중인 사진 모두 삭제" disabled>🗑️ 전체 삭제</button>
           <span class="hint" id="galleryStatus" style="margin:0; display:none;"></span>
@@ -2333,6 +2500,7 @@
     <button type="button" class="work-item" data-view="studio" style="margin:0;"><span>🎨 프롬프트 조합기</span></button>
     <button type="button" class="work-item" data-view="gallery" style="margin:0;"><span>🖼️ 캐릭터 갤러리</span></button>
     <button type="button" class="work-item" data-view="censor" style="margin:0;"><span>🤍 하얀 김 · 모자이크 검열기</span></button>
+    <button type="button" class="work-item" data-view="dot" style="margin:0;"><span>🖊️ 점 찍기 · 이미지 수정</span></button>
     <button type="button" class="work-item" data-view="backup" style="margin:0;"><span>💾 데이터 백업 · 불러오기</span></button>
     <button type="button" class="work-item" data-view="idea" style="margin:0;"><span>🎨 캐릭터 커마</span></button>
     <button type="button" class="work-item" data-view="basic" style="margin:0;"><span>🧍 기본 이미지 (PixAI)</span></button>
@@ -2393,6 +2561,7 @@
     </div>
     <div class="lightbox-actions">
       <a class="mini-btn primary" id="lbDownloadBtn" download>📥 저장(다운로드)</a>
+      <button type="button" class="mini-btn" id="lbDotEditBtn">🖊️ 점 찍기</button>
       <button type="button" class="mini-btn" id="lbSetPrimaryBtn">⭐ 기본 이미지로 설정</button>
       <button type="button" class="mini-btn" id="lbCopyHostedBtn" style="display:none;">🔗 외부 URL 복사</button>
       <button type="button" class="mini-btn danger" id="lbDeleteBtn">🗑️ 삭제</button>
@@ -7109,9 +7278,9 @@ function applySafeModeUI() {
    - 사진은 IndexedDB(pixai_gallery_db/photos)에 Blob으로 저장
    - 캐릭터별 기본(대표) 이미지는 localStorage pixai_char_thumbs { charId: photoId }
    ========================================================= */
-const APP_VIEWS = ["home", "studio", "idea", "basic", "gallery", "censor", "backup", "help"];
-const APP_VIEW_ALIASES = { main: "studio", customizer: "idea", censorView: "censor", backupView: "backup", basicImage: "basic", basicimage: "basic" };
-const APP_VIEW_IDS = { home: "homeView", studio: "mainStudioView", idea: "mainIdeaView", basic: "mainBasicView", gallery: "galleryView", censor: "mainCensorView", backup: "mainBackupView", help: "mainHelpView" };
+const APP_VIEWS = ["home", "studio", "idea", "basic", "gallery", "censor", "dot", "backup", "help"];
+const APP_VIEW_ALIASES = { main: "studio", customizer: "idea", censorView: "censor", backupView: "backup", basicImage: "basic", basicimage: "basic", dotEdit: "dot", dotEditor: "dot", editImage: "dot" };
+const APP_VIEW_IDS = { home: "homeView", studio: "mainStudioView", idea: "mainIdeaView", basic: "mainBasicView", gallery: "galleryView", censor: "mainCensorView", dot: "mainDotView", backup: "mainBackupView", help: "mainHelpView" };
 let appCurrentView = "home";
 
 function setAppView(viewName, options) {
@@ -7175,6 +7344,8 @@ function setAppView(viewName, options) {
 
   if (target === "home") refreshHomeSummary();
   if (target === "gallery") renderGallery();
+  // v49: 점 찍기 편집기로 들어오면 캔버스 맞춤을 다시 잡는다
+  if (target === "dot" && typeof window.dotEditorOnShow === "function") { try { window.dotEditorOnShow(); } catch (e) {} }
   // v20: 기본 이미지 탭은 들어올 때마다·조합기로 돌아올 때마다 다시 조립한다
   if (target === "basic") { try { renderBasicTab(); } catch (e) {} }
   if (target === "studio") { try { renderNovelAiOutput(); } catch (e) {} }
@@ -7947,6 +8118,18 @@ function buildGalleryCard(charId, photos, primaryId, orphan) {
       galleryDeletePhoto(charId, photo.id);
     };
     wrap.appendChild(del);
+    // v49: 사진 카드에서 바로 점 찍기 편집기로
+    const dotEdit = document.createElement("button");
+    dotEdit.type = "button";
+    dotEdit.className = "thumb-dot";
+    dotEdit.title = "🖊️ 점 찍기 편집";
+    dotEdit.setAttribute("aria-label", "🖊️ 점 찍기 편집");
+    dotEdit.textContent = "🖊️";
+    dotEdit.onclick = (e) => {
+      e.stopPropagation();
+      if (window.dotEditorOpenGalleryPhoto) window.dotEditorOpenGalleryPhoto(photo.id);
+    };
+    wrap.appendChild(dotEdit);
     const open = () => {
       // v48: 선택 모드에서는 크게 보기 대신 선택/해제 토글
       if (gallerySelectMode) { galleryTogglePhotoSelect(photo.id); return; }
@@ -14071,6 +14254,779 @@ function cstApplyPhotoTags(appearanceText, outfitText) {
 
   if (gSaveNewBtn) gSaveNewBtn.onclick = () => saveCensorToGallery(false);
   if (gSaveOverwriteBtn) gSaveOverwriteBtn.onclick = () => saveCensorToGallery(true);
+})();
+
+// ===== v49: 🖊️ 점 찍기 · 이미지 수정 편집기 =====
+/* 원본 해상도 그대로 보존하는 <canvas>(내부 픽셀 = 사진 원본 크기) + 화면만 확대/이동.
+   찍은 점은 {x, y, r(반지름), color{r,g,b}, alpha, feather} 기록으로 쌓고(최근 50단계),
+   되돌리기·다시 실행·초기화 때마다 원본 + 기록을 다시 그린다(ImageData 복제 없음).
+   저장은 원본 해상도 무손실 PNG — 갤러리 덮어쓰기 / 새 사진 저장 / PNG 다운로드. */
+(function initDotEditor() {
+  const view = document.getElementById("mainDotView");
+  if (!view) return;
+
+  const pickFileBtn = document.getElementById("dotPickFileBtn");
+  const fileInput = document.getElementById("dotFileInput");
+  const pickGalleryBtn = document.getElementById("dotPickGalleryBtn");
+  const galleryPicker = document.getElementById("dotGalleryPicker");
+  const galleryCharSel = document.getElementById("dotGalleryCharSel");
+  const galleryGrid = document.getElementById("dotGalleryGrid");
+  const galleryCloseBtn = document.getElementById("dotGalleryCloseBtn");
+  const emptyHint = document.getElementById("dotEmptyHint");
+  const editorBody = document.getElementById("dotEditorBody");
+  const vp = document.getElementById("dotViewport");
+  const canvas = document.getElementById("dotCanvas");
+  const ctx = canvas.getContext("2d");
+  const cursorEl = document.getElementById("dotCursor");
+  const modeSeg = document.getElementById("dotModeSeg");
+  const zoomOutBtn = document.getElementById("dotZoomOutBtn");
+  const zoomInBtn = document.getElementById("dotZoomInBtn");
+  const zoomLabel = document.getElementById("dotZoomLabel");
+  const zoomPresets = Array.from(view.querySelectorAll("[data-dotzoom]"));
+  const sizeRange = document.getElementById("dotSizeRange");
+  const sizeVal = document.getElementById("dotSizeVal");
+  const opacityRange = document.getElementById("dotOpacityRange");
+  const opacityVal = document.getElementById("dotOpacityVal");
+  const featherRange = document.getElementById("dotFeatherRange");
+  const featherVal = document.getElementById("dotFeatherVal");
+  const colorInput = document.getElementById("dotColorInput");
+  const colorPresets = Array.from(view.querySelectorAll("#dotColorPresets [data-color]"));
+  const eyedropBtn = document.getElementById("dotEyedropBtn");
+  const undoBtn = document.getElementById("dotUndoBtn");
+  const redoBtn = document.getElementById("dotRedoBtn");
+  const resetBtn = document.getElementById("dotResetBtn");
+  const historyInfo = document.getElementById("dotHistoryInfo");
+  const metaEl = document.getElementById("dotMeta");
+  const dotStatusEl = document.getElementById("dotStatus");
+  const saveCharSel = document.getElementById("dotSaveCharSel");
+  const saveNewBtn = document.getElementById("dotSaveNewBtn");
+  const saveOverwriteBtn = document.getElementById("dotSaveOverwriteBtn");
+  const downloadBtn = document.getElementById("dotDownloadBtn");
+  const saveStatus = document.getElementById("dotSaveStatus");
+  const backBtn = document.getElementById("backFromDotBtn");
+
+  const DOT_MAX_HISTORY = 50;
+  const DOT_ZOOM_MIN = 0.5;
+  const DOT_ZOOM_MAX = 12;
+
+  const origCanvas = document.createElement("canvas");
+  const origCtx = origCanvas.getContext("2d");
+
+  let imgW = 0, imgH = 0;
+  let hasImage = false;
+  let zoom = 1;
+  let baseFit = 1;
+  let panX = 0, panY = 0;
+  let dotMode = "draw";        // draw | move | eyedropper
+  let dotSize = 1.5;           // 점 지름(원본 픽셀 기준, 0.5~8px)
+  let dotOpacity = 90;         // %
+  let dotFeather = 25;         // %
+  let dotColor = "#240000";    // 기본 진갈색(RGB 36,0,0)
+  let ops = [];                // 찍은 점 기록(최근 50개)
+  let redoOps = [];
+  let sourcePhoto = null;      // { id, charId, label } — 갤러리에서 연 사진이면 id 존재
+  let sourceUrl = "";
+  let loadingSeq = 0;
+  let saving = false;
+  let pinching = null;
+  let panning = null;
+  let aiming = null;
+  const pointers = new Map();
+  let hoverActive = false;
+  let cursorPos = null;
+  let gPickUrls = [];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function normalizeHex(value) {
+    let s = String(value || "").trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(s)) return s;
+    if (/^#[0-9a-f]{3}$/.test(s)) return "#" + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    return "#240000";
+  }
+  function hexToRgb(hex) {
+    const h = normalizeHex(hex);
+    return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16) };
+  }
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, "0")).join("");
+  }
+
+  function setDotStatus(msg, isErr) {
+    if (!dotStatusEl) return;
+    dotStatusEl.textContent = msg || "";
+    dotStatusEl.classList.toggle("err", !!isErr);
+  }
+  function setSaveStatus(msg, isErr) {
+    if (!saveStatus) return;
+    saveStatus.textContent = msg || "";
+    saveStatus.style.color = isErr ? "#dc2626" : "var(--muted)";
+  }
+
+  function updateMeta() {
+    if (!metaEl) return;
+    metaEl.textContent = hasImage
+      ? ("원본 " + imgW + "×" + imgH + " · 확대 " + zoom.toFixed(1) + "× · 점 " + dotSize.toFixed(1) + "px(지름) · 투명도 " + dotOpacity + "% · 번짐 " + dotFeather + "% · 색 " + dotColor)
+      : "사진을 불러오면 원본 해상도 그대로 편집할 수 있어요.";
+  }
+  function updateHistoryButtons() {
+    if (undoBtn) undoBtn.disabled = ops.length === 0;
+    if (redoBtn) redoBtn.disabled = redoOps.length === 0;
+    if (resetBtn) resetBtn.disabled = !hasImage || (ops.length === 0 && redoOps.length === 0);
+    if (historyInfo) historyInfo.textContent = hasImage ? ("찍은 점 " + ops.length + "개") : "";
+  }
+  function updateSaveButtons() {
+    if (saveOverwriteBtn) saveOverwriteBtn.disabled = !(hasImage && sourcePhoto && sourcePhoto.id);
+    if (saveNewBtn) saveNewBtn.disabled = !hasImage;
+    if (downloadBtn) downloadBtn.disabled = !hasImage;
+  }
+
+  function setColor(hex) {
+    dotColor = normalizeHex(hex);
+    if (colorInput) colorInput.value = dotColor;
+    colorPresets.forEach(b => b.classList.toggle("active", normalizeHex(b.dataset.color) === dotColor));
+    updateMeta();
+  }
+
+  function refreshSaveChars(preferCharId) {
+    if (!saveCharSel) return;
+    const ids = (typeof CHARS !== "undefined") ? Object.keys(CHARS).filter(id => !(typeof isItemDeleted === "function" && isItemDeleted("chars", id))) : [];
+    const prev = preferCharId || saveCharSel.value;
+    saveCharSel.innerHTML = "";
+    ids.forEach(id => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = (CHARS[id] && CHARS[id].name) || id;
+      saveCharSel.appendChild(opt);
+    });
+    if (prev && ids.indexOf(prev) >= 0) saveCharSel.value = prev;
+  }
+
+  /* ---------- 점 그리기 ---------- */
+  function drawOp(op) {
+    const c = op.color;
+    ctx.save();
+    ctx.globalAlpha = op.alpha;
+    ctx.globalCompositeOperation = "source-over";
+    const feather = clamp(op.feather, 0, 0.95);
+    if (feather > 0 && op.r > 0.2) {
+      const grad = ctx.createRadialGradient(op.x, op.y, 0, op.x, op.y, op.r);
+      const inner = Math.max(0, 1 - feather);
+      grad.addColorStop(0, "rgba(" + c.r + "," + c.g + "," + c.b + ",1)");
+      grad.addColorStop(inner, "rgba(" + c.r + "," + c.g + "," + c.b + ",1)");
+      grad.addColorStop(1, "rgba(" + c.r + "," + c.g + "," + c.b + ",0)");
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = "rgb(" + c.r + "," + c.g + "," + c.b + ")";
+    }
+    ctx.beginPath();
+    ctx.arc(op.x, op.y, op.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderAll() {
+    if (!hasImage) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(origCanvas, 0, 0);
+    ops.forEach(drawOp);
+  }
+
+  function pushOp(op) {
+    if (ops.length >= DOT_MAX_HISTORY) {
+      ops.shift();
+      ops.push(op);
+      redoOps = [];
+      renderAll();
+    } else {
+      ops.push(op);
+      redoOps = [];
+      drawOp(op);
+    }
+    updateHistoryButtons();
+  }
+
+  /* ---------- 화면 맞춤 · 확대 · 이동 ---------- */
+  function viewportSize() { return { w: vp.clientWidth || 340, h: vp.clientHeight || 340 }; }
+
+  function clampPan() {
+    const v = viewportSize();
+    const w = imgW * baseFit * zoom;
+    const h = imgH * baseFit * zoom;
+    if (w <= v.w) panX = (v.w - w) / 2; else panX = clamp(panX, v.w - w, 0);
+    if (h <= v.h) panY = (v.h - h) / 2; else panY = clamp(panY, v.h - h, 0);
+  }
+
+  function applyTransform() {
+    if (!hasImage) return;
+    clampPan();
+    const w = imgW * baseFit * zoom;
+    const h = imgH * baseFit * zoom;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    canvas.style.left = panX + "px";
+    canvas.style.top = panY + "px";
+    canvas.style.imageRendering = zoom >= 3 ? "pixelated" : "auto";
+    if (zoomLabel) zoomLabel.textContent = zoom.toFixed(1) + "×";
+    zoomPresets.forEach(b => b.classList.toggle("active", Math.abs(parseFloat(b.dataset.dotzoom) - zoom) < 0.001));
+    updateMeta();
+    refreshCursorRing();
+  }
+
+  function fitView(keepZoom) {
+    if (!hasImage) return;
+    const v = viewportSize();
+    baseFit = Math.min(v.w / imgW, v.h / imgH);
+    if (!keepZoom) zoom = 1;
+    panX = (v.w - imgW * baseFit * zoom) / 2;
+    panY = (v.h - imgH * baseFit * zoom) / 2;
+    applyTransform();
+  }
+
+  function setZoom(nextZoom, anchorClientX, anchorClientY) {
+    if (!hasImage) return;
+    const nz = clamp(Math.round(nextZoom * 100) / 100, DOT_ZOOM_MIN, DOT_ZOOM_MAX);
+    const vr = vp.getBoundingClientRect();
+    let ax, ay;
+    if (typeof anchorClientX === "number" && typeof anchorClientY === "number") { ax = anchorClientX; ay = anchorClientY; }
+    else { ax = vr.left + vr.width / 2; ay = vr.top + vr.height / 2; }
+    const cr = canvas.getBoundingClientRect();
+    const px = cr.width > 0 ? (ax - cr.left) / cr.width : 0.5;
+    const py = cr.height > 0 ? (ay - cr.top) / cr.height : 0.5;
+    zoom = nz;
+    const w = imgW * baseFit * zoom;
+    const h = imgH * baseFit * zoom;
+    panX = (ax - vr.left) - px * w;
+    panY = (ay - vr.top) - py * h;
+    applyTransform();
+  }
+
+  /* ---------- 커서 미리보기 원 ---------- */
+  function isPointOverCanvas(cx, cy) {
+    if (!hasImage) return false;
+    const r = canvas.getBoundingClientRect();
+    return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
+  }
+  function clientToImage(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return { x: (cx - r.left) / r.width * canvas.width, y: (cy - r.top) / r.height * canvas.height };
+  }
+  function cursorDiameterCss() {
+    const cr = canvas.getBoundingClientRect();
+    const scaleCss = canvas.width > 0 ? cr.width / canvas.width : 1;
+    return Math.max(6, dotSize * (scaleCss || 1));
+  }
+  function refreshCursorRing() {
+    if (!cursorEl) return;
+    const show = !!(hasImage && cursorPos && !pinching && (dotMode === "draw" || dotMode === "eyedropper")
+      && isPointOverCanvas(cursorPos.clientX, cursorPos.clientY)
+      && (pointers.size > 0 || hoverActive));
+    cursorEl.classList.toggle("show", show);
+    cursorEl.classList.toggle("eyedrop", dotMode === "eyedropper");
+    if (show) {
+      const vr = vp.getBoundingClientRect();
+      const d = cursorDiameterCss();
+      cursorEl.style.width = d + "px";
+      cursorEl.style.height = d + "px";
+      cursorEl.style.left = (cursorPos.clientX - vr.left) + "px";
+      cursorEl.style.top = (cursorPos.clientY - vr.top) + "px";
+    }
+  }
+
+  /* ---------- 모드 ---------- */
+  function syncModeUi() {
+    if (modeSeg) modeSeg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.dotmode === dotMode));
+    if (eyedropBtn) {
+      const on = dotMode === "eyedropper";
+      eyedropBtn.classList.toggle("active", on);
+      eyedropBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    vp.style.cursor = dotMode === "move" ? "grab" : (dotMode === "eyedropper" ? "copy" : "crosshair");
+    refreshCursorRing();
+  }
+
+  /* ---------- 점 찍기 · 스포이드 ---------- */
+  function commitDotAtClient(cx, cy) {
+    const pt = clientToImage(cx, cy);
+    if (!pt) return;
+    if (pt.x < 0 || pt.y < 0 || pt.x > imgW || pt.y > imgH) return;
+    pushOp({
+      x: pt.x,
+      y: pt.y,
+      r: Math.max(0.25, dotSize / 2),
+      color: hexToRgb(dotColor),
+      alpha: clamp(dotOpacity / 100, 0.05, 1),
+      feather: clamp(dotFeather / 100, 0, 0.8)
+    });
+    setDotStatus("🖊️ 점을 찍었어요 · 점 " + ops.length + "개 (" + dotSize.toFixed(1) + "px · " + dotColor + ")", false);
+  }
+
+  function pickColorAtClient(cx, cy) {
+    const pt = clientToImage(cx, cy);
+    if (!pt) return;
+    const ix = Math.floor(pt.x), iy = Math.floor(pt.y);
+    if (ix < 0 || iy < 0 || ix >= canvas.width || iy >= canvas.height) return;
+    let data;
+    try { data = ctx.getImageData(ix, iy, 1, 1).data; } catch (e) { setDotStatus("색을 뽑지 못했어요: " + (e.message || e), true); return; }
+    if (!data || data[3] === 0) { setDotStatus("이 지점은 투명해요 — 색이 있는 곳을 눌러 주세요.", true); return; }
+    const hex = rgbToHex(data[0], data[1], data[2]);
+    setColor(hex);
+    dotMode = "draw";
+    syncModeUi();
+    setDotStatus("💧 색을 뽑았어요: " + hex + " (🖊️ 찍기 모드로 돌아왔어요)", false);
+  }
+
+  /* ---------- 포인터: 마우스 · 터치 · 두 손가락 핀치 ---------- */
+  function pinchInfo() {
+    const arr = Array.from(pointers.values());
+    const a = arr[0], b = arr[1];
+    const dx = a.x - b.x, dy = a.y - b.y;
+    return { dist: Math.max(1, Math.hypot(dx, dy)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+
+  vp.addEventListener("pointerdown", (e) => {
+    if (!hasImage) return;
+    if (e.pointerType === "mouse" && typeof e.button === "number" && e.button !== 0) return;
+    if (e.preventDefault) e.preventDefault();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+    try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+    if (pointers.size >= 2) {
+      const p = pinchInfo();
+      pinching = { dist0: p.dist, zoom0: zoom };
+      aiming = null;
+      panning = null;
+      refreshCursorRing();
+      return;
+    }
+    cursorPos = { clientX: e.clientX, clientY: e.clientY };
+    if (dotMode === "move") {
+      panning = { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: panX, py: panY };
+      vp.style.cursor = "grabbing";
+    } else {
+      aiming = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
+    }
+    refreshCursorRing();
+  });
+
+  vp.addEventListener("pointermove", (e) => {
+    if (!hasImage) return;
+    if (pointers.has(e.pointerId)) {
+      const rec = pointers.get(e.pointerId);
+      rec.x = e.clientX; rec.y = e.clientY;
+    }
+    if (pinching && pointers.size >= 2) {
+      const p = pinchInfo();
+      const nz = clamp(pinching.zoom0 * (p.dist / pinching.dist0), DOT_ZOOM_MIN, DOT_ZOOM_MAX);
+      setZoom(nz, p.mx, p.my);
+      return;
+    }
+    if (pointers.size === 1 && panning && panning.id === e.pointerId) {
+      panX = panning.px + (e.clientX - panning.sx);
+      panY = panning.py + (e.clientY - panning.sy);
+      applyTransform();
+      return;
+    }
+    if (pointers.size === 1 && aiming && aiming.id === e.pointerId) {
+      if (Math.hypot(e.clientX - aiming.sx, e.clientY - aiming.sy) > 6) aiming.moved = true;
+      cursorPos = { clientX: e.clientX, clientY: e.clientY };
+      refreshCursorRing();
+      return;
+    }
+    if (pointers.size === 0 && e.pointerType === "mouse") {
+      hoverActive = true;
+      cursorPos = { clientX: e.clientX, clientY: e.clientY };
+      refreshCursorRing();
+    }
+  });
+
+  function endPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pinching) {
+      if (pointers.size < 2) pinching = null;
+      if (pointers.size === 0) { aiming = null; panning = null; }
+      refreshCursorRing();
+      return;
+    }
+    if (pointers.size === 0) {
+      if (panning && panning.id === e.pointerId) {
+        panning = null;
+        vp.style.cursor = dotMode === "move" ? "grab" : (dotMode === "eyedropper" ? "copy" : "crosshair");
+        return;
+      }
+      if (aiming && aiming.id === e.pointerId) {
+        const x = e.clientX, y = e.clientY;
+        aiming = null;
+        if (dotMode === "draw") commitDotAtClient(x, y);
+        else if (dotMode === "eyedropper") pickColorAtClient(x, y);
+      }
+      hoverActive = e.pointerType === "mouse";
+      if (e.pointerType !== "mouse") cursorPos = null;
+      refreshCursorRing();
+    }
+  }
+  vp.addEventListener("pointerup", endPointer);
+  vp.addEventListener("pointercancel", endPointer);
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+  vp.addEventListener("pointerleave", () => {
+    if (pointers.size === 0) { hoverActive = false; cursorPos = null; refreshCursorRing(); }
+  });
+  vp.addEventListener("contextmenu", (e) => { e.preventDefault(); });
+  vp.addEventListener("wheel", (e) => {
+    if (!hasImage) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.25 : 0.8;
+    setZoom(zoom * factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  /* ---------- 이미지 불러오기 ---------- */
+  function loadImageSrc(src, meta, cleanup) {
+    const seq = ++loadingSeq;
+    const img = new Image();
+    img.onload = () => {
+      if (seq !== loadingSeq) { if (typeof cleanup === "function") cleanup(); return; }
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      if (!w || !h) { setSaveStatus("❌ 이미지 크기를 읽지 못했어요.", true); if (typeof cleanup === "function") cleanup(); return; }
+      imgW = w; imgH = h;
+      origCanvas.width = w; origCanvas.height = h;
+      origCtx.clearRect(0, 0, w, h);
+      origCtx.drawImage(img, 0, 0);
+      canvas.width = w; canvas.height = h;
+      ops = []; redoOps = [];
+      sourcePhoto = (meta && meta.id) ? { id: meta.id, charId: meta.charId || "", label: meta.label || "" } : null;
+      hasImage = true;
+      dotMode = "draw";
+      pinching = null; panning = null; aiming = null;
+      pointers.clear();
+      syncModeUi();
+      if (emptyHint) emptyHint.style.display = "none";
+      if (editorBody) editorBody.style.display = "block";
+      refreshSaveChars(sourcePhoto && sourcePhoto.charId);
+      fitView(false);
+      renderAll();
+      updateHistoryButtons();
+      updateSaveButtons();
+      setDotStatus("", false);
+      setSaveStatus(sourcePhoto && sourcePhoto.id
+        ? ("갤러리 사진「" + (meta.label || "사진") + "」을 열었어요. 「💾 덮어쓰기」 또는 「➕ 새 사진으로 저장」을 고를 수 있어요.")
+        : "사진을 열었어요. 「➕ 새 사진으로 저장」으로 캐릭터 갤러리에 넣거나 「⬇️ PNG 다운로드」로 저장하세요.", false);
+      if (typeof cleanup === "function") cleanup();
+    };
+    img.onerror = () => {
+      if (seq === loadingSeq) setSaveStatus("❌ 이미지를 열 수 없어요.", true);
+      if (typeof cleanup === "function") cleanup();
+    };
+    img.src = src;
+  }
+
+  function openFromGalleryPhoto(photoId) {
+    if (!photoId || typeof galleryGet !== "function") return;
+    setAppView("dot");
+    setSaveStatus("갤러리 사진을 불러오는 중…", false);
+    galleryGet(photoId).then(rec => {
+      if (!rec || !rec.blob) { setSaveStatus("❌ 갤러리에서 사진을 찾지 못했어요.", true); return; }
+      if (sourceUrl) { try { URL.revokeObjectURL(sourceUrl); } catch (e) {} sourceUrl = ""; }
+      const url = URL.createObjectURL(rec.blob);
+      sourceUrl = url;
+      const label = (typeof galleryPhotoLabel === "function") ? galleryPhotoLabel(rec) : (rec.label || rec.name || "");
+      loadImageSrc(url, { id: rec.id, charId: rec.charId, label: label }, () => {
+        if (sourceUrl === url) sourceUrl = "";
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      });
+    }).catch(err => {
+      setSaveStatus("❌ 사진을 불러오지 못했어요: " + (err && err.message ? err.message : err), true);
+    });
+  }
+
+  if (pickFileBtn) pickFileBtn.onclick = () => { if (fileInput) { fileInput.value = ""; fileInput.click(); } };
+  if (fileInput) fileInput.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const name = (typeof galleryLabelFromFileName === "function") ? galleryLabelFromFileName(file.name) : String(file.name || "");
+      loadImageSrc(ev.target.result, { id: "", charId: "", label: name }, null);
+    };
+    reader.onerror = () => setSaveStatus("❌ 파일을 읽지 못했어요.", true);
+    reader.readAsDataURL(file);
+  };
+
+  /* ---------- 편집기 안 갤러리 고르기 ---------- */
+  function revokeGPickUrls() {
+    gPickUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    gPickUrls = [];
+  }
+
+  async function renderDotGalleryPicker() {
+    if (!galleryCharSel || !galleryGrid || typeof galleryGetAll !== "function") return;
+    revokeGPickUrls();
+    galleryGrid.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">불러오는 중...</div>';
+    let photos = [];
+    try { photos = await galleryGetAll(); } catch (e) { photos = []; }
+    const byChar = {};
+    photos.forEach(p => {
+      if (!p) return;
+      const cid = p.charId || "unknown";
+      (byChar[cid] = byChar[cid] || []).push(p);
+    });
+    const chars = (typeof CHARS !== "undefined") ? Object.keys(CHARS).map(id => ({ id: id, name: (CHARS[id] && CHARS[id].name) || id })) : [];
+    const known = new Set(chars.map(c => c.id));
+    const options = [{ id: "__all__", name: "전체 캐릭터 (" + photos.length + "장)" }];
+    chars.forEach(c => {
+      const cnt = (byChar[c.id] || []).length;
+      if (cnt > 0) options.push({ id: c.id, name: c.name + " (" + cnt + "장)" });
+    });
+    Object.keys(byChar).forEach(cid => {
+      if (!known.has(cid)) options.push({ id: cid, name: cid + " (" + byChar[cid].length + "장)" });
+    });
+    const prevVal = galleryCharSel.value || "__all__";
+    galleryCharSel.innerHTML = "";
+    options.forEach(o => {
+      const opt = document.createElement("option");
+      opt.value = o.id;
+      opt.textContent = o.name;
+      galleryCharSel.appendChild(opt);
+    });
+    if (options.some(o => o.id === prevVal)) galleryCharSel.value = prevVal;
+
+    const selId = galleryCharSel.value || "__all__";
+    const list = (selId === "__all__" ? photos : (byChar[selId] || [])).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    galleryGrid.innerHTML = "";
+    if (!list.length) {
+      galleryGrid.innerHTML = '<div class="hint" style="grid-column:1/-1; margin:4px 0;">캐릭터 갤러리에 저장된 사진이 없어요.</div>';
+      return;
+    }
+    list.forEach(p => {
+      const url = p.blob ? URL.createObjectURL(p.blob) : (p.dataUrl || "");
+      if (!url) return;
+      if (p.blob) gPickUrls.push(url);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dot-pick-item";
+      btn.dataset.photoId = p.id;
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = p.label || p.name || "";
+      img.loading = "lazy";
+      btn.appendChild(img);
+      btn.onclick = () => {
+        galleryPicker.style.display = "none";
+        revokeGPickUrls();
+        openFromGalleryPhoto(p.id);
+      };
+      galleryGrid.appendChild(btn);
+    });
+  }
+
+  if (pickGalleryBtn && galleryPicker) {
+    pickGalleryBtn.onclick = () => {
+      const open = galleryPicker.style.display === "none" || !galleryPicker.style.display;
+      galleryPicker.style.display = open ? "block" : "none";
+      if (open) renderDotGalleryPicker(); else revokeGPickUrls();
+    };
+  }
+  if (galleryCharSel) galleryCharSel.onchange = () => renderDotGalleryPicker();
+  if (galleryCloseBtn) galleryCloseBtn.onclick = () => { if (galleryPicker) galleryPicker.style.display = "none"; revokeGPickUrls(); };
+
+  /* ---------- 도구 UI 연결 ---------- */
+  if (modeSeg) {
+    modeSeg.querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        dotMode = btn.dataset.dotmode === "move" ? "move" : "draw";
+        syncModeUi();
+      };
+    });
+  }
+  if (eyedropBtn) eyedropBtn.onclick = () => {
+    dotMode = dotMode === "eyedropper" ? "draw" : "eyedropper";
+    syncModeUi();
+    if (dotMode === "eyedropper") setDotStatus("💧 스포이드 — 캔버스에서 기존 점(색)을 눌러 보세요.", false);
+  };
+
+  zoomPresets.forEach(b => { b.onclick = () => setZoom(parseFloat(b.dataset.dotzoom)); });
+  if (zoomInBtn) zoomInBtn.onclick = () => setZoom(zoom * 1.5);
+  if (zoomOutBtn) zoomOutBtn.onclick = () => setZoom(zoom / 1.5);
+
+  if (sizeRange) sizeRange.oninput = () => {
+    dotSize = parseFloat(sizeRange.value) || 1.5;
+    if (sizeVal) sizeVal.textContent = dotSize.toFixed(1) + "px";
+    updateMeta();
+    refreshCursorRing();
+  };
+  if (opacityRange) opacityRange.oninput = () => {
+    dotOpacity = parseInt(opacityRange.value, 10) || 90;
+    if (opacityVal) opacityVal.textContent = dotOpacity + "%";
+    updateMeta();
+  };
+  if (featherRange) featherRange.oninput = () => {
+    dotFeather = parseInt(featherRange.value, 10);
+    if (featherVal) featherVal.textContent = dotFeather + "%";
+    updateMeta();
+  };
+  colorPresets.forEach(b => { b.onclick = () => setColor(b.dataset.color); });
+  if (colorInput) colorInput.oninput = () => setColor(colorInput.value);
+
+  /* ---------- 되돌리기 · 다시 실행 · 초기화 ---------- */
+  if (undoBtn) undoBtn.onclick = () => {
+    if (!hasImage || !ops.length) return;
+    redoOps.push(ops.pop());
+    renderAll();
+    updateHistoryButtons();
+    setDotStatus("↩ 되돌렸어요 (남은 점 " + ops.length + "개)", false);
+  };
+  if (redoBtn) redoBtn.onclick = () => {
+    if (!hasImage || !redoOps.length) return;
+    const op = redoOps.pop();
+    ops.push(op);
+    drawOp(op);
+    updateHistoryButtons();
+    setDotStatus("↪ 다시 실행했어요 (점 " + ops.length + "개)", false);
+  };
+  if (resetBtn) resetBtn.onclick = () => {
+    if (!hasImage) return;
+    ops = [];
+    redoOps = [];
+    renderAll();
+    updateHistoryButtons();
+    setDotStatus("🔄 원본으로 되돌렸어요.", false);
+  };
+
+  /* ---------- 저장 (무손실 PNG) ---------- */
+  function canvasToPngBlob() {
+    return new Promise((resolve, reject) => {
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error("PNG 변환에 실패했어요.")), "image/png");
+        } else {
+          const data = canvas.toDataURL("image/png");
+          const bin = atob(data.split(",")[1] || "");
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: "image/png" }));
+        }
+      } catch (e) { reject(e); }
+    });
+  }
+
+  async function saveDotToGallery(overwrite) {
+    if (!hasImage || saving) return;
+    if (overwrite && !(sourcePhoto && sourcePhoto.id)) return;
+    saving = true;
+    if (saveNewBtn) saveNewBtn.disabled = true;
+    if (saveOverwriteBtn) saveOverwriteBtn.disabled = true;
+    try {
+      const blob = await canvasToPngBlob();
+      const now = Date.now();
+      if (overwrite) {
+        const prev = await galleryGet(sourcePhoto.id);
+        if (!prev) throw new Error("원본 사진을 찾지 못했어요. 「➕ 새 사진으로 저장」을 눌러 주세요.");
+        await galleryPut(Object.assign({}, prev, { blob: blob, width: canvas.width, height: canvas.height, updatedAt: now }));
+        sourcePhoto = {
+          id: prev.id,
+          charId: prev.charId,
+          label: sourcePhoto.label || (typeof galleryPhotoLabel === "function" ? galleryPhotoLabel(prev) : (prev.label || ""))
+        };
+        setSaveStatus("✅ 기존 사진을 점 찍은 PNG로 덮어썼어요! (" + canvas.width + "×" + canvas.height + ")", false);
+      } else {
+        const charId = (saveCharSel && saveCharSel.value) ? saveCharSel.value : ((sourcePhoto && sourcePhoto.charId) || (Object.keys(CHARS)[0] || ""));
+        if (!charId || !CHARS[charId]) throw new Error("저장할 캐릭터를 먼저 골라 주세요.");
+        const newId = "photo_" + now + "_" + Math.random().toString(36).slice(2, 8);
+        const baseLabel = sourcePhoto && sourcePhoto.label ? sourcePhoto.label : "";
+        const rawLabel = baseLabel ? (baseLabel + " (점)") : "점 찍기";
+        const label = (typeof galleryLabelClean === "function") ? galleryLabelClean(rawLabel) : rawLabel;
+        await galleryPut({
+          id: newId,
+          charId: charId,
+          charName: CHARS[charId] ? CHARS[charId].name : "",
+          workId: CHARS[charId] ? (CHARS[charId].workId || "bluebeard") : "",
+          blob: blob,
+          width: canvas.width,
+          height: canvas.height,
+          createdAt: now,
+          fileName: "dot_" + now + ".png",
+          label: label
+        });
+        if (typeof getPrimaryPhotoId === "function" && typeof setPrimaryPhotoId === "function" && !getPrimaryPhotoId(charId)) {
+          setPrimaryPhotoId(charId, newId);
+        }
+        sourcePhoto = { id: newId, charId: charId, label: label };
+        if (saveCharSel) saveCharSel.value = charId;
+        const cname = CHARS[charId] ? CHARS[charId].name : charId;
+        setSaveStatus("✅ " + cname + " 갤러리에 새 사진으로 저장했어요! (원본 유지 · 무손실 PNG)", false);
+      }
+      try { if (typeof refreshCharThumbs === "function") await refreshCharThumbs(); } catch (e) {}
+      try { if (typeof renderGallery === "function") renderGallery(); } catch (e) {}
+      try { if (typeof refreshHomeSummary === "function") refreshHomeSummary(); } catch (e) {}
+    } catch (err) {
+      setSaveStatus("❌ 저장 실패: " + (err && err.message ? err.message : err), true);
+    } finally {
+      saving = false;
+      updateSaveButtons();
+    }
+  }
+
+  function downloadPng() {
+    if (!hasImage) return;
+    canvasToPngBlob().then(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = (typeof galleryDateStamp === "function") ? galleryDateStamp(Date.now()) : String(Date.now());
+      let base = "pivelai_dot";
+      if (sourcePhoto && sourcePhoto.charId && typeof CHARS !== "undefined" && CHARS[sourcePhoto.charId] && typeof sanitizeFileNamePart === "function") {
+        base = sanitizeFileNamePart(CHARS[sourcePhoto.charId].name);
+      }
+      a.href = url;
+      a.download = base + "_" + stamp + "_dot.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      setSaveStatus("⬇️ 원본 해상도(" + canvas.width + "×" + canvas.height + ") 무손실 PNG 다운로드를 시작했어요.", false);
+    }).catch(err => setSaveStatus("❌ PNG를 만들지 못했어요: " + (err && err.message ? err.message : err), true));
+  }
+
+  if (saveNewBtn) saveNewBtn.onclick = () => saveDotToGallery(false);
+  if (saveOverwriteBtn) saveOverwriteBtn.onclick = () => saveDotToGallery(true);
+  if (downloadBtn) downloadBtn.onclick = downloadPng;
+
+  /* ---------- 바깥 진입 버튼 · 전역 연결 ---------- */
+  if (backBtn) backBtn.onclick = () => setAppView("gallery");
+  const galleryToolbarDotBtn = document.getElementById("galleryDotEditBtn");
+  if (galleryToolbarDotBtn) galleryToolbarDotBtn.onclick = () => setAppView("dot");
+  const lbDotBtn = document.getElementById("lbDotEditBtn");
+  if (lbDotBtn) lbDotBtn.onclick = () => {
+    const st = (typeof galleryLbState !== "undefined") ? galleryLbState : null;
+    const ph = (st && st.photos) ? st.photos[st.index] : null;
+    if (!ph) return;
+    if (typeof closeGalleryLightbox === "function") closeGalleryLightbox();
+    openFromGalleryPhoto(ph.id);
+  };
+
+  window.dotEditorOpenGalleryPhoto = openFromGalleryPhoto;
+  window.dotEditorOnShow = function () {
+    if (hasImage) fitView(true);
+    else updateMeta();
+  };
+  // 검수용 상태 읽기(읽기 전용)
+  window.dotEditorDebug = function () {
+    return {
+      hasImage: hasImage, imgW: imgW, imgH: imgH, zoom: zoom, baseFit: baseFit, panX: panX, panY: panY,
+      dotMode: dotMode, dotSize: dotSize, dotOpacity: dotOpacity, dotFeather: dotFeather, dotColor: dotColor,
+      ops: ops.length, redo: redoOps.length, sourcePhoto: sourcePhoto, saving: saving
+    };
+  };
+
+  window.addEventListener("resize", () => { if (hasImage && typeof appCurrentView !== "undefined" && appCurrentView === "dot") fitView(true); });
+
+  // 초기 상태 반영
+  setColor(dotColor);
+  updateMeta();
+  updateHistoryButtons();
+  updateSaveButtons();
+  refreshSaveChars("");
 })();
 // v15: 화면 전환은 setAppView() 하나로 통합. 기존 호출 이름은 그대로 동작한다.
 function switchMainView(view) {
